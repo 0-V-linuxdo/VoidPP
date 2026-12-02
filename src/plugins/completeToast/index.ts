@@ -15,7 +15,7 @@ import type { MediaItem, MediaStoreState } from "@grok-types/stores/MediaStore";
 import type { GatewayConversation, GatewayNode, MessageStoreState } from "@grok-types/stores/MessageStore";
 import type { GrokResponse, ResponseStoreState } from "@grok-types/stores/ResponseStore";
 import type { GrokRoute, RoutingStoreState } from "@grok-types/stores/RoutingStore";
-import { ChatPageStore, ConversationStore, MediaStore, MessageStore, ResponseStore, RoutingStore } from "@turbopack/common/stores";
+import { ChatPageStore, ConversationStore, MediaStore, MessageStore, readStoreState, ResponseStore, RoutingStore } from "@turbopack/common/stores";
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
@@ -110,6 +110,28 @@ function asWorkspaceId(value: unknown): string {
     return "";
 }
 
+function chatPage(): ChatPageStoreState | undefined {
+    try {
+        const page = readStoreState(ChatPageStore.useChatPageStore);
+        if (!page) logger.debugOnce("chat-page", "ChatPageStore unavailable");
+        return page;
+    } catch {
+        logger.debugOnce("chat-page", "ChatPageStore unavailable");
+        return;
+    }
+}
+
+function responseState(): ResponseStoreState | undefined {
+    try {
+        const state = readStoreState(ResponseStore.useResponseStore);
+        if (!state) logger.debugOnce("response", "ResponseStore unavailable");
+        return state;
+    } catch {
+        logger.debugOnce("response", "ResponseStore unavailable");
+        return;
+    }
+}
+
 function onBotPage(): boolean {
     try {
         if (RoutingStore.useRoutingStore.getState().route.page === "bot") return true;
@@ -139,12 +161,10 @@ function currentIds(): string[] {
     const add = (value: unknown) => {
         if (isConvId(value) && !ids.includes(value)) ids.push(value);
     };
-    try {
-        const page = ChatPageStore.useChatPageStore.getState();
+    const page = chatPage();
+    if (page) {
         add(page.conversationId);
         add(page.optimisticConversationId);
-    } catch (e) {
-        logger.debug("page ids unavailable:", e);
     }
     try {
         const { route } = RoutingStore.useRoutingStore.getState();
@@ -190,8 +210,8 @@ function isErrorResponse(r: GrokResponse | undefined): boolean {
     return !!r && !isUserInterrupt(r) && (r.state === "error" || r.error != null);
 }
 
-function lastAssistant(id: string, byConversationId: Record<string, GrokResponse[] | undefined>): GrokResponse | undefined {
-    const list = byConversationId[id];
+function lastAssistant(id: string, byConversationId?: Record<string, GrokResponse[] | undefined>): GrokResponse | undefined {
+    const list = byConversationId?.[id];
     if (!list?.length) return;
     for (let i = list.length - 1; i >= 0; i--) {
         if (String(list[i].sender ?? "").toLowerCase() !== "human") return list[i];
@@ -199,8 +219,8 @@ function lastAssistant(id: string, byConversationId: Record<string, GrokResponse
     return;
 }
 
-function lastHuman(id: string, byConversationId: Record<string, GrokResponse[] | undefined>): GrokResponse | undefined {
-    const list = byConversationId[id];
+function lastHuman(id: string, byConversationId?: Record<string, GrokResponse[] | undefined>): GrokResponse | undefined {
+    const list = byConversationId?.[id];
     if (!list?.length) return;
     for (let i = list.length - 1; i >= 0; i--) {
         if (String(list[i].sender ?? "").toLowerCase() === "human") return list[i];
@@ -237,18 +257,15 @@ function isLiveCid(cid: string): boolean {
     const node = lastAssistantNode(gw);
     if (node && LIVE_NODE.has(node.status)) return true;
     if (isLiveResponse(node?.content)) return true;
-    try {
-        const { byConversationId } = ResponseStore.useResponseStore.getState();
-        if (isLiveResponse(lastAssistant(cid, byConversationId))) return true;
-    } catch (e) {
-        logger.debug("ResponseStore live lookup failed:", e);
-    }
+    const liveResp = responseState();
+    if (liveResp && isLiveResponse(lastAssistant(cid, liveResp.byConversationId))) return true;
     return false;
 }
 
 function isBadFinish(cid: string, rid: string): boolean {
     try {
-        const response = rid ? ResponseStore.useResponseStore.getState().byId[rid] : lastAssistant(cid, ResponseStore.useResponseStore.getState().byConversationId);
+        const resp = responseState();
+        const response = rid ? resp?.byId?.[rid] : lastAssistant(cid, resp?.byConversationId);
         if (isUserInterrupt(response) || isErrorResponse(response)) return true;
     } catch { /* store */ }
     const node = lastAssistantNode(gatewayOf(cid));
@@ -272,7 +289,7 @@ function cidOf(responseId: string): string {
         logger.debug("gateway cid lookup failed:", e);
     }
     try {
-        const { byConversationId } = ResponseStore.useResponseStore.getState();
+        const { byConversationId } = responseState() ?? {};
         for (const [id, list] of Object.entries(byConversationId ?? {})) {
             if (list?.some(r => r.responseId === responseId)) return id;
         }
@@ -310,7 +327,7 @@ function titleOf(cid: string): string {
     const title = String(convOf(cid)?.title ?? "").trim();
     if (title) return title;
     try {
-        const { byConversationId } = ResponseStore.useResponseStore.getState();
+        const { byConversationId } = responseState() ?? {};
         const query = String(lastHuman(cid, byConversationId)?.query ?? lastHuman(cid, byConversationId)?.message ?? "").replaceAll(/\s+/g, " ").trim();
         if (query) return query.length > 48 ? `${query.slice(0, 47)}…` : query;
     } catch { /* store */ }
@@ -331,8 +348,8 @@ function stripPreview(text: string): string {
 function previewOf(cid: string, rid: string): string {
     if (!settings.store.showPreview) return "";
     try {
-        const { byId, byConversationId } = ResponseStore.useResponseStore.getState();
-        const fromId = rid ? byId[rid] : undefined;
+        const { byId, byConversationId } = responseState() ?? {};
+        const fromId = rid ? byId?.[rid] : undefined;
         const last = fromId ?? lastAssistant(cid, byConversationId);
         const text = stripPreview(String(last?.message ?? ""));
         if (text) return text;
@@ -364,7 +381,8 @@ function hrefFor(id: string, ws: string): string {
 
 function applyChatPage(id: string, ws: string) {
     try {
-        const chat = ChatPageStore.useChatPageStore.getState();
+        const chat = chatPage();
+        if (!chat) return;
         chat.setConversationId(id || undefined);
         if (!id) chat.setOptimisticConversationId(undefined);
         chat.setProjectId(ws || undefined);
@@ -447,8 +465,8 @@ function isCurrentToast(): boolean {
     if (ids.includes(toast.cid)) return true;
     if (!toast.rid) return false;
     try {
-        const page = ChatPageStore.useChatPageStore.getState();
-        return page.streamedMessageId === toast.rid;
+        const page = chatPage();
+        return page?.streamedMessageId === toast.rid;
     } catch {
         return false;
     }
@@ -662,11 +680,11 @@ function finishKeys(cid: string, responseId = ""): string[] {
     add(gen?.assistantId);
     add(gen?.responseId);
     try {
-        add(lastAssistant(cid, ResponseStore.useResponseStore.getState().byConversationId)?.responseId);
+        add(lastAssistant(cid, responseState()?.byConversationId)?.responseId);
     } catch { /* store */ }
     try {
-        const page = ChatPageStore.useChatPageStore.getState();
-        if (currentIds().includes(cid)) add(page.streamedMessageId);
+        const page = chatPage();
+        if (currentIds().includes(cid)) add(page?.streamedMessageId);
     } catch { /* store */ }
     return keys;
 }
@@ -692,7 +710,7 @@ function rememberRid(cid: string, rid: string): string {
     const node = lastAssistantNode(gatewayOf(cid));
     if (node?.id) return node.id;
     try {
-        return lastAssistant(cid, ResponseStore.useResponseStore.getState().byConversationId)?.responseId ?? "";
+        return lastAssistant(cid, responseState()?.byConversationId)?.responseId ?? "";
     } catch {
         return "";
     }
@@ -732,29 +750,25 @@ function liveCids(): Set<string> {
     } catch (e) {
         logger.debug("gateway live scan failed:", e);
     }
-    try {
-        const { byConversationId } = ResponseStore.useResponseStore.getState();
-        for (const [id, list] of Object.entries(byConversationId ?? {})) {
+    const liveByConv = responseState()?.byConversationId;
+    if (liveByConv) {
+        for (const [id, list] of Object.entries(liveByConv)) {
             if (list?.some(isLiveResponse)) ids.add(id);
         }
-    } catch (e) {
-        logger.debug("response live scan failed:", e);
     }
     return ids;
 }
 
 function seedToasted() {
-    try {
-        const { byConversationId } = ResponseStore.useResponseStore.getState();
-        for (const id of Object.keys(byConversationId ?? {})) {
-            const last = lastAssistant(id, byConversationId);
+    const seedByConv = responseState()?.byConversationId;
+    if (seedByConv) {
+        for (const id of Object.keys(seedByConv)) {
+            const last = lastAssistant(id, seedByConv);
             if (last?.responseId && !isLiveResponse(last)) {
                 markToasted(last.responseId);
                 watched.add(id);
             }
         }
-    } catch (e) {
-        logger.debug("seed responses failed:", e);
     }
     try {
         for (const [id, gw] of Object.entries(MessageStore.useMessageStore.getState().conversations ?? {})) {
@@ -769,17 +783,15 @@ function seedToasted() {
 }
 
 function finishClosed() {
-    try {
-        const { byConversationId } = ResponseStore.useResponseStore.getState();
-        for (const id of Object.keys(byConversationId ?? {})) {
-            const last = lastAssistant(id, byConversationId);
+    const closedByConv = responseState()?.byConversationId;
+    if (closedByConv) {
+        for (const id of Object.keys(closedByConv)) {
+            const last = lastAssistant(id, closedByConv);
             if (!last?.responseId || toasted.has(last.responseId)) continue;
             if (isLiveResponse(last) || isLiveCid(id)) continue;
             watched.add(id);
             absorbFinish(id, last.responseId);
         }
-    } catch (e) {
-        logger.debug("closed scan failed:", e);
     }
 }
 
@@ -808,7 +820,7 @@ function liveGenIds(cid: string): string[] {
         add(node.content?.responseId);
     }
     try {
-        const last = lastAssistant(cid, ResponseStore.useResponseStore.getState().byConversationId);
+        const last = lastAssistant(cid, responseState()?.byConversationId);
         if (last && isLiveResponse(last)) add(last.responseId);
     } catch { /* store */ }
     return ids;

@@ -8,6 +8,7 @@ import { definePluginSettings } from "@api/Settings";
 import { RotateCcwIcon } from "@components/icons";
 import { Devs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
+import { mutationsAreEditorOnly } from "@utils/misc";
 import definePlugin, { OptionType } from "@utils/types";
 
 const logger = new Logger("ErrorPageRetry");
@@ -138,7 +139,10 @@ export default definePlugin({
     settings,
 
     start() {
-        observer = new MutationObserver(onMut);
+        observer = new MutationObserver(list => {
+            if (mutationsAreEditorOnly(list)) return;
+            onMut();
+        });
         observer.observe(document.documentElement, { childList: true, subtree: true });
         tick();
         if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tick, { once: true });

@@ -12,7 +12,7 @@ import { UserRoundPenIcon } from "@components/icons";
 import { React, useEffect, useRef, useState } from "@turbopack/common/react";
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
-import { clamp } from "@utils/misc";
+import { clamp, mutationsAreEditorOnly } from "@utils/misc";
 import definePlugin, { OptionType } from "@utils/types";
 
 const FOOTER = '[data-sidebar="footer"], #app-sidebar footer';
@@ -626,6 +626,7 @@ function schedule() {
 
 function onMut(muts: MutationRecord[]) {
     if (painting || !started) return;
+    if (mutationsAreEditorOnly(muts)) return;
     for (const m of muts) {
         if (m.type !== "attributes") {
             schedule();

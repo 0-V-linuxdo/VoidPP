@@ -11,7 +11,7 @@ import type { GatewayConversation, GatewayQueueItem, GatewayTurnArgs, MessageSto
 import type { ModesStoreState } from "@grok-types/stores/ModesStore";
 import type { ResponseStoreState } from "@grok-types/stores/ResponseStore";
 import type { RoutingStoreState } from "@grok-types/stores/RoutingStore";
-import { ChatPageStore, MessageStore, ModesStore, ResponseStore, RoutingStore, SettingsStore } from "@turbopack/common/stores";
+import { ChatPageStore, MessageStore, ModesStore, readStoreState, ResponseStore, RoutingStore, SettingsStore } from "@turbopack/common/stores";
 import { findByPropsLazy } from "@turbopack/turbopack";
 import { Logger } from "@utils/Logger";
 import { mapGetOrCreate, mutationsAreEditorOnly, pageWindow } from "@utils/misc";
@@ -216,12 +216,13 @@ function forcedIntent(): Intent | null {
 
 function snapshot(): Intent {
     try {
-        const modes = ModesStore.useModesStore.getState();
-        const chat = ChatPageStore.useChatPageStore.getState();
+        const modes = readStoreState(ModesStore.useModesStore);
+        const chat = readStoreState(ChatPageStore.useChatPageStore);
+        if (!modes) return { ...EMPTY };
         return {
             modeId: String(modes.selectedModeId || ""),
-            modelMode: String(chat.modelMode || ""),
-            activeModelId: String(chat.activeModelId || ""),
+            modelMode: String(chat?.modelMode || ""),
+            activeModelId: String(chat?.activeModelId || ""),
         };
     } catch {
         return { ...EMPTY };
@@ -268,9 +269,10 @@ function setRestoreFlag(on: boolean) {
 
 function loadPending(): boolean {
     try {
-        const cid = ChatPageStore.useChatPageStore.getState().conversationId;
+        const cid = readStoreState(ChatPageStore.useChatPageStore)?.conversationId;
         if (!cid) return false;
-        const r = ResponseStore.useResponseStore.getState();
+        const r = readStoreState(ResponseStore.useResponseStore);
+        if (!r) return false;
         return !!(
             r.initialResponsesPromisesByConversationId?.[cid]
             || r.nodesPromisesByConversationId?.[cid]
@@ -307,14 +309,16 @@ function applyIntent(next: Intent) {
     if (!slug) return;
     applying = true;
     try {
-        const modes = ModesStore.useModesStore.getState();
+        const modes = readStoreState(ModesStore.useModesStore);
+        if (!modes) return;
         const cid = currentCid();
         const adjusted = cid ? sessionAdjusted(cid) : slug;
         if (modeSlug(String(modes.selectedModeId || "")) !== slug || adjusted !== slug) {
             modes.setSelectedModeId(slug, { source: "user" });
         }
-        const settled = modeSlug(String(ModesStore.useModesStore.getState().selectedModeId || "")) || slug;
-        const chat = ChatPageStore.useChatPageStore.getState();
+        const settled = modeSlug(String(readStoreState(ModesStore.useModesStore)?.selectedModeId || "")) || slug;
+        const chat = readStoreState(ChatPageStore.useChatPageStore);
+        if (!chat) return;
         const stored = modeSlug(String(chat.modelMode || ""));
         const keepBuild = keepBuildPreference(privateBuild(), hidBuild, settled, stored);
         if (stored !== settled && !keepBuild) chat.setModelMode(settled as ModelMode);
@@ -391,7 +395,8 @@ function rememberSnapshot() {
 function syncModelMode(slug: string) {
     if (!slug || applying) return;
     try {
-        const chat = ChatPageStore.useChatPageStore.getState();
+        const chat = readStoreState(ChatPageStore.useChatPageStore);
+        if (!chat) return;
         const stored = modeSlug(String(chat.modelMode || ""));
         if (stored === slug) return;
         if (keepBuildPreference(privateBuild(), hidBuild, slug, stored)) return;
@@ -440,7 +445,7 @@ function alignIncognitoBuild() {
     let model = "";
     try {
         selected = modeSlug(String(ModesStore.useModesStore.getState().selectedModeId || ""));
-        model = modeSlug(String(ChatPageStore.useChatPageStore.getState().modelMode || ""));
+        model = modeSlug(String(readStoreState(ChatPageStore.useChatPageStore)?.modelMode || ""));
     } catch {
         return;
     }
@@ -550,7 +555,7 @@ function liveSendMode(): string {
     })();
     const modelMode = (() => {
         try {
-            return String(ChatPageStore.useChatPageStore.getState().modelMode || "");
+            return String(readStoreState(ChatPageStore.useChatPageStore)?.modelMode || "");
         } catch {
             return "";
         }
@@ -583,7 +588,7 @@ function followModelMode() {
     if (!MODE_IDS.has(slug)) return;
     let storedModel = "";
     try {
-        storedModel = modeSlug(String(ChatPageStore.useChatPageStore.getState().modelMode || ""));
+        storedModel = modeSlug(String(readStoreState(ChatPageStore.useChatPageStore)?.modelMode || ""));
     } catch {
         storedModel = "";
     }
@@ -671,7 +676,8 @@ function fightHydrate() {
 
 function navKey(): string {
     try {
-        const chat = ChatPageStore.useChatPageStore.getState();
+        const chat = readStoreState(ChatPageStore.useChatPageStore);
+        if (!chat) return "";
         let routeCid = "";
         try {
             routeCid = String(RoutingStore.useRoutingStore.getState().route.conversationId ?? "");
@@ -785,17 +791,12 @@ function conversation(cid: string): GatewayConversation | undefined {
 }
 
 function currentCid(): string {
-    try {
-        const chat = ChatPageStore.useChatPageStore?.getState?.();
-        if (!chat) {
-            logger.debugOnce("chat-page", "ChatPageStore unavailable");
-            return "";
-        }
-        return String(chat.conversationId || chat.optimisticConversationId || "");
-    } catch (e) {
-        logger.debugOnce("chat-page", "ChatPageStore unavailable:", e);
+    const chat = readStoreState(ChatPageStore.useChatPageStore);
+    if (!chat) {
+        logger.debugOnce("chat-page", "ChatPageStore unavailable");
         return "";
     }
+    return String(chat.conversationId || chat.optimisticConversationId || "");
 }
 
 function isTurnArgs(v: unknown): v is GatewayTurnArgs {
@@ -1381,6 +1382,7 @@ function wrapOne(label: string, getState: () => any, setState: (partial: object)
     } catch {
         return;
     }
+    if (!state || typeof state !== "object") return;
     const current = state[key] as SendFn | undefined;
     if (typeof current !== "function") return;
     if ((current as SendFn & Record<symbol, unknown>)[WRAP_MARK] === true) return;
@@ -1393,10 +1395,10 @@ function wrapOne(label: string, getState: () => any, setState: (partial: object)
 }
 
 function wrapSendFns() {
-    wrapOne("chat.sendResponse", () => ChatPageStore.useChatPageStore.getState(), p => ChatPageStore.useChatPageStore.setState(p), "sendResponse");
-    wrapOne("chat.establishNewConversation", () => ChatPageStore.useChatPageStore.getState(), p => ChatPageStore.useChatPageStore.setState(p), "establishNewConversation");
-    wrapOne("resp.streamResponse", () => ResponseStore.useResponseStore.getState(), p => ResponseStore.useResponseStore.setState(p), "streamResponse");
-    wrapOne("resp.streamCreateAndRespond", () => ResponseStore.useResponseStore.getState(), p => ResponseStore.useResponseStore.setState(p), "streamCreateAndRespond");
+    wrapOne("chat.sendResponse", () => readStoreState(ChatPageStore.useChatPageStore), p => ChatPageStore.useChatPageStore?.setState?.(p), "sendResponse");
+    wrapOne("chat.establishNewConversation", () => readStoreState(ChatPageStore.useChatPageStore), p => ChatPageStore.useChatPageStore?.setState?.(p), "establishNewConversation");
+    wrapOne("resp.streamResponse", () => readStoreState(ResponseStore.useResponseStore), p => ResponseStore.useResponseStore?.setState?.(p), "streamResponse");
+    wrapOne("resp.streamCreateAndRespond", () => readStoreState(ResponseStore.useResponseStore), p => ResponseStore.useResponseStore?.setState?.(p), "streamCreateAndRespond");
     wrapOne("msg.queueMessage", () => MessageStore.useMessageStore.getState(), p => MessageStore.useMessageStore.setState(p), "queueMessage", makeQueueWrapper);
     wrapOne("msg.sendMessage", () => MessageStore.useMessageStore.getState(), p => MessageStore.useMessageStore.setState(p), "sendMessage");
     wrapGatewaySend();
@@ -1409,6 +1411,7 @@ function unwrapStore(getState: () => any, setState: (partial: object) => void, k
     } catch {
         return;
     }
+    if (!state || typeof state !== "object") return;
     const next: Record<string, SendFn> = {};
     for (const key of keys) {
         const label = `${prefix}.${key}`;
@@ -1419,8 +1422,8 @@ function unwrapStore(getState: () => any, setState: (partial: object) => void, k
 }
 
 function unwrapSendFns() {
-    unwrapStore(() => ChatPageStore.useChatPageStore.getState(), p => ChatPageStore.useChatPageStore.setState(p), CHAT_WRAP, "chat");
-    unwrapStore(() => ResponseStore.useResponseStore.getState(), p => ResponseStore.useResponseStore.setState(p), RESP_WRAP, "resp");
+    unwrapStore(() => readStoreState(ChatPageStore.useChatPageStore), p => ChatPageStore.useChatPageStore?.setState?.(p), CHAT_WRAP, "chat");
+    unwrapStore(() => readStoreState(ResponseStore.useResponseStore), p => ResponseStore.useResponseStore?.setState?.(p), RESP_WRAP, "resp");
     unwrapStore(() => MessageStore.useMessageStore.getState(), p => MessageStore.useMessageStore.setState(p), MSG_WRAP, "msg");
     unwrapGatewaySend();
     origFns.clear();

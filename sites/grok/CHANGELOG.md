@@ -1,3 +1,7 @@
+## 20261202.3
+
+- Typing: CompleteToast and ModeSync still called `.getState()` when ChatPage/Response were missing, so each key logged TypeError and flickered the page. Find those zustand hooks by surviving field names and `getAllStores()` values, stop requiring `createOptimisticResponse` on the same module, and skip editor-only mutations in QuoteJump, ConnectorsFlyout, and the leftover document observers.
+
 ## 20261202.2
 
 - Plus menu: Grok Base UI `onOpenChange` reads `event.target`. Closing with only `{ reason }` threw. Pass the pointer event, or the plus node.

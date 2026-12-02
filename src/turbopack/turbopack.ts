@@ -71,7 +71,13 @@ export const extractAndLoadChunks = (...a) => call("extractAndLoadChunks", ...a)
 export const extractAndLoadChunksLazy = (...a) => call("extractAndLoadChunksLazy", ...a);
 export const loadChunk = (...a) => call("loadChunk", ...a);
 export const importModule = (...a) => call("importModule", ...a);
-export const getAllStores = () => call("getAllStores") ?? [];
+export const getAllStores = () => {
+    try {
+        return call("getAllStores") ?? [];
+    } catch {
+        return [];
+    }
+};
 export const isZustandStore = val => {
     const u = api();
     if (u?.isZustandStore) return u.isZustandStore(val);

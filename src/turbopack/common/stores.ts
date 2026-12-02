@@ -24,7 +24,7 @@ import { proxyLazy } from "@utils/lazy";
 
 import { getFnSource } from "../fnSource";
 import { getRuntimeModuleCache } from "../patchTurbopack";
-import { find, findByProps, findByPropsLazy, findStore, isZustandStore, requireModule, search } from "../turbopack";
+import { find, findByProps, findByPropsLazy, findStore, getAllStores, isZustandStore, requireModule, search } from "../turbopack";
 
 const hookHit = new Map<string, unknown>();
 const didLegacy = new Set<string>();
@@ -37,15 +37,37 @@ function moduleValues(id: string | number): unknown[] {
     const bags = [required, runtime?.namespaceObject, runtime?.exports];
     const out: unknown[] = [];
     const seen = new Set<unknown>();
+    const add = (value: unknown) => {
+        if (value == null || seen.has(value)) return;
+        seen.add(value);
+        out.push(value);
+    };
     for (const bag of bags) {
+        add(bag);
         if (!bag || typeof bag !== "object") continue;
-        for (const value of Object.values(bag as Record<string, unknown>)) {
-            if (seen.has(value)) continue;
-            seen.add(value);
-            out.push(value);
-        }
+        for (const value of Object.values(bag as Record<string, unknown>)) add(value);
     }
     return out;
+}
+
+export function readStoreState<T>(hook: { getState?: () => T } | undefined | null): T | undefined {
+    const get = hook?.getState;
+    if (typeof get !== "function") return;
+    try {
+        return get.call(hook);
+    } catch {
+        return;
+    }
+}
+
+function storesFromAll(): unknown[] {
+    try {
+        const stores = getAllStores() as { values?: () => Iterable<unknown> } | null | undefined;
+        if (!stores || typeof stores.values !== "function") return [];
+        return [...stores.values()];
+    } catch {
+        return [];
+    }
 }
 
 function takeFromSearch<T>(label: string, accept: (value: unknown) => value is T): T | null {
@@ -121,11 +143,33 @@ function isMessageHook(value: unknown): value is MessageStoreModule["useMessageS
 function isChatPageHook(value: unknown): value is ChatPageStoreModule["useChatPageStore"] {
     if (!isZustandStore(value)) return false;
     try {
-        const state = value.getState() as { conversationId?: unknown; modelMode?: unknown };
+        const state = value.getState() as {
+            conversationId?: unknown;
+            optimisticConversationId?: unknown;
+            modelMode?: unknown;
+            setModelMode?: unknown;
+            setConversationId?: unknown;
+        };
+        if (!state || typeof state !== "object") return false;
+        if (!("conversationId" in state) && !("optimisticConversationId" in state)) return false;
+        return "modelMode" in state
+            || typeof state.setModelMode === "function"
+            || typeof state.setConversationId === "function";
+    } catch {
+        return false;
+    }
+}
+
+function isResponseHook(value: unknown): value is ResponseStoreModule["useResponseStore"] {
+    if (!isZustandStore(value)) return false;
+    try {
+        const state = value.getState() as { byId?: unknown; byConversationId?: unknown };
         return !!state
             && typeof state === "object"
-            && "conversationId" in state
-            && "modelMode" in state;
+            && typeof state.byId === "object"
+            && state.byId !== null
+            && typeof state.byConversationId === "object"
+            && state.byConversationId !== null;
     } catch {
         return false;
     }
@@ -138,15 +182,48 @@ function namedOrStore<T>(label: string, storeName: string, accept: (value: unkno
     return accept(store) ? store : null;
 }
 
+function findAcceptedHook<T>(labels: string[], storeName: string, accept: (value: unknown) => value is T): T | null {
+    for (const label of labels) {
+        const hook = namedOrStore(label, storeName, accept);
+        if (hook) return hook;
+    }
+    for (const store of storesFromAll()) {
+        if (accept(store)) return store;
+    }
+    return null;
+}
+
 export const ChatPageStore: ChatPageStoreModule = proxyLazy(() => {
-    const hook = namedOrStore("useChatPageStore", "ChatPage", isChatPageHook);
-    return hook ? { useChatPageStore: hook } : null;
+    try {
+        const named = findByProps("useChatPageStore") as ChatPageStoreModule | null;
+        if (named && isChatPageHook(named.useChatPageStore)) return named;
+        const hook = findAcceptedHook(
+            ["useChatPageStore", "optimisticConversationId", "streamedMessageId", "setModelMode"],
+            "ChatPage",
+            isChatPageHook,
+        );
+        return hook ? { useChatPageStore: hook } : null;
+    } catch {
+        return null;
+    }
 });
 export const ModesStore: ModesStoreModule = proxyLazy(() => {
     const hook = namedOrStore("useModesStore", "Modes", isModesHook);
     return hook ? { useModesStore: hook } : null;
 });
-export const ResponseStore: ResponseStoreModule = findByPropsLazy("useResponseStore", "createOptimisticResponse");
+export const ResponseStore: ResponseStoreModule = proxyLazy(() => {
+    try {
+        const named = findByProps("useResponseStore") as ResponseStoreModule | null;
+        if (named && isResponseHook(named.useResponseStore)) return named;
+        const hook = findAcceptedHook(["useResponseStore", "byConversationId"], "Response", isResponseHook);
+        if (!hook) return null;
+        return named && typeof named === "object"
+            ? { ...named, useResponseStore: hook }
+            : { useResponseStore: hook } as ResponseStoreModule;
+    } catch {
+        return null;
+    }
+});
 export const RoutingStore: RoutingStoreModule = proxyLazy(() => {
     const hook = namedOrStore("useRoutingStore", "Routing", isRoutingHook);
     return hook ? { useRoutingStore: hook } : null;

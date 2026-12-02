@@ -25,7 +25,7 @@ import { findByProps } from "@turbopack/turbopack";
 import { Devs } from "@utils/constants";
 import { classNameFactory, disableStyle, enableStyle } from "@utils/css";
 import { Logger } from "@utils/Logger";
-import { createSelectionStore } from "@utils/misc";
+import { createSelectionStore, mutationsAreEditorOnly } from "@utils/misc";
 import definePlugin, { OptionType } from "@utils/types";
 import type { ComponentType, MouseEvent as ReactMouseEvent, ReactNode } from "react";
 
@@ -240,7 +240,10 @@ function startBotsCollapse() {
     document.addEventListener("pointerdown", onBotsPointerDown, true);
     collapseBotsSection();
 
-    botsCollapseObserver = new MutationObserver(scheduleBotsCollapse);
+    botsCollapseObserver = new MutationObserver(list => {
+        if (mutationsAreEditorOnly(list)) return;
+        scheduleBotsCollapse();
+    });
     botsCollapseObserver.observe(document.documentElement, { childList: true, subtree: true });
     botsCollapseTimer = setInterval(collapseBotsSection, 400);
     botsCollapseDeadline = setTimeout(stopBotsCollapse, 12_000);
@@ -312,7 +315,10 @@ function startChatsExpand() {
     tick();
     if (done) return;
 
-    chatsExpandObserver = new MutationObserver(tick);
+    chatsExpandObserver = new MutationObserver(list => {
+        if (mutationsAreEditorOnly(list)) return;
+        tick();
+    });
     chatsExpandObserver.observe(document.documentElement, { childList: true, subtree: true });
     chatsExpandTimer = setTimeout(() => {
         done = true;
@@ -375,7 +381,10 @@ function startProjectsCollapse() {
     tick();
     if (done) return;
 
-    projectsCollapseObserver = new MutationObserver(tick);
+    projectsCollapseObserver = new MutationObserver(list => {
+        if (mutationsAreEditorOnly(list)) return;
+        tick();
+    });
     projectsCollapseObserver.observe(document.documentElement, { childList: true, subtree: true });
     projectsCollapseTimer = setTimeout(() => {
         done = true;

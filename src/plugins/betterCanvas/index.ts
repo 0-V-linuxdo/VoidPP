@@ -12,6 +12,7 @@ import { filters, findByPropsLazy, waitFor } from "@turbopack/turbopack";
 import { Devs } from "@utils/constants";
 import { registerStyle, unregisterStyle } from "@utils/css";
 import { Logger } from "@utils/Logger";
+import { mutationsAreEditorOnly } from "@utils/misc";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 
 const logger = new Logger("BetterCanvas");
@@ -326,7 +327,10 @@ function refreshScrollbar() {
 function startScrollbar() {
     refreshScrollbar();
     if (domObs) return;
-    domObs = new MutationObserver(scanIframes);
+    domObs = new MutationObserver(list => {
+        if (mutationsAreEditorOnly(list)) return;
+        scanIframes();
+    });
     domObs.observe(document.documentElement, { childList: true, subtree: true });
     themeObs = new MutationObserver(refreshScrollbar);
     themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme", "data-color-scheme", "style"] });

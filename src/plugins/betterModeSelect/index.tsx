@@ -17,6 +17,7 @@ import { ChatPageStore, MessageStore, ModesStore, RoutingStore, SettingsStore as
 import { Devs } from "@utils/constants";
 import { classes, classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
+import { mutationsAreEditorOnly } from "@utils/misc";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 import type { DragEvent, MouseEvent } from "react";
 
@@ -332,7 +333,10 @@ function watchIncognitoMenu() {
         return;
     }
     if (incognitoObs) return;
-    incognitoObs = new MutationObserver(() => hideBuildMenuItems());
+    incognitoObs = new MutationObserver(list => {
+        if (mutationsAreEditorOnly(list)) return;
+        hideBuildMenuItems();
+    });
     incognitoObs.observe(document.documentElement, { childList: true, subtree: true });
 }
 
