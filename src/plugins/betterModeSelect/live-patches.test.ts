@@ -82,6 +82,13 @@ describe("BetterModeSelect live patches", () => {
         expect(slop).not.toMatch(/background-color:\s*var\(/);
     });
 
+    test("composer clip-margin stays 0 while focused", () => {
+        const css = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
+        expect(css).not.toMatch(/form\[data-composer\][^{]*:focus-within[^{]*\{[^}]*overflow-clip-margin:\s*4px/);
+        expect(css).toMatch(/form\[data-composer\]:focus-within[\s\S]*?overflow-clip-margin: 0px !important;/);
+        expect(css).toMatch(/form\[data-composer\] \{[\s\S]*?overflow-clip-margin: 0px !important;/);
+    });
+
     test("usage chip matches plus/send at 32px", () => {
         const css = readFileSync(new URL("../usageDisplay/styles.css", import.meta.url), "utf8");
         const src = readFileSync(new URL("../usageDisplay/index.tsx", import.meta.url), "utf8");

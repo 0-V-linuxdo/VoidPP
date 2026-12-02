@@ -43,7 +43,11 @@ export function isVisible(el: Element | null | undefined): el is HTMLElement {
     if (el.hidden || el.getAttribute("aria-hidden") === "true") return false;
     const active = document.activeElement;
     if (active instanceof Node && (el === active || el.contains(active))) return true;
-    if (isComposerInteractionBusy() && el.closest(".query-bar, form[data-composer], .tiptap")) return true;
+    if (isComposerInteractionBusy()) {
+        if (el.closest(".query-bar, form[data-composer], .tiptap")) return true;
+        const label = el.getAttribute("aria-label") ?? "";
+        if (/stop|停止|send|submit/i.test(label) || el.getAttribute("type") === "submit") return true;
+    }
     if (!el.getClientRects().length) return false;
     const style = getComputedStyle(el);
     return style.visibility !== "hidden" && style.display !== "none";

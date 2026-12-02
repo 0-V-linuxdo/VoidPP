@@ -513,7 +513,7 @@ function bindSize(p: HTMLElement | null) {
 }
 
 function inputOverlayCss(text: string): string {
-    return `${ROOT_BEFORE}{content:none!important}${EMPTY_BEFORE}{content:"${escapeForCssContent(text)}"!important;text-overflow:clip!important;overflow:hidden;white-space:nowrap;color:var(--fg-secondary)}`;
+    return `${ROOT_BEFORE}{content:none!important}${EMPTY_BEFORE}{content:"${escapeForCssContent(text)}"!important;color:var(--fg-secondary)}`;
 }
 
 function paintInput() {
@@ -528,22 +528,7 @@ function paintInput() {
         clearInputOverlay();
         return;
     }
-    const busy = isComposerInteractionBusy();
-    if (busy && lastInputCss) return;
-    if (busy) {
-        const p = document.querySelector(EMPTY_SEL);
-        const cycling = !imagine && !isProjectChat() && !!document.querySelector(CYCLING_SEL);
-        if (cycling || !(p instanceof HTMLElement)) return;
-        const list = imagine ? imaginePhrases() : phrases();
-        const full = list?.[0] || "";
-        if (!full) return;
-        const css = inputOverlayCss(full);
-        lastFull = full;
-        if (css === lastInputCss) return;
-        lastInputCss = css;
-        registerStyle(INPUT_STYLE, css);
-        return;
-    }
+    if (isComposerInteractionBusy()) return;
     const p = document.querySelector(EMPTY_SEL);
     const cycling = !imagine && !isProjectChat() && !!document.querySelector(CYCLING_SEL);
     if (cycling) {

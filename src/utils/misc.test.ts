@@ -6,7 +6,7 @@
 
 import { describe, expect, test } from "bun:test";
 
-import { clamp, formatCountdown, formatDuration, isComposerInteractionBusy, isImeEvent, mutationsAreComposerChrome, mutationsAreEditorOnly, safeUrl, sanitizeFilename, shouldIgnoreComposerMutations } from "./misc";
+import { clamp, formatCountdown, formatDuration, isComposerInteractionBusy, isImeEvent, mutationsAreComposerChrome, mutationsAreEditorOnly, mutationsTouchComposerChrome, safeUrl, sanitizeFilename, shouldIgnoreComposerMutations } from "./misc";
 
 describe("safeUrl (scheme guard)", () => {
     test("allows http, https, and mailto", () => {
@@ -56,6 +56,7 @@ describe("mutationsAreEditorOnly", () => {
 describe("composer mutation skip", () => {
     test("empty list is not composer chrome", () => {
         expect(mutationsAreComposerChrome([])).toBe(false);
+        expect(mutationsTouchComposerChrome([])).toBe(false);
         expect(shouldIgnoreComposerMutations([])).toBe(false);
     });
 

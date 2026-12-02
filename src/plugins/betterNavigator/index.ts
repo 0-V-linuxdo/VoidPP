@@ -141,6 +141,7 @@ let observedPane: HTMLElement | null = null;
 let hydrateGen = 0;
 let olderAsked = "";
 let cachedComposerTop: number | null = null;
+let paintDirty = false;
 const labelCache = new Map<string, string>();
 
 function isVisible(el: Element): boolean {
@@ -1691,6 +1692,10 @@ function onPointerDown(e: PointerEvent) {
 }
 
 function bindWatchers() {
+    if (isComposerInteractionBusy()) {
+        paintDirty = true;
+        return;
+    }
     const col = chatColumn();
     const pane = chatPane();
     const main = chatRoot();
@@ -1699,6 +1704,10 @@ function bindWatchers() {
     if (target !== observedPane) {
         paneMo?.disconnect();
         paneMo = new MutationObserver(list => {
+            if (isComposerInteractionBusy()) {
+                paintDirty = true;
+                return;
+            }
             if (shouldIgnoreComposerMutations(list)) return;
             debouncedPaint();
         });
@@ -1708,6 +1717,10 @@ function bindWatchers() {
 
     if (main && !mainMo) {
         mainMo = new MutationObserver(list => {
+            if (isComposerInteractionBusy()) {
+                paintDirty = true;
+                return;
+            }
             if (shouldIgnoreComposerMutations(list)) return;
             bindWatchers();
             debouncedPaint();
@@ -1717,6 +1730,11 @@ function bindWatchers() {
 }
 
 function paint() {
+    if (isComposerInteractionBusy()) {
+        paintDirty = true;
+        return;
+    }
+    paintDirty = false;
     bindWatchers();
     const path = chatPath();
     if (path !== lastPath) {
@@ -1772,6 +1790,11 @@ function paint() {
 
 const debouncedPaint = debounce(paint, 160);
 
+function flushPaint() {
+    if (!paintDirty || isComposerInteractionBusy()) return;
+    debouncedPaint();
+}
+
 function pageKey(s: ChatPageStoreState): string {
     return `${s.conversationId ?? ""}|${s.optimisticConversationId ?? ""}|${s.streamedMessageId ?? ""}|${s.showStreamingIndicator ? 1 : 0}`;
 }
@@ -1819,6 +1842,9 @@ function start() {
     paint();
     bindWatchers();
     document.addEventListener("keydown", onKeyDown, { capture: true, signal });
+    document.addEventListener("focusout", flushPaint, { capture: true, signal });
+    document.addEventListener("pointerup", flushPaint, { capture: true, signal });
+    document.addEventListener("pointercancel", flushPaint, { capture: true, signal });
     document.addEventListener("pointerdown", onPointerDown, { capture: true, signal });
     document.addEventListener("pointerover", onPointerOver, { capture: true, passive: true, signal });
     document.addEventListener("pointerout", onPointerOut, { capture: true, passive: true, signal });
@@ -1836,6 +1862,7 @@ function start() {
 function stop() {
     unpublishJump();
     cachedComposerTop = null;
+    paintDirty = false;
     ac?.abort();
     ac = null;
     paneMo?.disconnect();

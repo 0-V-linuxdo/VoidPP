@@ -357,10 +357,11 @@ function stopButtonMutation(list: MutationRecord[]): boolean {
 }
 
 function onDomMutate(list: MutationRecord[]) {
-    if (isComposerInteractionBusy() && !stopButtonMutation(list)) return;
-    if (shouldIgnoreComposerMutations(list) && !stopButtonMutation(list)) return;
-    if ((kind === "rotate" || wasStreaming) && !stopButtonMutation(list)) return;
-    scheduleEvaluate();
+    const stop = stopButtonMutation(list);
+    if (isComposerInteractionBusy() && !stop) return;
+    if (shouldIgnoreComposerMutations(list) && !stop) return;
+    if ((kind === "rotate" || wasStreaming) && !stop) return;
+    scheduleEvaluate(stop);
 }
 
 function onEditorInput(e: Event) {
@@ -371,11 +372,13 @@ function onEditorInput(e: Event) {
     scheduleEvaluate();
 }
 
-function scheduleEvaluate() {
+function scheduleEvaluate(force = false) {
     if (!started || raf) return;
+    if (!force && isComposerInteractionBusy()) return;
     raf = requestAnimationFrame(() => {
         raf = 0;
         if (!started) return;
+        if (!force && isComposerInteractionBusy()) return;
         if (!isChatSurface()) {
             pauseWatching();
             return;

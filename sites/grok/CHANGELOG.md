@@ -1,3 +1,7 @@
+## 20261202.10
+
+- Typing: Focusing the empty composer still jittered after `.9`. Pin `overflow-clip-margin:0` on `:focus-within`, skip mixed composer-chrome observer paints and navigator rail layout while pointer-busy or focused, and do not inject greeting overlay CSS on first focus.
+
 ## 20261202.9
 
 - Typing: Focusing the empty composer still jittered after `.8`. `overflow-clip-margin` jumped `0` to `4px` on `:focus-within`, BetterNavigator still laid out `composerTop` from IntersectionObserver, and ChatStateFavicons still evaluated mixed body mutations. Keep clip-margin at `0`, skip those layout reads while pointer-busy or focused, and do not measure overlay CSS on focus.

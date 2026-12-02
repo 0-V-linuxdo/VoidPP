@@ -132,6 +132,21 @@ export function mutationsAreComposerChrome(list: MutationRecord[]): boolean {
     return true;
 }
 
+export function mutationsTouchComposerChrome(list: MutationRecord[]): boolean {
+    for (const m of list) {
+        if (nodeInComposerChrome(m.target)) return true;
+        for (const n of m.addedNodes) {
+            if (n instanceof Text) continue;
+            if (nodeInComposerChrome(n)) return true;
+        }
+        for (const n of m.removedNodes) {
+            if (n instanceof Text) continue;
+            if (nodeInComposerChrome(n)) return true;
+        }
+    }
+    return false;
+}
+
 export function isComposerInteractionBusy(): boolean {
     ensureComposerPointerListeners();
     if (composerPointerDown) return true;
@@ -144,7 +159,7 @@ export function isComposerInteractionBusy(): boolean {
 
 export function shouldIgnoreComposerMutations(list: MutationRecord[]): boolean {
     if (mutationsAreEditorOnly(list)) return true;
-    return isComposerInteractionBusy() && mutationsAreComposerChrome(list);
+    return isComposerInteractionBusy() && mutationsTouchComposerChrome(list);
 }
 
 export function isImeEvent(e: Event): boolean {

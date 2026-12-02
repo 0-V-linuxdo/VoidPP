@@ -12,7 +12,7 @@ import { createElement, React } from "@turbopack/common/react";
 import { PluginsDialogStore } from "@turbopack/common/stores";
 import { Devs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
-import { mutationsAreEditorOnly } from "@utils/misc";
+import { shouldIgnoreComposerMutations } from "@utils/misc";
 import definePlugin from "@utils/types";
 
 const logger = new Logger("ConnectorsFlyout");
@@ -242,7 +242,7 @@ export function armSidebarPluginsHide() {
     hideSidebarPlugins();
     if (pluginsHideObserver) return;
     pluginsHideObserver = new MutationObserver(list => {
-        if (mutationsAreEditorOnly(list)) return;
+        if (shouldIgnoreComposerMutations(list)) return;
         scheduleSidebarPluginsHide();
     });
     pluginsHideObserver.observe(document.documentElement, { childList: true, subtree: true });
