@@ -120,7 +120,8 @@ describe("attach menu open fallback", () => {
         expect(src).not.toContain("ATTACH_WRAPPER_MAX_PX");
         expect(src).not.toContain("viaChild");
         expect(src).toContain("closeAttachIfOpen");
-        expect(src).toContain("open(false)");
+        expect(src).toContain('open(false, { reason: "outside-press" })');
+        expect(src).toContain('open(true, { reason: "trigger-press" })');
         expect(src).toContain("querySelectorAll(ATTACH_SEL)");
     });
 

@@ -381,10 +381,8 @@ function mutationsAreEditorOnly(list: MutationRecord[]): boolean {
 }
 
 function onDomMutate(list: MutationRecord[]) {
-    if (kind === "rotate" || wasStreaming) {
-        if (mutationsAreEditorOnly(list)) return;
-        if (!stopButtonMutation(list)) return;
-    }
+    if (mutationsAreEditorOnly(list)) return;
+    if ((kind === "rotate" || wasStreaming) && !stopButtonMutation(list)) return;
     scheduleEvaluate();
 }
 

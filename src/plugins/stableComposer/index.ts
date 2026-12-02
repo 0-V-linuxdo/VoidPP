@@ -14,7 +14,15 @@ interface Extension {
 
 let cachedDeps: [unknown, unknown] | null = null;
 let cachedSig = "";
-let cachedMention: unknown;
+
+function sigOf(value: unknown): string {
+    if (Array.isArray(value)) {
+        return `a:${value.length}:${value.map((item: { name?: string } | undefined) => item?.name ?? typeof item).join(",")}`;
+    }
+    if (value && typeof value === "object" && "name" in value) return `n:${(value as { name?: string }).name ?? "?"}`;
+    if (typeof value === "function") return `f:${value.name || value.length}`;
+    return `s:${String(value)}`;
+}
 
 export default definePlugin({
     name: "StableComposer",
@@ -25,10 +33,9 @@ export default definePlugin({
     enabledByDefault: true,
 
     _deps(extensions: Extension[], mention: unknown): [unknown, unknown] {
-        const sig = Array.isArray(extensions) ? `${extensions.length}:${extensions.map(e => e?.name ?? "?").join(",")}` : String(extensions);
-        if (cachedDeps && sig === cachedSig && mention === cachedMention) return cachedDeps;
+        const sig = `${sigOf(extensions)}|${sigOf(mention)}`;
+        if (cachedDeps && sig === cachedSig) return cachedDeps;
         cachedSig = sig;
-        cachedMention = mention;
         cachedDeps = [extensions, mention];
         return cachedDeps;
     },
@@ -38,7 +45,7 @@ export default definePlugin({
             find: "immediatelyRender:!0",
             noWarn: true,
             replacement: {
-                match: /(immediatelyRender:!0,extensions:\i[\s\S]{0,200}?)(\i)=\[(\i),(\i)\](?=,\i\[\d+\]=\3,\i\[\d+\]=\4,\i\[\d+\]=\2\):\2=\i\[\d+\];let \i=\(0,\i\.\i\)\(\i,\2\))/,
+                match: /(immediatelyRender:!0,extensions:\i[\s\S]{0,500}?)(\i)=\[(\i),(\i)\](?=,\i\[\d+\]=\3,\i\[\d+\]=\4,\i\[\d+\]=\2\):\2=\i\[\d+\];let \i=\(0,\i\.\i\)\(\i,\2\))/,
                 replace: "$1$2=$self._deps($3,$4)",
             },
         },

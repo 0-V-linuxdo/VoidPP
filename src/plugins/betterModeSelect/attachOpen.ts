@@ -10,6 +10,8 @@ export const ATTACH_SEL = '[data-testid="attach-button"]';
 export const ATTACH_SLOP_PX = 8;
 const MENU_SEL = '[role="menu"], [role="listbox"], [data-base-ui-popup], [data-radix-menu-content]';
 
+type AttachOpen = (open: boolean, details?: { reason?: string }) => void;
+
 let collapsedPlusAtPointerDown: HTMLElement | null = null;
 let openGen = 0;
 
@@ -43,11 +45,11 @@ export function attachButtonFromEvent(e: Event): HTMLElement | null {
     return viaClosest instanceof HTMLElement ? viaClosest : null;
 }
 
-export function attachMenuOpen(el: Element): ((open: boolean) => void) | null {
+export function attachMenuOpen(el: Element): AttachOpen | null {
     let fiber: Fiber | null = getFiber(el);
     for (let i = 0; i < 40 && fiber; i++) {
         const p = fiber.memoizedProps;
-        if (isAttachMenuProps(p)) return p!.onOpenChange as (open: boolean) => void;
+        if (isAttachMenuProps(p)) return p!.onOpenChange as AttachOpen;
         fiber = fiber.return;
     }
     return null;
@@ -69,7 +71,7 @@ export function openAttachIfClosed(btn: HTMLElement) {
         requestAnimationFrame(() => {
             if (gen !== openGen) return;
             if (!btn.isConnected || btn.getAttribute("aria-expanded") === "true") return;
-            open(true);
+            open(true, { reason: "trigger-press" });
         });
     });
 }
@@ -85,7 +87,7 @@ export function closeAttachIfOpen() {
         const open = attachMenuOpen(node);
         if (!open) continue;
         bumpOpenGen();
-        open(false);
+        open(false, { reason: "outside-press" });
     }
 }
 

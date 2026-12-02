@@ -501,6 +501,27 @@ function scheduleInput() {
     });
 }
 
+function nodeInEditor(node: Node | null): boolean {
+    const el = node instanceof Element ? node : node?.parentElement;
+    return !!el?.closest(EDITOR_SEL);
+}
+
+function mutationsAreEditorOnly(list: MutationRecord[]): boolean {
+    if (!list.length) return false;
+    for (const m of list) {
+        if (!nodeInEditor(m.target)) return false;
+        for (const n of m.addedNodes) {
+            if (n instanceof Text) continue;
+            if (!nodeInEditor(n)) return false;
+        }
+        for (const n of m.removedNodes) {
+            if (n instanceof Text) continue;
+            if (!nodeInEditor(n)) return false;
+        }
+    }
+    return true;
+}
+
 export default definePlugin({
     name: "CustomGreeting",
     icon: MessageCircleIcon,
@@ -530,6 +551,7 @@ export default definePlugin({
         clicks = new AbortController();
         document.addEventListener("click", onManualClick, { signal: clicks.signal });
         treeObs = new MutationObserver(muts => {
+            if (mutationsAreEditorOnly(muts)) return;
             for (const m of muts) {
                 const t = m.target;
                 if (t instanceof Element && t.closest(INPUT_HOST)) {

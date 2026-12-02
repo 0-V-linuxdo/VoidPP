@@ -1,3 +1,7 @@
+## 20261202.1
+
+- Composer typing: `_deps` treated a new mention object as a new editor, so TipTap destroyed the field on each key. Cache by name/shape, ignore editor-only mutations, and skip ChatPage draft subscriptions. Plus `onOpenChange` now passes `reason` so Grok does not throw.
+
 ## 20261122.17
 
 - Composer plus: `.16` stopped the field from *opening* Files / Skills / Connectors, but a field/editor click still could not *close* it. Grok's form `onPointerDown` swallows bubbling, so native outside-press never runs. Capture pointerdown that is not on the plus and not in the menu now calls `onOpenChange(false)`.

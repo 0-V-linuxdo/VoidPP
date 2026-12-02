@@ -630,11 +630,14 @@ function scheduleAlign() {
 
 function watchNewChat() {
     if (alignOff.length) return;
-    const kick = () => followModelMode();
+    const onChange = (next: unknown, prev: unknown) => {
+        if (next === prev) return;
+        followModelMode();
+    };
     try {
-        alignOff.push(ChatPageStore.useChatPageStore.subscribe(kick));
-        alignOff.push(ModesStore.useModesStore.subscribe(kick));
-        alignOff.push(MessageStore.useMessageStore.subscribe(kick));
+        alignOff.push(ChatPageStore.useChatPageStore.subscribe(modeChatKey, onChange));
+        alignOff.push(ModesStore.useModesStore.subscribe(modePickerKey, onChange));
+        alignOff.push(MessageStore.useMessageStore.subscribe(modeQueueKey, onChange));
     } catch (e) {
         logger.debug("align subscribe failed", e);
     }

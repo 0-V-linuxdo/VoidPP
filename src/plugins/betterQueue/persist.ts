@@ -595,11 +595,23 @@ function scheduleDom() {
     }, 200);
 }
 
+function mutationsAreEditorOnly(list: MutationRecord[]): boolean {
+    if (!list.length) return false;
+    for (const m of list) {
+        const el = m.target instanceof Element ? m.target : m.target.parentElement;
+        if (!el?.closest(".tiptap")) return false;
+    }
+    return true;
+}
+
 function bindObs() {
     obs?.disconnect();
     const root = pageRoot() ?? document.body;
-    obs = new MutationObserver(() => scheduleDom());
-    obs.observe(root, { childList: true, subtree: true, characterData: true });
+    obs = new MutationObserver(list => {
+        if (mutationsAreEditorOnly(list)) return;
+        scheduleDom();
+    });
+    obs.observe(root, { childList: true, subtree: true });
 }
 
 function onPersistStore() {
