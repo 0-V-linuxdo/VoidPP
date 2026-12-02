@@ -15,7 +15,7 @@ import { ChatPageStore, MessageStore, ResponseStore } from "@turbopack/common/st
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
-import { debounce, pageWindow, shouldIgnoreComposerMutations } from "@utils/misc";
+import { debounce, isComposerInteractionBusy, pageWindow, shouldIgnoreComposerMutations } from "@utils/misc";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 
 const logger = new Logger("BetterNavigator");
@@ -1817,7 +1817,10 @@ function start() {
     window.addEventListener("popstate", debouncedPaint, { signal });
     const root = chatRoot();
     if (root) {
-        ro = new ResizeObserver(debouncedPaint);
+        ro = new ResizeObserver(() => {
+            if (isComposerInteractionBusy()) return;
+            debouncedPaint();
+        });
         ro.observe(root);
     }
 }

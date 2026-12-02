@@ -1,3 +1,7 @@
+## 20261202.8
+
+- Typing: Focusing the empty composer still jittered after `.7`. CustomGreeting still scheduled paint on empty-class flips and could clear the overlay when the empty `p` blinked, BetterNavigator laid out the rail on composer resize, and `overflow-clip-margin:0` clipped Grok's focus ring. Skip those paints while pointer-busy or focused, keep an existing overlay, treat `/project/` as a project even when RoutingStore is missing, and allow a 4px clip-margin only while focused.
+
 ## 20261202.7
 
 - Typing: Focusing the empty composer still jittered after `.6`. CustomGreeting still painted on `data-placeholder` / cycling overlay hide, ChatStateFavicons still laid out send, and `height:auto` on the inline pill amplified Grok's placeholder. Skip composer-chrome mutations while the field is pointer-busy or focused, keep overlay CSS content-only, and keep only the min-height floor.

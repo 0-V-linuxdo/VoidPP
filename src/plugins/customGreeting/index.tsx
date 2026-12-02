@@ -243,7 +243,10 @@ function isNonProjectHome(): boolean {
 
 function isProjectChat(): boolean {
     try {
-        return Boolean(RoutingStore.useRoutingStore.getState().route.workspaceId);
+        if (RoutingStore.useRoutingStore.getState().route.workspaceId) return true;
+    } catch { /* route not ready */ }
+    try {
+        return (location.pathname.replace(/\/+$/, "") || "/").startsWith("/project/");
     } catch {
         return false;
     }
@@ -438,17 +441,16 @@ function emptyClassChanged(now: string, prev: string): boolean {
 
 function shouldPaintInput(muts: MutationRecord[]): boolean {
     if (!isImaginePage() && !replaceChatInput()) return false;
-    const busy = isComposerInteractionBusy();
+    if (isComposerInteractionBusy()) return false;
     if (mutationsAreEditorOnly(muts)) {
         for (const m of muts) {
             if (m.type === "attributes" && m.attributeName === "class" && m.target instanceof Element) {
                 if (emptyClassChanged(m.target.getAttribute("class") ?? "", String(m.oldValue ?? ""))) return true;
             }
-            if (!busy && m.type === "attributes" && m.attributeName === "data-placeholder") return true;
+            if (m.type === "attributes" && m.attributeName === "data-placeholder") return true;
         }
         return false;
     }
-    if (busy) return false;
     for (const m of muts) {
         if (m.type !== "childList") continue;
         for (const n of [...m.addedNodes, ...m.removedNodes]) {
@@ -510,6 +512,10 @@ function bindSize(p: HTMLElement | null) {
     if (p && p !== editor) sizeObs.observe(p);
 }
 
+function inputOverlayCss(text: string): string {
+    return `${ROOT_BEFORE}{content:none!important}${EMPTY_BEFORE}{content:"${escapeForCssContent(text)}"!important;text-overflow:clip!important;overflow:hidden;white-space:nowrap;color:var(--fg-secondary)}`;
+}
+
 function paintInput() {
     if (!started) {
         bindSize(null);
@@ -522,21 +528,19 @@ function paintInput() {
         clearInputOverlay();
         return;
     }
+    const busy = isComposerInteractionBusy();
+    if (busy && lastInputCss) return;
     const p = document.querySelector(EMPTY_SEL);
-    if (isComposerInteractionBusy()) {
-        if (p instanceof HTMLElement) return;
-        bindSize(null);
-        clearInputOverlay();
-        return;
-    }
     const cycling = !imagine && !isProjectChat() && !!document.querySelector(CYCLING_SEL);
     if (cycling) {
+        if (busy) return;
         bindSize(null);
         clearInputOverlay();
         return;
     }
     const list = imagine ? imaginePhrases() : phrases();
     if (!(p instanceof HTMLElement) || !list) {
+        if (busy) return;
         bindSize(p instanceof HTMLElement ? p : null);
         clearInputOverlay();
         return;
@@ -544,13 +548,22 @@ function paintInput() {
     bindSize(p);
     const full = list[0] || "";
     if (!full) {
+        if (busy) return;
         clearInputOverlay();
+        return;
+    }
+    if (busy) {
+        const css = inputOverlayCss(full);
+        lastFull = full;
+        if (css === lastInputCss) return;
+        lastInputCss = css;
+        registerStyle(INPUT_STYLE, css);
         return;
     }
     const width = Math.max(0, p.clientWidth - WIDTH_PAD);
     if (width === lastWidth && full === lastFull && lastInputCss) return;
     const shown = clampToWidth(full, width, t => measureFor(p, t));
-    const css = `${ROOT_BEFORE}{content:none!important}${EMPTY_BEFORE}{content:"${escapeForCssContent(shown)}"!important;text-overflow:clip!important;overflow:hidden;white-space:nowrap;color:var(--fg-secondary)}`;
+    const css = inputOverlayCss(shown);
     lastWidth = width;
     lastFull = full;
     if (css === lastInputCss) return;

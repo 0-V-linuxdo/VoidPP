@@ -354,6 +354,12 @@ form[data-composer][data-composer-layout="stacked"] {
     overflow-clip-margin: 0px !important;
 }
 
+form[data-composer]:focus-within,
+form[data-composer][data-composer-layout="inline"]:focus-within,
+form[data-composer][data-composer-layout="stacked"]:focus-within {
+    overflow-clip-margin: 4px !important;
+}
+
 /* After the raise rules so native Model cannot be un-clipped to a square.
    Trigger is not always nested in [data-query-bar-mode-select]. */
 form[data-composer]:has(.void-cms-hide-native) #model-select-trigger,
