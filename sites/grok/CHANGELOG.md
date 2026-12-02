@@ -1,3 +1,7 @@
+## 20261202.13
+
+- Typing: Focusing the empty composer still jittered after `.12`. Persistent hide lived in `placeholderFocus`, a non-plugin sheet that never landed in the live CSSOM, so Grok's native `Ask, create images…` `p::before` stayed under the caret. Put that hide in the `customGreeting` sheet, enable the extra sheet from `start()`, and cover native `p::before` / `p[data-placeholder]::before` plus compact-input clip-margin twins. Do not restore INPUT_LAYOUT, restyle plus/send, or restore clip `4px`.
+
 ## 20261202.12
 
 - Typing: Focusing the empty composer still jittered after `.11`. Overlay hide only covered `.tiptap:focus-within` and lived in `placeholderInput`, so home/cycling `clearInputOverlay()` dropped it and Grok's `p.is-empty::before` stayed under the caret. Keep a persistent focus-hide sheet, restore overlay nowrap/clip, and pin clip-margin `0` on the editor twins.

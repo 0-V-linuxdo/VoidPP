@@ -54,16 +54,23 @@ describe("input overlay", () => {
     });
 
     test("focus hide lives in a persistent sheet", () => {
-        const css = readFileSync(new URL("./placeholderFocus.css", import.meta.url), "utf8");
-        expect(css).toContain("form[data-composer]");
-        expect(css).toContain(":focus-within");
-        expect(css).toContain(".ProseMirror-focused");
-        expect(css).toContain("p.is-empty");
-        expect(css).toContain("p.is-editor-empty");
-        expect(css).toContain("visibility: hidden");
-        expect(css).toContain("content: none");
-        expect(css).toMatch(/div\.absolute\.inset-0\.pointer-events-none\[aria-hidden="true"\]/);
-        expect(css).not.toContain("display: none");
+        const src = readFileSync(new URL("./index.tsx", import.meta.url), "utf8");
+        expect(src).toContain('enableStyle("placeholderFocus")');
+        const sheets = [
+            readFileSync(new URL("./styles.css", import.meta.url), "utf8"),
+            readFileSync(new URL("./placeholderFocus.css", import.meta.url), "utf8"),
+        ];
+        for (const css of sheets) {
+            expect(css).toContain("form[data-composer]:focus-within .tiptap p.is-empty::before");
+            expect(css).toContain(".query-bar:focus-within .tiptap p.is-empty::before");
+            expect(css).toContain(".tiptap.ProseMirror-focused p.is-empty::before");
+            expect(css).toContain("p.is-editor-empty::before");
+            expect(css).toContain("p[data-placeholder]::before");
+            expect(css).toContain("visibility: hidden");
+            expect(css).toContain("content: none");
+            expect(css).toMatch(/div\.absolute\.inset-0\.pointer-events-none\[aria-hidden="true"\]/);
+            expect(css).not.toContain("display: none");
+        }
     });
 });
 

@@ -1,14 +1,41 @@
-:is(.query-bar, form[data-composer]):focus-within .tiptap::before,
-:is(.query-bar, form[data-composer]) .tiptap.ProseMirror-focused::before,
-:is(.query-bar, form[data-composer]):focus-within .tiptap :is(p.is-editor-empty, p.is-empty)::before,
-:is(.query-bar, form[data-composer]) .tiptap.ProseMirror-focused :is(p.is-editor-empty, p.is-empty)::before,
-:is(.query-bar, form[data-composer]):focus-within [data-composer-field] :is(p.is-editor-empty, p.is-empty)::before {
+form[data-composer]:focus-within .tiptap::before,
+form[data-composer]:focus-within .tiptap p.is-empty::before,
+form[data-composer]:focus-within .tiptap p.is-editor-empty::before,
+form[data-composer]:focus-within .tiptap p.is-editor-empty:first-child::before,
+form[data-composer]:focus-within .tiptap p.is-empty:only-child::before,
+form[data-composer]:focus-within .tiptap p[data-placeholder]::before,
+form[data-composer]:focus-within .tiptap p::before,
+form[data-composer]:focus-within [data-composer-field] p.is-empty::before,
+form[data-composer]:focus-within [data-composer-field] p.is-editor-empty::before,
+form[data-composer]:focus-within [data-composer-field] p[data-placeholder]::before,
+form[data-composer]:focus-within [data-composer-field] p::before,
+.query-bar:focus-within .tiptap::before,
+.query-bar:focus-within .tiptap p.is-empty::before,
+.query-bar:focus-within .tiptap p.is-editor-empty::before,
+.query-bar:focus-within .tiptap p.is-editor-empty:first-child::before,
+.query-bar:focus-within .tiptap p.is-empty:only-child::before,
+.query-bar:focus-within .tiptap p[data-placeholder]::before,
+.query-bar:focus-within .tiptap p::before,
+.query-bar:focus-within [data-composer-field] p.is-empty::before,
+.query-bar:focus-within [data-composer-field] p.is-editor-empty::before,
+.query-bar:focus-within [data-composer-field] p[data-placeholder]::before,
+.query-bar:focus-within [data-composer-field] p::before,
+.tiptap.ProseMirror-focused::before,
+.tiptap.ProseMirror-focused p.is-empty::before,
+.tiptap.ProseMirror-focused p.is-editor-empty::before,
+.tiptap.ProseMirror-focused p.is-editor-empty:first-child::before,
+.tiptap.ProseMirror-focused p.is-empty:only-child::before,
+.tiptap.ProseMirror-focused p[data-placeholder]::before,
+.tiptap.ProseMirror-focused p::before,
+form[data-composer] .ProseMirror-focused p::before,
+.query-bar .ProseMirror-focused p::before {
     content: none !important;
     visibility: hidden !important;
     color: transparent !important;
 }
 
-:is(.query-bar, form[data-composer]):focus-within div.absolute.inset-0.pointer-events-none[aria-hidden="true"] {
+form[data-composer]:focus-within div.absolute.inset-0.pointer-events-none[aria-hidden="true"],
+.query-bar:focus-within div.absolute.inset-0.pointer-events-none[aria-hidden="true"] {
     visibility: hidden !important;
     opacity: 0 !important;
 }

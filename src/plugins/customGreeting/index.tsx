@@ -14,7 +14,7 @@ import type { RoutingStoreState } from "@grok-types/stores/RoutingStore";
 import { React, useState } from "@turbopack/common/react";
 import { RoutingStore } from "@turbopack/common/stores";
 import { Devs } from "@utils/constants";
-import { classNameFactory, registerStyle, unregisterStyle } from "@utils/css";
+import { classNameFactory, disableStyle, enableStyle, registerStyle, unregisterStyle } from "@utils/css";
 import { Logger } from "@utils/Logger";
 import { clamp, isComposerInteractionBusy, mutationsAreEditorOnly } from "@utils/misc";
 import definePlugin, { OptionType } from "@utils/types";
@@ -518,6 +518,9 @@ function inputOverlayCss(text: string): string {
         "p.is-editor-empty:first-child::before",
         "p.is-empty:only-child::before",
         "p.is-empty::before",
+        "p.is-editor-empty::before",
+        "p[data-placeholder]::before",
+        "p::before",
     ];
     const hosts = [
         ...EDITORS.map(s => `${s}:focus-within`),
@@ -621,6 +624,7 @@ export default definePlugin({
             attributeFilter: ["data-placeholder", "class"],
             attributeOldValue: true,
         });
+        enableStyle("placeholderFocus");
         syncHero(true);
         scheduleInput();
     },
@@ -645,6 +649,7 @@ export default definePlugin({
         wasHome = false;
         unregisterStyle(INPUT_STYLE);
         unregisterStyle(HERO_STYLE);
+        disableStyle("placeholderFocus");
     },
 
     onSettingsChange() {
