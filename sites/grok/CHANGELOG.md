@@ -1,3 +1,8 @@
+## 20261202.2
+
+- Plus menu: Grok Base UI `onOpenChange` reads `event.target`. Closing with only `{ reason }` threw. Pass the pointer event, or the plus node.
+- Typing: MessageStars, BetterNavigator, ModeSync, quotes, and SkillBlocker still painted on TipTap `childList`, and `findByProps("useChatPageStore")` could bind a hook with no `getState`, so the console flooded. Skip editor-only mutations, require a zustand ChatPage hook, and log a store miss once.
+
 ## 20261202.1
 
 - Composer typing: `_deps` treated a new mention object as a new editor, so TipTap destroyed the field on each key. Cache by name/shape, ignore editor-only mutations, and skip ChatPage draft subscriptions. Plus `onOpenChange` now passes `reason` so Grok does not throw.

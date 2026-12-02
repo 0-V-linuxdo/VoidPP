@@ -53,6 +53,29 @@ export function debounce<T extends (...args: never[]) => void>(fn: T, ms: number
     }) as unknown as T;
 }
 
+const EDITOR_MUTATION_SEL = ".tiptap, [contenteditable='true'], form[data-composer] .ProseMirror, .query-bar .tiptap";
+
+export function nodeInEditor(node: Node | null | undefined): boolean {
+    const el = node instanceof Element ? node : node?.parentElement;
+    return !!el?.closest(EDITOR_MUTATION_SEL);
+}
+
+export function mutationsAreEditorOnly(list: MutationRecord[]): boolean {
+    if (!list.length) return false;
+    for (const m of list) {
+        if (!nodeInEditor(m.target)) return false;
+        for (const n of m.addedNodes) {
+            if (n instanceof Text) continue;
+            if (!nodeInEditor(n)) return false;
+        }
+        for (const n of m.removedNodes) {
+            if (n instanceof Text) continue;
+            if (!nodeInEditor(n)) return false;
+        }
+    }
+    return true;
+}
+
 const FETCH_TIMEOUT_MS = 30_000;
 
 export function fetchExternal(url: string): Promise<Response> {

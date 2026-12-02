@@ -5,6 +5,7 @@
  */
 
 import { ChatPageStore } from "@turbopack/common/stores";
+import { mutationsAreEditorOnly } from "@utils/misc";
 
 import { onImaginePage, QUERY } from "./shared";
 
@@ -32,7 +33,7 @@ function norm(s: string): string {
 
 function quotedText(): string {
     try {
-        return String(ChatPageStore.useChatPageStore.getState().quotedText || "");
+        return String(ChatPageStore.useChatPageStore?.getState?.()?.quotedText || "");
     } catch {
         return "";
     }
@@ -217,7 +218,10 @@ function schedule() {
 export function startIcons() {
     if (armed) return;
     armed = true;
-    observer = new MutationObserver(schedule);
+    observer = new MutationObserver(list => {
+        if (mutationsAreEditorOnly(list)) return;
+        schedule();
+    });
     observer.observe(document.documentElement, {
         childList: true,
         subtree: true,
@@ -226,12 +230,12 @@ export function startIcons() {
     });
     try {
         let seen = quotedText();
-        unsub = ChatPageStore.useChatPageStore.subscribe(() => {
+        unsub = ChatPageStore.useChatPageStore?.subscribe?.(() => {
             const next = quotedText();
             if (next === seen) return;
             seen = next;
             schedule();
-        });
+        }) ?? null;
     } catch { /* store not ready */ }
     schedule();
 }

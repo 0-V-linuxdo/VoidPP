@@ -64,7 +64,6 @@ function takeFromSearch<T>(label: string, accept: (value: unknown) => value is T
     return null;
 }
 
-export const ChatPageStore: ChatPageStoreModule = findByPropsLazy("useChatPageStore");
 export const ConversationStore: ConversationStoreModule = findByPropsLazy("useConversationStore", "createOptimisticConversation");
 export const FeatureStore: FeatureStoreModule = findByPropsLazy("useFeatureStore");
 export const FilesPageStore: FilesPageStoreModule = findByPropsLazy("useFilesPageStore", "useAssetsList");
@@ -119,6 +118,19 @@ function isMessageHook(value: unknown): value is MessageStoreModule["useMessageS
     }
 }
 
+function isChatPageHook(value: unknown): value is ChatPageStoreModule["useChatPageStore"] {
+    if (!isZustandStore(value)) return false;
+    try {
+        const state = value.getState() as { conversationId?: unknown; modelMode?: unknown };
+        return !!state
+            && typeof state === "object"
+            && "conversationId" in state
+            && "modelMode" in state;
+    } catch {
+        return false;
+    }
+}
+
 function namedOrStore<T>(label: string, storeName: string, accept: (value: unknown) => value is T): T | null {
     const hook = hookFromFactory(label, accept);
     if (hook) return hook;
@@ -126,6 +138,10 @@ function namedOrStore<T>(label: string, storeName: string, accept: (value: unkno
     return accept(store) ? store : null;
 }
 
+export const ChatPageStore: ChatPageStoreModule = proxyLazy(() => {
+    const hook = namedOrStore("useChatPageStore", "ChatPage", isChatPageHook);
+    return hook ? { useChatPageStore: hook } : null;
+});
 export const ModesStore: ModesStoreModule = proxyLazy(() => {
     const hook = namedOrStore("useModesStore", "Modes", isModesHook);
     return hook ? { useModesStore: hook } : null;

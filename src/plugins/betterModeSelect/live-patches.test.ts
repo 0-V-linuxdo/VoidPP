@@ -119,9 +119,10 @@ describe("attach menu open fallback", () => {
         expect(src).not.toContain("querySelector(ATTACH_SEL)");
         expect(src).not.toContain("ATTACH_WRAPPER_MAX_PX");
         expect(src).not.toContain("viaChild");
-        expect(src).toContain("closeAttachIfOpen");
-        expect(src).toContain('open(false, { reason: "outside-press" })');
-        expect(src).toContain('open(true, { reason: "trigger-press" })');
+        expect(src).toContain("closeAttachIfOpen(e?: Event)");
+        expect(src).toContain('open(false, { reason: "outside-press", event: e ?? { target: node } })');
+        expect(src).toContain('open(true, { reason: "trigger-press", event: { target: btn } })');
+        expect(src).toContain("if (!btn) closeAttachIfOpen(e)");
         expect(src).toContain("querySelectorAll(ATTACH_SEL)");
     });
 

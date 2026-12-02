@@ -33,6 +33,8 @@ export class Logger {
         public color = "#cdd6f4",
     ) {}
 
+    private seen = new Set<string>();
+
     private _log(level: LogLevel, args: unknown[]) {
         if (isBrowser) {
             const sink = level === "debug" ? console.debug : console.log;
@@ -54,4 +56,9 @@ export class Logger {
     public error(...args: unknown[]) { this._log("error", args); }
     public warn(...args: unknown[]) { this._log("warn", args); }
     public debug(...args: unknown[]) { this._log("debug", args); }
+    public debugOnce(key: string, ...args: unknown[]) {
+        if (this.seen.has(key)) return;
+        this.seen.add(key);
+        this._log("debug", args.length ? args : [key]);
+    }
 }

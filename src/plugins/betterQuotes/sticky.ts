@@ -10,6 +10,7 @@ import type { RoutingStoreState } from "@grok-types/stores/RoutingStore";
 import { ChatPageStore, MessageStore, RoutingStore } from "@turbopack/common/stores";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
+import { mutationsAreEditorOnly } from "@utils/misc";
 import { getFiber, type Fiber } from "@utils/react";
 
 import { mountQuoteMark } from "./icon";
@@ -1009,11 +1010,14 @@ export function startSticky() {
     window.addEventListener("scroll", poke, { capture: true, passive: true, signal: abort.signal });
     window.addEventListener("resize", onViewport, { passive: true, signal: abort.signal });
     window.visualViewport?.addEventListener("resize", onViewport, { passive: true, signal: abort.signal });
-    observer = new MutationObserver(onMutate);
+    observer = new MutationObserver(list => {
+        if (mutationsAreEditorOnly(list)) return;
+        onMutate();
+    });
     observer.observe(document.documentElement, { childList: true, subtree: true });
     wrapAll();
     try {
-        unsubQuote = ChatPageStore.useChatPageStore.subscribe(onStore);
+        unsubQuote = ChatPageStore.useChatPageStore?.subscribe?.(onStore) ?? null;
     } catch { /* store not ready */ }
     ensureChip();
 }

@@ -6,7 +6,7 @@
 
 import { describe, expect, test } from "bun:test";
 
-import { clamp, formatCountdown, formatDuration, safeUrl, sanitizeFilename } from "./misc";
+import { clamp, formatCountdown, formatDuration, mutationsAreEditorOnly, safeUrl, sanitizeFilename } from "./misc";
 
 describe("safeUrl (scheme guard)", () => {
     test("allows http, https, and mailto", () => {
@@ -44,5 +44,11 @@ describe("misc formatting", () => {
     test("sanitizeFilename strips unsafe chars and falls back", () => {
         expect(sanitizeFilename("a/b:c*?.txt")).toBe("abc.txt");
         expect(sanitizeFilename("")).toBe("file");
+    });
+});
+
+describe("mutationsAreEditorOnly", () => {
+    test("empty list is not editor-only", () => {
+        expect(mutationsAreEditorOnly([])).toBe(false);
     });
 });

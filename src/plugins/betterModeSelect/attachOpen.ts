@@ -10,7 +10,7 @@ export const ATTACH_SEL = '[data-testid="attach-button"]';
 export const ATTACH_SLOP_PX = 8;
 const MENU_SEL = '[role="menu"], [role="listbox"], [data-base-ui-popup], [data-radix-menu-content]';
 
-type AttachOpen = (open: boolean, details?: { reason?: string }) => void;
+type AttachOpen = (open: boolean, details?: { reason?: string; event?: { target: EventTarget | null } }) => void;
 
 let collapsedPlusAtPointerDown: HTMLElement | null = null;
 let openGen = 0;
@@ -71,7 +71,7 @@ export function openAttachIfClosed(btn: HTMLElement) {
         requestAnimationFrame(() => {
             if (gen !== openGen) return;
             if (!btn.isConnected || btn.getAttribute("aria-expanded") === "true") return;
-            open(true, { reason: "trigger-press" });
+            open(true, { reason: "trigger-press", event: { target: btn } });
         });
     });
 }
@@ -80,14 +80,14 @@ function isInAttachMenu(t: EventTarget | null): boolean {
     return t instanceof Element && !!t.closest(MENU_SEL);
 }
 
-export function closeAttachIfOpen() {
+export function closeAttachIfOpen(e?: Event) {
     const nodes = document.querySelectorAll(ATTACH_SEL);
     for (const node of nodes) {
         if (!(node instanceof HTMLElement) || node.getAttribute("aria-expanded") !== "true") continue;
         const open = attachMenuOpen(node);
         if (!open) continue;
         bumpOpenGen();
-        open(false, { reason: "outside-press" });
+        open(false, { reason: "outside-press", event: e ?? { target: node } });
     }
 }
 
@@ -108,7 +108,7 @@ export function onAttachPointerDown(e: PointerEvent) {
     }
     collapsedPlusAtPointerDown = null;
     bumpOpenGen();
-    if (!btn) closeAttachIfOpen();
+    if (!btn) closeAttachIfOpen(e);
 }
 
 export function onAttachPointerUp(e: PointerEvent) {

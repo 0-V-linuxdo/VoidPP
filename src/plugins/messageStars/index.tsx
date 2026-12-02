@@ -15,7 +15,7 @@ import type { GrokRoute, RoutingStoreState } from "@grok-types/stores/RoutingSto
 import { ChatPageStore, ConversationStore, MessageStore, RoutingStore, SettingsStore } from "@turbopack/common/stores";
 import { Devs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
-import { debounce, pageWindow } from "@utils/misc";
+import { debounce, mutationsAreEditorOnly, pageWindow } from "@utils/misc";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 
 import { isPanelLabel, isPreviewChromeLabel, pickHeaderMore } from "./anchor";
@@ -134,20 +134,25 @@ function currentCid(): string {
     let routeId = "";
     let routePage = "";
     try {
-        const route = RoutingStore.useRoutingStore.getState().route;
+        const route = RoutingStore.useRoutingStore?.getState?.()?.route;
         routeId = String(route?.conversationId ?? "");
         routePage = String(route?.page ?? "");
     } catch (e) {
-        logger.debug("route unavailable:", e);
+        logger.debugOnce("route", "route unavailable:", e);
     }
     let pageId = "";
     let optimisticId = "";
     try {
-        const page = ChatPageStore.useChatPageStore.getState();
-        pageId = page.conversationId || "";
-        optimisticId = page.optimisticConversationId || "";
+        const get = ChatPageStore.useChatPageStore?.getState;
+        if (typeof get !== "function") {
+            logger.debugOnce("chat-page", "chat page unavailable");
+        } else {
+            const page = get.call(ChatPageStore.useChatPageStore);
+            pageId = page?.conversationId || "";
+            optimisticId = page?.optimisticConversationId || "";
+        }
     } catch (e) {
-        logger.debug("chat page unavailable:", e);
+        logger.debugOnce("chat-page", "chat page unavailable:", e);
     }
     let href = "";
     try {
@@ -160,10 +165,10 @@ function currentCid(): string {
 
 function convOf(cid: string): GrokConversation | undefined {
     try {
-        const { byId, byIdWithWorkspaces } = ConversationStore.useConversationStore.getState();
-        return byId[cid] ?? byIdWithWorkspaces[cid];
+        const { byId, byIdWithWorkspaces } = ConversationStore.useConversationStore?.getState?.() ?? {};
+        return byId?.[cid] ?? byIdWithWorkspaces?.[cid];
     } catch (e) {
-        logger.debug("conversation lookup failed:", e);
+        logger.debugOnce("conversation", "conversation lookup failed:", e);
         return;
     }
 }
@@ -499,6 +504,7 @@ function placeBeside(row: HTMLElement, star: HTMLButtonElement): boolean {
     // star on the leading span paints it on top of Previous message. The trailing
     // span is the right side of the bar — the star belongs there, in flow.
     // [20261010.13]
+    if (row.closest("form[data-composer], .query-bar, .tiptap, [contenteditable='true']")) return false;
     row.classList.remove("void-stars-bar");
     const host = starHost(row);
     let height = 0;
@@ -668,7 +674,7 @@ function signature(groups: readonly StarGroup[]): string {
 
 function headerSkipped(el: HTMLElement): boolean {
     if (el.classList.contains("void-stars-toggle") || el.classList.contains("void-stars-bubble")) return true;
-    if (el.closest("#app-sidebar, [data-sidebar], .query-bar, [class*='pane-card'], [role='dialog'], [role='menu'], [id^='response-'], .void-bn-host, .void-stars-panel")) return true;
+    if (el.closest("#app-sidebar, [data-sidebar], .query-bar, form[data-composer], .tiptap, [contenteditable='true'], [class*='pane-card'], [role='dialog'], [role='menu'], [id^='response-'], .void-bn-host, .void-stars-panel")) return true;
     const style = getComputedStyle(el);
     if (style.display === "none" || style.visibility === "hidden") return true;
     const box = el.getBoundingClientRect();
@@ -770,6 +776,7 @@ function removeToggle() {
 }
 
 function dockToggle(more: HTMLElement) {
+    if (more.closest("form[data-composer], .query-bar, .tiptap, [contenteditable='true']")) return;
     ensureToggle();
     const btn = toggleBtn;
     if (!btn) return;
@@ -915,7 +922,7 @@ function messageSlice(state: MessageStoreState): string {
 }
 
 function convSlice(state: ConversationStoreState): string {
-    return stars().map(star => `${star.conversationId}:${state.byId[star.conversationId]?.title ?? ""}`).join("|");
+    return stars().map(star => `${star.conversationId}:${state.byId?.[star.conversationId]?.title ?? ""}`).join("|");
 }
 
 function start() {
@@ -928,7 +935,10 @@ function start() {
     document.addEventListener("keydown", onKeyDown, { capture: true, signal });
     document.addEventListener("scroll", schedule, { capture: true, signal });
     window.addEventListener("resize", schedule, { signal });
-    mo = new MutationObserver(schedule);
+    mo = new MutationObserver(list => {
+        if (mutationsAreEditorOnly(list)) return;
+        schedule();
+    });
     mo.observe(document.documentElement, { childList: true, subtree: true });
     schedule();
 }

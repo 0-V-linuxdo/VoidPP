@@ -15,7 +15,7 @@ import { RoutingStore } from "@turbopack/common/stores";
 import { Devs } from "@utils/constants";
 import { classNameFactory, registerStyle, unregisterStyle } from "@utils/css";
 import { Logger } from "@utils/Logger";
-import { clamp } from "@utils/misc";
+import { clamp, mutationsAreEditorOnly } from "@utils/misc";
 import definePlugin, { OptionType } from "@utils/types";
 
 import { clampToWidth } from "./clamp";
@@ -499,27 +499,6 @@ function scheduleInput() {
         raf = 0;
         paintInput();
     });
-}
-
-function nodeInEditor(node: Node | null): boolean {
-    const el = node instanceof Element ? node : node?.parentElement;
-    return !!el?.closest(EDITOR_SEL);
-}
-
-function mutationsAreEditorOnly(list: MutationRecord[]): boolean {
-    if (!list.length) return false;
-    for (const m of list) {
-        if (!nodeInEditor(m.target)) return false;
-        for (const n of m.addedNodes) {
-            if (n instanceof Text) continue;
-            if (!nodeInEditor(n)) return false;
-        }
-        for (const n of m.removedNodes) {
-            if (n instanceof Text) continue;
-            if (!nodeInEditor(n)) return false;
-        }
-    }
-    return true;
 }
 
 export default definePlugin({

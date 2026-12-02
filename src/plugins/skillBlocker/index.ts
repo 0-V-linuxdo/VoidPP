@@ -9,7 +9,7 @@ import { definePluginSettings } from "@api/Settings";
 import { ShieldOffIcon } from "@components/icons";
 import { Devs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
-import { pageWindow } from "@utils/misc";
+import { mutationsAreEditorOnly, pageWindow } from "@utils/misc";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 
 const SKILLS_PATH = "/rest/user-skills";
@@ -316,7 +316,10 @@ function watchDom() {
     if (observer) return;
     const doc = pageWindow.document;
     if (!doc.body) return;
-    observer = new MutationObserver(() => scheduleScrub());
+    observer = new MutationObserver(list => {
+        if (mutationsAreEditorOnly(list)) return;
+        scheduleScrub();
+    });
     observer.observe(doc.body, { childList: true, subtree: true });
     scheduleScrub();
 }

@@ -15,7 +15,7 @@ import { ChatPageStore, MessageStore, ResponseStore } from "@turbopack/common/st
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
-import { debounce, pageWindow } from "@utils/misc";
+import { debounce, mutationsAreEditorOnly, pageWindow } from "@utils/misc";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 
 const logger = new Logger("BetterNavigator");
@@ -159,7 +159,7 @@ function reduceMotion(): boolean {
 function isTypingTarget(t: EventTarget | null): boolean {
     if (!(t instanceof HTMLElement)) return false;
     if (t.isContentEditable) return true;
-    if (t.closest(".query-bar, [contenteditable='true']")) return true;
+    if (t.closest(".query-bar, form[data-composer], [contenteditable='true']")) return true;
     const tag = t.tagName;
     return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
 }
@@ -241,7 +241,7 @@ function chatColumn(): HTMLElement | null {
 }
 
 function composerTop(): number {
-    const bar = document.querySelector(".query-bar");
+    const bar = document.querySelector("form[data-composer], .query-bar");
     if (!(bar instanceof HTMLElement) || !isVisible(bar)) return window.innerHeight;
     return bar.getBoundingClientRect().top;
 }
@@ -332,9 +332,10 @@ function lookSettled(el: HTMLElement | null): boolean {
 
 function storeLive(): boolean | null {
     try {
-        const page = ChatPageStore.useChatPageStore.getState();
+        const page = ChatPageStore.useChatPageStore?.getState?.();
+        if (!page) return null;
         const cid = page.conversationId || page.optimisticConversationId || "";
-        const gw = cid ? MessageStore.useMessageStore.getState().conversations?.[cid] : undefined;
+        const gw = cid ? MessageStore.useMessageStore?.getState?.()?.conversations?.[cid] : undefined;
         const genId = gw?.activeGeneration?.assistantId ?? "";
         const genNode = genId ? gw?.nodes?.[genId] : undefined;
         const phase = generationPhase(gw);
@@ -347,7 +348,7 @@ function storeLive(): boolean | null {
         }
         const streamedId = page.streamedMessageId ?? "";
         if (streamedId) {
-            const streamed = ResponseStore.useResponseStore.getState().byId[streamedId];
+            const streamed = ResponseStore.useResponseStore?.getState?.()?.byId[streamedId];
             const sameGen = streamedId === genId || streamedId === (gw?.activeGeneration?.responseId ?? "");
             if (genNode && nodeTerminal(genNode) && sameGen) return false;
             if (streamed && !isDeadResponse(streamed)) {
@@ -357,7 +358,7 @@ function storeLive(): boolean | null {
         }
         return false;
     } catch (e) {
-        logger.debug("stream stores unavailable:", e);
+        logger.debugOnce("stream-stores", "stream stores unavailable:", e);
         return null;
     }
 }
@@ -406,10 +407,14 @@ function liveAssistantEl(): HTMLElement | null {
 
 function currentCid(): string {
     try {
-        const page = ChatPageStore.useChatPageStore.getState();
+        const page = ChatPageStore.useChatPageStore?.getState?.();
+        if (!page) {
+            logger.debugOnce("chat-page", "chat page unavailable");
+            return "";
+        }
         return page.conversationId || page.optimisticConversationId || "";
     } catch (e) {
-        logger.debug("chat page unavailable:", e);
+        logger.debugOnce("chat-page", "chat page unavailable:", e);
         return "";
     }
 }
@@ -417,9 +422,9 @@ function currentCid(): string {
 function gatewayOf(cid: string): GatewayConversation | undefined {
     if (!cid) return;
     try {
-        return MessageStore.useMessageStore.getState().conversations?.[cid];
+        return MessageStore.useMessageStore?.getState?.()?.conversations?.[cid];
     } catch (e) {
-        logger.debug("message store unavailable:", e);
+        logger.debugOnce("message-store", "message store unavailable:", e);
         return;
     }
 }
@@ -1685,13 +1690,17 @@ function bindWatchers() {
 
     if (target !== observedPane) {
         paneMo?.disconnect();
-        paneMo = new MutationObserver(debouncedPaint);
+        paneMo = new MutationObserver(list => {
+            if (mutationsAreEditorOnly(list)) return;
+            debouncedPaint();
+        });
         paneMo.observe(target, { childList: true, subtree: true });
         observedPane = target;
     }
 
     if (main && !mainMo) {
-        mainMo = new MutationObserver(() => {
+        mainMo = new MutationObserver(list => {
+            if (mutationsAreEditorOnly(list)) return;
             bindWatchers();
             debouncedPaint();
         });
@@ -1761,7 +1770,7 @@ function pageKey(s: ChatPageStoreState): string {
 
 function responseKey(s: ResponseStoreState): string {
     try {
-        const id = ChatPageStore.useChatPageStore.getState().streamedMessageId ?? "";
+        const id = ChatPageStore.useChatPageStore?.getState?.()?.streamedMessageId ?? "";
         const r = s.byId[id];
         return `${id}:${r?.state ?? ""}:${r?.partial ? 1 : 0}`;
     } catch {
@@ -1783,7 +1792,7 @@ function messageKey(s: MessageStoreState): string {
         const genKey = gen ? `${gen.userId}:${gen.assistantId}:${genNode?.status ?? ""}:${phase}` : "";
         return `${cid}|${gw.defaultLeafId ?? ""}|${genKey}|${lastKey}|${path.map(n => `${n.id}:${n.status}`).join(",")}`;
     } catch (e) {
-        logger.debug("message key failed:", e);
+        logger.debugOnce("message-key", "message key failed:", e);
         return "";
     }
 }

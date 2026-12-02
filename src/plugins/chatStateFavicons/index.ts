@@ -28,6 +28,21 @@ import {
 import { buildIcons, DEFAULT_STYLE, type FaviconKind, type IconStyle, isIconStyle, STYLE_OPTIONS } from "./icons";
 
 const logger = new Logger("ChatStateFavicons");
+
+function hookState<T>(hook: { getState?: () => T } | undefined, miss: string): T | undefined {
+    const get = hook?.getState;
+    if (typeof get !== "function") {
+        logger.debugOnce(miss, miss);
+        return;
+    }
+    try {
+        return get.call(hook);
+    } catch (e) {
+        logger.debugOnce(miss, miss, e);
+        return;
+    }
+}
+
 const ICON_ID = "void-chat-state-favicon";
 const LIVE_RESPONSE = new Set(["streaming", "optimistic", "reconnecting", "in_progress", "in-progress"]);
 const DEAD_RESPONSE = new Set(["closed", "error", "done", "completed", "complete", "cancelled", "canceled", "aborted", "idle", "success", "worked", "failed", "interrupted", "stopped", "stream-error", "send-error"]);
@@ -148,16 +163,13 @@ function liveResponse(id: string | undefined, byId: Record<string, GrokResponse>
 }
 
 function storeStreaming(): boolean {
-    try {
-        const page = ChatPageStore.useChatPageStore.getState();
-        const { byId } = ResponseStore.useResponseStore.getState();
-        if (liveResponse(page.streamedMessageId, byId) || liveResponse(page.lastMessageId, byId)) return true;
-        if (!page.showStreamingIndicator) return false;
-        return !isDeadResponse(byId[page.streamedMessageId ?? ""]) && !isDeadResponse(byId[page.lastMessageId ?? ""]);
-    } catch (e) {
-        logger.debug("stream stores unavailable:", e);
-        return false;
-    }
+    const page = hookState(ChatPageStore.useChatPageStore, "ChatPageStore unavailable");
+    const resp = hookState(ResponseStore.useResponseStore, "ResponseStore unavailable");
+    if (!page || !resp) return false;
+    const { byId } = resp;
+    if (liveResponse(page.streamedMessageId, byId) || liveResponse(page.lastMessageId, byId)) return true;
+    if (!page.showStreamingIndicator) return false;
+    return !isDeadResponse(byId[page.streamedMessageId ?? ""]) && !isDeadResponse(byId[page.lastMessageId ?? ""]);
 }
 
 function officialInterruptedDom(): boolean {
@@ -174,12 +186,11 @@ function officialInterruptedDom(): boolean {
 }
 
 function currentChatInterrupted(): boolean {
-    try {
-        const page = ChatPageStore.useChatPageStore.getState();
-        const { byId } = ResponseStore.useResponseStore.getState();
+    const page = hookState(ChatPageStore.useChatPageStore, "ChatPageStore unavailable");
+    const resp = hookState(ResponseStore.useResponseStore, "ResponseStore unavailable");
+    if (page && resp) {
+        const { byId } = resp;
         if (isUserInterrupt(byId[page.streamedMessageId ?? ""]) || isUserInterrupt(byId[page.lastMessageId ?? ""])) return true;
-    } catch (e) {
-        logger.debug("interrupt lookup failed:", e);
     }
     return officialInterruptedDom();
 }
@@ -191,18 +202,10 @@ function isStreaming(): boolean {
 }
 
 function currentConversationId(): string {
-    try {
-        const { route } = RoutingStore.useRoutingStore.getState();
-        if (route.conversationId) return String(route.conversationId);
-    } catch (e) {
-        logger.debug("RoutingStore unavailable:", e);
-    }
-    try {
-        const id = ChatPageStore.useChatPageStore.getState().conversationId;
-        if (id) return id;
-    } catch (e) {
-        logger.debug("ChatPageStore unavailable:", e);
-    }
+    const route = hookState(RoutingStore.useRoutingStore, "RoutingStore unavailable")?.route;
+    if (route?.conversationId) return String(route.conversationId);
+    const id = hookState(ChatPageStore.useChatPageStore, "ChatPageStore unavailable")?.conversationId;
+    if (id) return id;
     return conversationToken();
 }
 
@@ -242,18 +245,14 @@ function onConversationSwitch(id: string) {
 
 function hasError(): boolean {
     if (lastWasError) return true;
-    try {
-        const { byId } = ResponseStore.useResponseStore.getState();
-        const page = ChatPageStore.useChatPageStore.getState();
-        const id = page.streamedMessageId ?? page.lastMessageId;
-        if (!id) return false;
-        const response = byId[id];
-        if (!response || isUserInterrupt(response)) return false;
-        return response.state === "error" || response.error != null;
-    } catch (e) {
-        logger.debug("ResponseStore unavailable:", e);
-        return false;
-    }
+    const resp = hookState(ResponseStore.useResponseStore, "ResponseStore unavailable");
+    const page = hookState(ChatPageStore.useChatPageStore, "ChatPageStore unavailable");
+    if (!resp || !page) return false;
+    const id = page.streamedMessageId ?? page.lastMessageId;
+    if (!id) return false;
+    const response = resp.byId[id];
+    if (!response || isUserInterrupt(response)) return false;
+    return response.state === "error" || response.error != null;
 }
 
 function evaluateState() {
@@ -387,7 +386,9 @@ function onDomMutate(list: MutationRecord[]) {
 }
 
 function onEditorInput() {
+    const wasPrimed = primedReady;
     primedReady = true;
+    if (wasPrimed && kind === "ready") return;
     scheduleEvaluate();
 }
 
@@ -412,12 +413,8 @@ function scheduleEvaluate() {
 }
 
 function onStreamEnd({ responseId }: VoidPPEventMap["streamEnd"]) {
-    try {
-        const response = ResponseStore.useResponseStore.getState().byId[responseId];
-        lastWasError = !!response && !isUserInterrupt(response) && (response.state === "error" || response.error != null);
-    } catch (e) {
-        logger.debug("ResponseStore unavailable:", e);
-    }
+    const response = hookState(ResponseStore.useResponseStore, "ResponseStore unavailable")?.byId[responseId];
+    lastWasError = !!response && !isUserInterrupt(response) && (response.state === "error" || response.error != null);
     scheduleEvaluate();
 }
 

@@ -14,7 +14,7 @@ import type { RoutingStoreState } from "@grok-types/stores/RoutingStore";
 import { ChatPageStore, MessageStore, ModesStore, ResponseStore, RoutingStore, SettingsStore } from "@turbopack/common/stores";
 import { findByPropsLazy } from "@turbopack/turbopack";
 import { Logger } from "@utils/Logger";
-import { mapGetOrCreate, pageWindow } from "@utils/misc";
+import { mapGetOrCreate, mutationsAreEditorOnly, pageWindow } from "@utils/misc";
 
 import { afterEnqueue, noteEnqueue } from "./persist";
 import { gatewaySendMode, keepBuildPreference, sessionModelMatches, sessionNeedsUpdate } from "./modeSend";
@@ -634,13 +634,21 @@ function watchNewChat() {
         if (next === prev) return;
         followModelMode();
     };
-    try {
-        alignOff.push(ChatPageStore.useChatPageStore.subscribe(modeChatKey, onChange));
-        alignOff.push(ModesStore.useModesStore.subscribe(modePickerKey, onChange));
-        alignOff.push(MessageStore.useMessageStore.subscribe(modeQueueKey, onChange));
-    } catch (e) {
-        logger.debug("align subscribe failed", e);
-    }
+    const bind = (hook: unknown, sel: unknown, label: string) => {
+        const subscribe = (hook as { subscribe?: (sel: unknown, fn: typeof onChange) => () => void } | undefined)?.subscribe;
+        if (typeof subscribe !== "function") {
+            logger.debugOnce(label, "align subscribe failed", label);
+            return;
+        }
+        try {
+            alignOff.push(subscribe(sel, onChange));
+        } catch (e) {
+            logger.debugOnce(label, "align subscribe failed", e);
+        }
+    };
+    bind(ChatPageStore.useChatPageStore, modeChatKey, "chat");
+    bind(ModesStore.useModesStore, modePickerKey, "modes");
+    bind(MessageStore.useMessageStore, modeQueueKey, "msg");
 }
 
 function fightHydrate() {
@@ -778,9 +786,14 @@ function conversation(cid: string): GatewayConversation | undefined {
 
 function currentCid(): string {
     try {
-        const chat = ChatPageStore.useChatPageStore.getState();
+        const chat = ChatPageStore.useChatPageStore?.getState?.();
+        if (!chat) {
+            logger.debugOnce("chat-page", "ChatPageStore unavailable");
+            return "";
+        }
         return String(chat.conversationId || chat.optimisticConversationId || "");
-    } catch {
+    } catch (e) {
+        logger.debugOnce("chat-page", "ChatPageStore unavailable:", e);
         return "";
     }
 }
@@ -1847,7 +1860,10 @@ function schedulePaint() {
 function bindObs() {
     obs?.disconnect();
     const root = pageRoot() ?? document.body;
-    obs = new MutationObserver(() => schedulePaint());
+    obs = new MutationObserver(list => {
+        if (mutationsAreEditorOnly(list)) return;
+        schedulePaint();
+    });
     obs.observe(root, { childList: true, subtree: true });
 }
 

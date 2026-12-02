@@ -12,7 +12,7 @@ import type { RoutingStoreState } from "@grok-types/stores/RoutingStore";
 import { ChatPageStore, MessageStore, ModesStore, ResponseStore, RoutingStore, SessionStore } from "@turbopack/common/stores";
 import { idbGet, idbSet } from "@utils/idb";
 import { Logger } from "@utils/Logger";
-import { pageWindow } from "@utils/misc";
+import { mutationsAreEditorOnly, pageWindow } from "@utils/misc";
 
 import {
     applyRowText,
@@ -100,12 +100,12 @@ function onImagine(): boolean {
 
 function currentCid(): string {
     try {
-        const chat = ChatPageStore.useChatPageStore.getState();
-        const id = chat.conversationId || chat.optimisticConversationId;
+        const chat = ChatPageStore.useChatPageStore?.getState?.();
+        const id = chat?.conversationId || chat?.optimisticConversationId;
         if (id) return String(id);
     } catch { /* store not ready */ }
     try {
-        return String(RoutingStore.useRoutingStore.getState().route?.conversationId ?? "");
+        return String(RoutingStore.useRoutingStore?.getState?.()?.route?.conversationId ?? "");
     } catch {
         return "";
     }
@@ -593,15 +593,6 @@ function scheduleDom() {
         if (!alive || !ready || replaying || onImagine() || !cid || !decided.has(cid)) return;
         syncOne(cid, true);
     }, 200);
-}
-
-function mutationsAreEditorOnly(list: MutationRecord[]): boolean {
-    if (!list.length) return false;
-    for (const m of list) {
-        const el = m.target instanceof Element ? m.target : m.target.parentElement;
-        if (!el?.closest(".tiptap")) return false;
-    }
-    return true;
 }
 
 function bindObs() {
