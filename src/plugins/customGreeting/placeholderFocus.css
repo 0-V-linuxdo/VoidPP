@@ -1,0 +1,14 @@
+:is(.query-bar, form[data-composer]):focus-within .tiptap::before,
+:is(.query-bar, form[data-composer]) .tiptap.ProseMirror-focused::before,
+:is(.query-bar, form[data-composer]):focus-within .tiptap :is(p.is-editor-empty, p.is-empty)::before,
+:is(.query-bar, form[data-composer]) .tiptap.ProseMirror-focused :is(p.is-editor-empty, p.is-empty)::before,
+:is(.query-bar, form[data-composer]):focus-within [data-composer-field] :is(p.is-editor-empty, p.is-empty)::before {
+    content: none !important;
+    visibility: hidden !important;
+    color: transparent !important;
+}
+
+:is(.query-bar, form[data-composer]):focus-within div.absolute.inset-0.pointer-events-none[aria-hidden="true"] {
+    visibility: hidden !important;
+    opacity: 0 !important;
+}

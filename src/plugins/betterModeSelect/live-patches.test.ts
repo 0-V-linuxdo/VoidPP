@@ -89,6 +89,11 @@ describe("BetterModeSelect live patches", () => {
         expect(css).toMatch(/form\[data-composer\] \{[\s\S]*?overflow-clip-margin: 0px !important;/);
         expect(css).toMatch(/\[data-composer-field\]:focus-within[\s\S]*?overflow-clip-margin: 0px !important;/);
         expect(css).toMatch(/\.query-bar:focus-within[\s\S]*?overflow-clip-margin: 0px !important;/);
+        expect(css).toMatch(/form\[data-composer\] \.tiptap:focus-within[\s\S]*?overflow-clip-margin: 0px !important;/);
+        expect(css).toMatch(/form\[data-composer\] \.ProseMirror:focus-within[\s\S]*?overflow-clip-margin: 0px !important;/);
+        expect(css).toMatch(/form\[data-composer\] \[contenteditable="true"\]:focus-within[\s\S]*?overflow-clip-margin: 0px !important;/);
+        expect(css).toMatch(/\.query-bar \[data-composer-field\]:focus-within[\s\S]*?overflow-clip-margin: 0px !important;/);
+        expect(css).toMatch(/\.query-bar \.tiptap:focus-within[\s\S]*?overflow-clip-margin: 0px !important;/);
     });
 
     test("usage chip matches plus/send at 32px", () => {

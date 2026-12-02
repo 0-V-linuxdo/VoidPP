@@ -5,6 +5,7 @@
  */
 
 import "./styles.css";
+import "./placeholderFocus.css";
 
 import { definePluginSettings, PlainSettings, SettingsStore } from "@api/Settings";
 import { Flex, Textarea, Tooltip, TooltipContent, TooltipTrigger } from "@components";
@@ -513,8 +514,22 @@ function bindSize(p: HTMLElement | null) {
 }
 
 function inputOverlayCss(text: string): string {
-    const hideOnFocus = EDITORS.map(s => `${s}:focus-within p.is-editor-empty:first-child::before, ${s}:focus-within p.is-empty:only-child::before`).join(",");
-    return `${ROOT_BEFORE}{content:none!important}${EMPTY_BEFORE}{content:"${escapeForCssContent(text)}"!important;color:var(--fg-secondary)}${hideOnFocus}{content:none!important}`;
+    const emptyHide = [
+        "p.is-editor-empty:first-child::before",
+        "p.is-empty:only-child::before",
+        "p.is-empty::before",
+    ];
+    const hosts = [
+        ...EDITORS.map(s => `${s}:focus-within`),
+        ...EDITORS.map(s => `${s}.ProseMirror-focused`),
+        "form[data-composer]:focus-within",
+        "form[data-composer] [data-composer-field]:focus-within",
+        ".query-bar:focus-within",
+    ];
+    const hideOnFocus = hosts.flatMap(h => emptyHide.map(p => `${h} ${p}`)).join(",");
+    return `${ROOT_BEFORE}{content:none!important}`
+        + `${EMPTY_BEFORE}{content:"${escapeForCssContent(text)}"!important;white-space:nowrap;overflow:hidden;text-overflow:clip;color:var(--fg-secondary)}`
+        + `${hideOnFocus}{content:none!important;visibility:hidden!important;color:transparent!important}`;
 }
 
 function paintInput() {

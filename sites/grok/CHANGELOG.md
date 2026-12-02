@@ -1,3 +1,7 @@
+## 20261202.12
+
+- Typing: Focusing the empty composer still jittered after `.11`. Overlay hide only covered `.tiptap:focus-within` and lived in `placeholderInput`, so home/cycling `clearInputOverlay()` dropped it and Grok's `p.is-empty::before` stayed under the caret. Keep a persistent focus-hide sheet, restore overlay nowrap/clip, and pin clip-margin `0` on the editor twins.
+
 ## 20261202.11
 
 - Typing: Focusing the empty composer still jittered after `.10`. CustomGreeting overlay `::before` stayed visible on focus, busy only covered `.tiptap` / `[data-composer-field]`, and mixed body observers still ran. Hide the overlay while the editor is `:focus-within`, treat the whole composer form as busy, ignore all mutations while busy, pin clip-margin `0` on the field / `.query-bar`, and dirty-flush navigator IO/RO.

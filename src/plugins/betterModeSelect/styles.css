@@ -225,8 +225,20 @@ form[data-composer][data-composer-layout="stacked"]:focus-within {
 
 form[data-composer] [data-composer-field],
 form[data-composer] [data-composer-field]:focus-within,
+form[data-composer] .tiptap,
+form[data-composer] .tiptap:focus-within,
+form[data-composer] .ProseMirror,
+form[data-composer] .ProseMirror:focus-within,
+form[data-composer] [contenteditable="true"],
+form[data-composer] [contenteditable="true"]:focus-within,
 .query-bar,
-.query-bar:focus-within {
+.query-bar:focus-within,
+.query-bar [data-composer-field],
+.query-bar [data-composer-field]:focus-within,
+.query-bar .tiptap,
+.query-bar .tiptap:focus-within,
+.query-bar .ProseMirror,
+.query-bar .ProseMirror:focus-within {
     overflow-clip-margin: 0px !important;
 }
 

@@ -43,8 +43,27 @@ describe("clampToWidth", () => {
 describe("input overlay", () => {
     test("overlay hides empty ::before while the editor is focused", () => {
         const src = readFileSync(new URL("./index.tsx", import.meta.url), "utf8");
-        expect(src).toContain(":focus-within p.is-editor-empty:first-child::before");
+        expect(src).toContain('import "./placeholderFocus.css"');
+        expect(src).toContain("p.is-editor-empty:first-child::before");
+        expect(src).toContain("form[data-composer]:focus-within");
+        expect(src).toContain(".ProseMirror-focused");
+        expect(src).toContain("p.is-empty::before");
+        expect(src).toContain("white-space:nowrap");
+        expect(src).toContain("text-overflow:clip");
         expect(src).toMatch(/hideOnFocus[\s\S]*content:none!important/);
+    });
+
+    test("focus hide lives in a persistent sheet", () => {
+        const css = readFileSync(new URL("./placeholderFocus.css", import.meta.url), "utf8");
+        expect(css).toContain("form[data-composer]");
+        expect(css).toContain(":focus-within");
+        expect(css).toContain(".ProseMirror-focused");
+        expect(css).toContain("p.is-empty");
+        expect(css).toContain("p.is-editor-empty");
+        expect(css).toContain("visibility: hidden");
+        expect(css).toContain("content: none");
+        expect(css).toMatch(/div\.absolute\.inset-0\.pointer-events-none\[aria-hidden="true"\]/);
+        expect(css).not.toContain("display: none");
     });
 });
 
