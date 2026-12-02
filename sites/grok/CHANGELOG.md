@@ -1,3 +1,7 @@
+## 20261202.14
+
+- Typing: Focusing the empty composer still jittered after `.13`. Hide CSS was in the `customGreeting` sheet, but Grok's focused editor is not `:focus-within` / `.ProseMirror-focused`, so native `Ask, create images…` stayed under the caret. Toggle `html.void-ph-hide` on composer pointerdown/focus and hide `p::before` from that class. Do not restore INPUT_LAYOUT, restyle plus/send, or restore clip `4px`.
+
 ## 20261202.13
 
 - Typing: Focusing the empty composer still jittered after `.12`. Persistent hide lived in `placeholderFocus`, a non-plugin sheet that never landed in the live CSSOM, so Grok's native `Ask, create images…` `p::before` stayed under the caret. Put that hide in the `customGreeting` sheet, enable the extra sheet from `start()`, and cover native `p::before` / `p[data-placeholder]::before` plus compact-input clip-margin twins. Do not restore INPUT_LAYOUT, restyle plus/send, or restore clip `4px`.

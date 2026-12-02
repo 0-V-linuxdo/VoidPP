@@ -33,6 +33,7 @@ const EMPTY_SEL = EDITORS.map(s => `${s} p.is-editor-empty, ${s} p.is-empty:only
 const ROOT_BEFORE = EDITORS.map(s => `${s}::before`).join(", ");
 const EMPTY_BEFORE = EDITORS.map(s => `${s} p.is-editor-empty:first-child::before, ${s} p.is-empty:only-child::before`).join(", ");
 const INPUT_HOST = ".query-bar, form[data-composer]";
+const HIDE_CLASS = "void-ph-hide";
 const CYCLING_SEL = ":is(.query-bar, form[data-composer]) div.absolute.inset-0.pointer-events-none[aria-hidden=\"true\"]";
 const WIDTH_PAD = 8;
 
@@ -491,6 +492,19 @@ function measureFor(el: HTMLElement, text: string): number {
     return node.getBoundingClientRect().width;
 }
 
+let hideCtl: AbortController | null = null;
+
+function composerHideTarget(node: EventTarget | null): boolean {
+    return node instanceof Element && !!node.closest(INPUT_HOST);
+}
+
+function syncPlaceholderHide(e?: Event) {
+    const on = e?.type === "pointerdown"
+        ? composerHideTarget(e.target)
+        : composerHideTarget(document.activeElement);
+    document.documentElement.classList.toggle(HIDE_CLASS, on);
+}
+
 function clearInputOverlay() {
     lastWidth = -1;
     lastFull = "";
@@ -625,6 +639,12 @@ export default definePlugin({
             attributeOldValue: true,
         });
         enableStyle("placeholderFocus");
+        hideCtl = new AbortController();
+        const hideOpts: AddEventListenerOptions = { capture: true, signal: hideCtl.signal };
+        document.addEventListener("pointerdown", syncPlaceholderHide, hideOpts);
+        document.addEventListener("focusin", syncPlaceholderHide, hideOpts);
+        document.addEventListener("focusout", () => queueMicrotask(syncPlaceholderHide), hideOpts);
+        syncPlaceholderHide();
         syncHero(true);
         scheduleInput();
     },
@@ -647,6 +667,9 @@ export default definePlugin({
         lastFull = "";
         stopTimer();
         wasHome = false;
+        hideCtl?.abort();
+        hideCtl = null;
+        document.documentElement.classList.remove(HIDE_CLASS);
         unregisterStyle(INPUT_STYLE);
         unregisterStyle(HERO_STYLE);
         disableStyle("placeholderFocus");

@@ -39,3 +39,34 @@ form[data-composer]:focus-within div.absolute.inset-0.pointer-events-none[aria-h
     visibility: hidden !important;
     opacity: 0 !important;
 }
+
+html.void-ph-hide form[data-composer] .tiptap::before,
+html.void-ph-hide form[data-composer] .tiptap p::before,
+html.void-ph-hide form[data-composer] .tiptap p.is-empty::before,
+html.void-ph-hide form[data-composer] .tiptap p.is-editor-empty::before,
+html.void-ph-hide form[data-composer] .tiptap p[data-placeholder]::before,
+html.void-ph-hide form[data-composer] [data-composer-field] p::before,
+html.void-ph-hide .query-bar .tiptap::before,
+html.void-ph-hide .query-bar .tiptap p::before,
+html.void-ph-hide .query-bar .tiptap p.is-empty::before,
+html.void-ph-hide .query-bar .tiptap p.is-editor-empty::before,
+html.void-ph-hide .query-bar .tiptap p[data-placeholder]::before,
+html.void-ph-hide .query-bar [data-composer-field] p::before,
+form[data-composer] .tiptap:focus::before,
+form[data-composer] .tiptap:focus p::before,
+form[data-composer] .ProseMirror:focus p::before,
+form[data-composer] [contenteditable="true"]:focus p::before,
+.query-bar .tiptap:focus::before,
+.query-bar .tiptap:focus p::before,
+.query-bar .ProseMirror:focus p::before,
+.query-bar [contenteditable="true"]:focus p::before {
+    content: none !important;
+    visibility: hidden !important;
+    color: transparent !important;
+}
+
+html.void-ph-hide form[data-composer] div.absolute.inset-0.pointer-events-none[aria-hidden="true"],
+html.void-ph-hide .query-bar div.absolute.inset-0.pointer-events-none[aria-hidden="true"] {
+    visibility: hidden !important;
+    opacity: 0 !important;
+}

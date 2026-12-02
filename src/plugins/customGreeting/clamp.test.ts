@@ -56,6 +56,10 @@ describe("input overlay", () => {
     test("focus hide lives in a persistent sheet", () => {
         const src = readFileSync(new URL("./index.tsx", import.meta.url), "utf8");
         expect(src).toContain('enableStyle("placeholderFocus")');
+        expect(src).toContain("syncPlaceholderHide");
+        expect(src).toContain('"pointerdown"');
+        expect(src).toContain('"focusin"');
+        expect(src).toContain("void-ph-hide");
         const sheets = [
             readFileSync(new URL("./styles.css", import.meta.url), "utf8"),
             readFileSync(new URL("./placeholderFocus.css", import.meta.url), "utf8"),
@@ -64,6 +68,8 @@ describe("input overlay", () => {
             expect(css).toContain("form[data-composer]:focus-within .tiptap p.is-empty::before");
             expect(css).toContain(".query-bar:focus-within .tiptap p.is-empty::before");
             expect(css).toContain(".tiptap.ProseMirror-focused p.is-empty::before");
+            expect(css).toContain("html.void-ph-hide form[data-composer] .tiptap p::before");
+            expect(css).toContain("html.void-ph-hide .query-bar .tiptap p::before");
             expect(css).toContain("p.is-editor-empty::before");
             expect(css).toContain("p[data-placeholder]::before");
             expect(css).toContain("visibility: hidden");
