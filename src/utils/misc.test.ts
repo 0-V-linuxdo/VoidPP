@@ -60,12 +60,17 @@ describe("isImeEvent", () => {
         expect(isImeEvent({ type: "keydown", key: "Process" } as KeyboardEvent)).toBe(true);
         expect(isImeEvent({ type: "keydown", key: "Unidentified" } as KeyboardEvent)).toBe(true);
         expect(isImeEvent({ type: "keydown", key: "ArrowDown", keyCode: 229 } as KeyboardEvent)).toBe(true);
+        expect(isImeEvent({ type: "keydown", keyCode: 229 } as KeyboardEvent)).toBe(true);
+        expect(isImeEvent({ type: "keydown", key: "a", code: "Process" } as KeyboardEvent)).toBe(true);
+        expect(isImeEvent({ type: "keydown", key: "ArrowUp", isComposing: false } as KeyboardEvent)).toBe(false);
     });
 
     test("treats composition input types as IME", () => {
         expect(isImeEvent({ type: "input", inputType: "insertText" } as InputEvent)).toBe(false);
         expect(isImeEvent({ type: "input", inputType: "insertCompositionText" } as InputEvent)).toBe(true);
         expect(isImeEvent({ type: "input", inputType: "insertText", isComposing: true } as InputEvent)).toBe(true);
+        expect(isImeEvent({ type: "compositionstart" } as Event)).toBe(true);
+        expect(isImeEvent({ type: "compositionupdate" } as Event)).toBe(true);
         expect(isImeEvent({ type: "compositionend" } as Event)).toBe(true);
     });
 });

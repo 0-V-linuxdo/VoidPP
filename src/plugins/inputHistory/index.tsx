@@ -34,7 +34,7 @@ const MAX_MAX = 500;
 const MAX_DEFAULT = 100;
 const HUD_GAP_PX = 8;
 const APPLY_QUIET_MS = 120;
-const IME_QUIET_MS = 300;
+const IME_QUIET_MS = 2000;
 const CAPTURE_DEDUPE_MS = 2000;
 const HISTORY_MODAL_KEY = "void-ih-history";
 
@@ -70,7 +70,8 @@ let draft = "";
 let recalling = false;
 let applying = false;
 let composing = false;
-let imeQuietUntil = 0;
+let lastImeAt = 0;
+let imeSession = false;
 let applyGen = 0;
 let keys: AbortController | null = null;
 let applyTimer: ReturnType<typeof setTimeout> | undefined;
@@ -123,11 +124,33 @@ function hasContent(text: string): boolean {
     return text.replace(/[\s\u00a0]/g, "") !== "";
 }
 
+function noteIme() {
+    lastImeAt = Date.now();
+    imeSession = true;
+}
+
+function lockEditor(t?: EventTarget | null): HTMLElement | null {
+    const from = chatEditor(t ?? null) ?? chatEditor(document.activeElement);
+    if (from) return from;
+    const ae = document.activeElement;
+    if (!(ae instanceof HTMLElement)) return null;
+    if (ae.isContentEditable) return ae;
+    return ae.closest<HTMLElement>(".tiptap, [contenteditable='true']");
+}
+
+function latinImePreedit(el: HTMLElement): boolean {
+    if (!imeSession && !(lastImeAt && Date.now() - lastImeAt < IME_QUIET_MS)) return false;
+    const caret = collapsedCaret(el);
+    const before = caret ? sideText(el, caret, true) : (el.textContent ?? "");
+    return /[A-Za-z]+$/.test(before.replace(ZWSP, ""));
+}
+
 function imeLocked(e?: Event | null, el?: HTMLElement | null): boolean {
     if (composing) return true;
-    if (Date.now() < imeQuietUntil) return true;
+    if (lastImeAt && Date.now() - lastImeAt < IME_QUIET_MS) return true;
     if (e && isImeEvent(e)) return true;
-    const node = el ?? (e ? chatEditor(e.target) : null);
+    const node = el ?? (e ? chatEditor(e.target) : null) ?? lockEditor(e?.target ?? null);
+    if (node && latinImePreedit(node)) return true;
     try {
         return !!node && !!pmViewOf(node)?.composing;
     } catch {
@@ -247,6 +270,7 @@ function editorText(el: HTMLElement): string {
     } catch (err) {
         logger.debug("editorText pm failed:", err);
     }
+    if (imeLocked(undefined, el)) return normalize((el.textContent ?? "").replaceAll(ZWSP, ""));
     const blocks = el.querySelectorAll(":scope > *");
     const raw = blocks.length
         ? Array.from(blocks, blockText).join("\n")
@@ -556,6 +580,7 @@ function matchesRecall(el: HTMLElement): boolean {
     const actual = editorText(el);
     if (newlineCount(actual) !== newlineCount(expected)) return false;
     if (actual === expected) return true;
+    if (imeLocked(undefined, el)) return false;
     const inner = normalize(el.innerText ?? "");
     return newlineCount(inner) === newlineCount(expected) && inner === expected;
 }
@@ -633,7 +658,7 @@ function scheduleApplyEnd(gen: number) {
         const moved = applyCaretMoved;
         applyEl = null;
         applyCaretMoved = false;
-        if (!el || composing) return;
+        if (!el || imeLocked(undefined, el)) return;
         if (!recalling) return;
         if (matchesRecall(el) && !moved) placeCaret(el, applyAtStart);
     }, APPLY_QUIET_MS);
@@ -867,6 +892,11 @@ function onSelectionChange() {
 
 function onKeyDown(e: KeyboardEvent) {
     const el = chatEditor(e.target) ?? chatEditor(document.activeElement);
+    if (isImeEvent(e)) {
+        composing = !!e.isComposing;
+        noteIme();
+        return;
+    }
     if (imeLocked(e, el)) return;
     const esc = e.key === "Escape" && !e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey;
     if (esc) {
@@ -899,6 +929,7 @@ function onKeyDown(e: KeyboardEvent) {
     }
 
     if (!arrow || e.shiftKey) return;
+    if (latinImePreedit(el)) return;
 
     const older = e.key === "ArrowUp";
     if (!e.altKey) {
@@ -951,34 +982,41 @@ function onPointerDown(e: PointerEvent) {
 }
 
 function onCompositionStart(e: Event) {
-    const el = chatEditor(e.target) ?? chatEditor(document.activeElement);
-    if (!el) return;
+    const el = chatEditor(e.target) ?? chatEditor(document.activeElement) ?? lockEditor(e.target);
     composing = true;
-    imeQuietUntil = 0;
-    invalidateApply();
+    noteIme();
+    if (el) invalidateApply();
 }
 
 function onCompositionEnd(e: Event) {
-    const el = chatEditor(e.target) ?? chatEditor(document.activeElement);
-    if (!el) return;
-    composing = !!pmViewOf(el)?.composing;
-    imeQuietUntil = Date.now() + IME_QUIET_MS;
-    if (composing || !recalling) return;
+    const el = chatEditor(e.target) ?? chatEditor(document.activeElement) ?? lockEditor(e.target);
+    noteIme();
+    composing = !!(el && pmViewOf(el)?.composing);
+    if (composing || !recalling || !el) return;
     const shown = shownBody();
     if (shown != null && bodyKey(editorText(el)) === shown) return;
     lastShown = -1;
     dropRecall(el);
 }
 
+function onBeforeInput(e: Event) {
+    if (!isImeEvent(e) && !(e as InputEvent).isComposing) return;
+    composing = !!(e as InputEvent).isComposing;
+    noteIme();
+    const el = chatEditor(e.target) ?? chatEditor(document.activeElement) ?? lockEditor(e.target);
+    if (el && applying) invalidateApply();
+}
+
 function onInput(e: Event) {
-    const el = chatEditor(e.target) ?? chatEditor(document.activeElement);
-    if (!el) return;
-    if (isImeEvent(e)) {
-        composing = true;
-        imeQuietUntil = 0;
-        if (applying) invalidateApply();
+    const el = chatEditor(e.target) ?? chatEditor(document.activeElement) ?? lockEditor(e.target);
+    if (isImeEvent(e) || !!(e as InputEvent).isComposing) {
+        composing = !!(e as InputEvent).isComposing;
+        noteIme();
+        if (el && applying) invalidateApply();
         return;
     }
+    if (el && imeSession && !latinImePreedit(el)) imeSession = false;
+    if (!el) return;
     if (imeLocked(e, el)) {
         if (applying) invalidateApply();
         return;
@@ -1219,7 +1257,8 @@ export default definePlugin({
         lastShown = -1;
         recalling = false;
         composing = false;
-        imeQuietUntil = 0;
+        lastImeAt = 0;
+        imeSession = false;
         historyOpen = false;
         hudEditor = null;
         invalidateApply();
@@ -1228,7 +1267,9 @@ export default definePlugin({
         document.addEventListener("keydown", onKeyDown, { capture: true, signal });
         document.addEventListener("input", onInput, { capture: true, signal });
         document.addEventListener("compositionstart", onCompositionStart, { capture: true, signal });
+        document.addEventListener("compositionupdate", onCompositionStart, { capture: true, signal });
         document.addEventListener("compositionend", onCompositionEnd, { capture: true, signal });
+        document.addEventListener("beforeinput", onBeforeInput, { capture: true, signal });
         document.addEventListener("submit", onSubmit, { capture: true, signal });
         document.addEventListener("click", onClick, { capture: true, signal });
         document.addEventListener("pointerdown", onPointerDown, { capture: true, signal });
@@ -1242,7 +1283,8 @@ export default definePlugin({
         hideHud();
         recentAt.clear();
         composing = false;
-        imeQuietUntil = 0;
+        lastImeAt = 0;
+        imeSession = false;
         recalling = false;
         lastShown = -1;
         hudEditor = null;

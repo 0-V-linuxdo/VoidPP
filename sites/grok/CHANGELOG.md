@@ -1,3 +1,7 @@
+## 20261202.5
+
+- Typing: Chromium often ends composition while pinyin candidates are still open, so a 300ms quiet window was not enough and ArrowUp still stole the syllable (`zhe s`). Keep InputHistory locked for 2s after IME, while trailing latin preedit remains, and on `compositionupdate`/`beforeinput`. Do not put `overflow-y:hidden` or `clip-path` on the home composer; those layers cancel Helium IME.
+
 ## 20261202.4
 
 - Typing: Chromium pinyin candidate ArrowUp/Down often has `isComposing` false, so InputHistory treated those keys as shell history, `execCommand("delete")` cancelled the syllable, and the field kept latin scraps like `zhe s`. Lock history while composing, during a short compositionend quiet window, and while TipTap `view.composing` is set. Skip `insertCompositionText` as a user edit. ChatStateFavicons no longer writes `data-void-csf-bound` on the contenteditable root.

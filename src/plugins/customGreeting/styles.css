@@ -80,18 +80,9 @@
 }
 
 /* Empty query-bar: official ::before is float + height:0, so a long
-   phrase wraps and trips overflow-y:auto. Lock one line only when the
-   editor is wholly empty. p.is-empty:first-child matches a blank first
+   phrase wraps. p.is-empty:first-child matches a blank first
    line after Enter and must not be used. Overlay CSS (placeholderInput)
-   replaces attr(data-placeholder). Typing drops is-editor-empty and
-   restores the official autosize. */
-.query-bar .tiptap:has(> p.is-editor-empty),
-.query-bar .tiptap:has(> p.is-empty:only-child),
-form[data-composer] .tiptap:has(> p.is-editor-empty),
-form[data-composer] .tiptap:has(> p.is-empty:only-child) {
-    overflow-y: hidden !important;
-}
-
+   replaces attr(data-placeholder). */
 .query-bar .tiptap p.is-editor-empty:first-child,
 .query-bar .tiptap p.is-empty:only-child,
 form[data-composer] .tiptap p.is-editor-empty:first-child,

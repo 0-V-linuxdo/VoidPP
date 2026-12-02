@@ -52,11 +52,8 @@ function apply() {
         + `background-color:hsl(from var(--surface-l1) h s l / ${alpha})!important;`
         + "background-image:none!important;"
         + `border-radius:${RADIUS}!important;`
-        + "overflow:hidden!important;"
-        + `clip-path:inset(0 round ${RADIUS})!important;`
         + frost
         + "}"
-        + `${SHELL}:has([data-wd-toolbar]){overflow:visible!important;clip-path:none!important}`
         + `form[data-composer][data-composer-layout="inline"]{height:auto!important;min-height:calc(var(--grok-control-height-lg) + 2*var(--grok-space-3) + 2px)}`,
     );
 }

@@ -18,6 +18,7 @@ import { ChatPageStore, ConversationStore, ResponseStore, RoutingStore } from "@
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
+import { isImeEvent } from "@utils/misc";
 import definePlugin, { OptionType } from "@utils/types";
 
 const logger = new Logger("RecentTopics");
@@ -1918,6 +1919,7 @@ function onKeyDown(e: KeyboardEvent) {
         ctrlHeld = true;
         return;
     }
+    if (isImeEvent(e) && !e.ctrlKey && !open) return;
 
     const combo = (e.ctrlKey || ctrlHeld) && !e.altKey && !e.metaKey && isTrigger(e) && !e.repeat;
     if (combo) {
@@ -1952,6 +1954,7 @@ function onKeyUp(e: KeyboardEvent) {
 
 function onBeforeInput(e: Event) {
     if (!ctrlHeld && !open) return;
+    if (isImeEvent(e) && !open) return;
     const { data } = (e as InputEvent);
     if (data && TRIGGER_KEYS.has(data)) e.preventDefault();
 }

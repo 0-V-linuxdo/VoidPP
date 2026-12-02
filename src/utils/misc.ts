@@ -77,11 +77,16 @@ export function mutationsAreEditorOnly(list: MutationRecord[]): boolean {
 }
 
 export function isImeEvent(e: Event): boolean {
+    const { type } = e;
+    if (type === "compositionstart" || type === "compositionupdate" || type === "compositionend") return true;
     const input = e as InputEvent;
     if (typeof input.inputType === "string") return !!input.isComposing || input.inputType.includes("Composition");
     const key = e as KeyboardEvent;
-    if (typeof key.key === "string") return !!key.isComposing || key.keyCode === 229 || key.key === "Process" || key.key === "Unidentified";
-    return e.type === "compositionstart" || e.type === "compositionupdate" || e.type === "compositionend";
+    if (key.isComposing) return true;
+    if (key.keyCode === 229) return true;
+    if (key.code === "Process") return true;
+    if (typeof key.key === "string") return key.key === "Process" || key.key === "Unidentified";
+    return false;
 }
 
 const FETCH_TIMEOUT_MS = 30_000;
