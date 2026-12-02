@@ -1,3 +1,7 @@
+## 20261202.11
+
+- Typing: Focusing the empty composer still jittered after `.10`. CustomGreeting overlay `::before` stayed visible on focus, busy only covered `.tiptap` / `[data-composer-field]`, and mixed body observers still ran. Hide the overlay while the editor is `:focus-within`, treat the whole composer form as busy, ignore all mutations while busy, pin clip-margin `0` on the field / `.query-bar`, and dirty-flush navigator IO/RO.
+
 ## 20261202.10
 
 - Typing: Focusing the empty composer still jittered after `.9`. Pin `overflow-clip-margin:0` on `:focus-within`, skip mixed composer-chrome observer paints and navigator rail layout while pointer-busy or focused, and do not inject greeting overlay CSS on first focus.

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "bun:test";
 
 import { clampToWidth, ELLIPSIS } from "./clamp";
@@ -38,3 +39,12 @@ describe("clampToWidth", () => {
         expect(clampToWidth("hello world", 0, len)).toBe("hello world");
     });
 });
+
+describe("input overlay", () => {
+    test("overlay hides empty ::before while the editor is focused", () => {
+        const src = readFileSync(new URL("./index.tsx", import.meta.url), "utf8");
+        expect(src).toContain(":focus-within p.is-editor-empty:first-child::before");
+        expect(src).toMatch(/hideOnFocus[\s\S]*content:none!important/);
+    });
+});
+

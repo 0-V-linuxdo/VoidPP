@@ -223,6 +223,13 @@ form[data-composer][data-composer-layout="stacked"]:focus-within {
     overflow-clip-margin: 0px !important;
 }
 
+form[data-composer] [data-composer-field],
+form[data-composer] [data-composer-field]:focus-within,
+.query-bar,
+.query-bar:focus-within {
+    overflow-clip-margin: 0px !important;
+}
+
 form[data-composer][data-composer-layout="inline"] {
     grid-template-columns: auto minmax(0, 1fr) auto auto !important;
     grid-template-areas: "leading field mode actions" !important;

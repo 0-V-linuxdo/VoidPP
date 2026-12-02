@@ -1422,11 +1422,17 @@ function alignMenu(index: number) {
 }
 
 function requestActive() {
-    if (isComposerInteractionBusy()) return;
+    if (isComposerInteractionBusy()) {
+        paintDirty = true;
+        return;
+    }
     if (raf) return;
     raf = requestAnimationFrame(() => {
         raf = 0;
-        if (isComposerInteractionBusy()) return;
+        if (isComposerInteractionBusy()) {
+            paintDirty = true;
+            return;
+        }
         if (lastNav.length) setActive(lastNav);
     });
 }
@@ -1852,7 +1858,10 @@ function start() {
     const root = chatRoot();
     if (root) {
         ro = new ResizeObserver(() => {
-            if (isComposerInteractionBusy()) return;
+            if (isComposerInteractionBusy()) {
+                paintDirty = true;
+                return;
+            }
             debouncedPaint();
         });
         ro.observe(root);

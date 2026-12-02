@@ -513,7 +513,8 @@ function bindSize(p: HTMLElement | null) {
 }
 
 function inputOverlayCss(text: string): string {
-    return `${ROOT_BEFORE}{content:none!important}${EMPTY_BEFORE}{content:"${escapeForCssContent(text)}"!important;color:var(--fg-secondary)}`;
+    const hideOnFocus = EDITORS.map(s => `${s}:focus-within p.is-editor-empty:first-child::before, ${s}:focus-within p.is-empty:only-child::before`).join(",");
+    return `${ROOT_BEFORE}{content:none!important}${EMPTY_BEFORE}{content:"${escapeForCssContent(text)}"!important;color:var(--fg-secondary)}${hideOnFocus}{content:none!important}`;
 }
 
 function paintInput() {

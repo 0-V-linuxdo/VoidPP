@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "bun:test";
 
 import { clamp, formatCountdown, formatDuration, isComposerInteractionBusy, isImeEvent, mutationsAreComposerChrome, mutationsAreEditorOnly, mutationsTouchComposerChrome, safeUrl, sanitizeFilename, shouldIgnoreComposerMutations } from "./misc";
@@ -62,6 +63,12 @@ describe("composer mutation skip", () => {
 
     test("busy helper does not throw without a composer", () => {
         expect(typeof isComposerInteractionBusy()).toBe("boolean");
+    });
+
+    test("busy covers the whole composer form, not only the editor", () => {
+        const src = readFileSync(new URL("./misc.ts", import.meta.url), "utf8");
+        expect(src).toMatch(/COMPOSER_FOCUS_SEL = "form\[data-composer\], \.query-bar/);
+        expect(src).toMatch(/export function shouldIgnoreComposerMutations\([^)]*\): boolean \{\s*if \(mutationsAreEditorOnly\(list\)\) return true;\s*return isComposerInteractionBusy\(\);/);
     });
 });
 

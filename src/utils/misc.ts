@@ -78,7 +78,7 @@ export function mutationsAreEditorOnly(list: MutationRecord[]): boolean {
 
 const COMPOSER_CHROME_SEL = ".query-bar, form[data-composer], [data-composer-field]";
 const COMPOSER_POINTER_SEL = `${COMPOSER_CHROME_SEL}, .tiptap`;
-const COMPOSER_FOCUS_SEL = ".tiptap, [data-composer-field]";
+const COMPOSER_FOCUS_SEL = "form[data-composer], .query-bar, .tiptap, [data-composer-field], [contenteditable='true'], .ProseMirror";
 const COMPOSER_POINTER_HOLD_MS = 250;
 
 let composerPointerDown = false;
@@ -159,7 +159,7 @@ export function isComposerInteractionBusy(): boolean {
 
 export function shouldIgnoreComposerMutations(list: MutationRecord[]): boolean {
     if (mutationsAreEditorOnly(list)) return true;
-    return isComposerInteractionBusy() && mutationsTouchComposerChrome(list);
+    return isComposerInteractionBusy();
 }
 
 export function isImeEvent(e: Event): boolean {
