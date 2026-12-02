@@ -71,7 +71,6 @@ let boundEditors = new WeakSet<HTMLElement>();
 let faviconObs: MutationObserver | null = null;
 let globalObs: MutationObserver | null = null;
 let composerObs: MutationObserver | null = null;
-let buttonObs: MutationObserver | null = null;
 let inputCtrl: AbortController | null = null;
 let unsubRoute: (() => void) | null = null;
 let unsubRoutePage: (() => void) | null = null;
@@ -240,8 +239,6 @@ function onConversationSwitch(id: string) {
     primedReady = false;
     composerObs?.disconnect();
     composerObs = null;
-    buttonObs?.disconnect();
-    buttonObs = null;
     setKind("wait");
 }
 
@@ -409,7 +406,6 @@ function scheduleEvaluate() {
         const root = getComposerRoot();
         if (root && (!composerObs || !root.isConnected)) {
             observeComposer();
-            observeButtons();
         }
         evaluateState();
     });
@@ -469,37 +465,18 @@ function observeComposer() {
         subtree: true,
         characterData: true,
         attributes: true,
-        attributeFilter: ["aria-label", "aria-disabled", "disabled", "data-testid", "class"],
-        attributeOldValue: true,
-    });
-}
-
-function observeButtons() {
-    buttonObs?.disconnect();
-    const target = getComposerRoot();
-    if (!target) {
-        buttonObs = null;
-        return;
-    }
-    buttonObs = new MutationObserver(onDomMutate);
-    buttonObs.observe(target, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["aria-label", "type"],
+        attributeFilter: ["aria-label", "aria-disabled", "disabled", "data-testid", "type"],
         attributeOldValue: true,
     });
 }
 
 function pauseWatching() {
-    if (!watching && !globalObs && !composerObs && !buttonObs) return;
+    if (!watching && !globalObs && !composerObs) return;
     watching = false;
     globalObs?.disconnect();
     globalObs = null;
     composerObs?.disconnect();
     composerObs = null;
-    buttonObs?.disconnect();
-    buttonObs = null;
     resetStreamFlags();
     lastConvId = "";
     restoreOfficial();
@@ -515,7 +492,6 @@ function resumeWatching() {
         globalObs.observe(document.body, { childList: true, subtree: true });
     }
     observeComposer();
-    observeButtons();
     bindEditorInput();
 }
 
@@ -647,8 +623,6 @@ export default definePlugin({
         globalObs = null;
         composerObs?.disconnect();
         composerObs = null;
-        buttonObs?.disconnect();
-        buttonObs = null;
         wasStreaming = false;
         justFinished = false;
         streamContext = null;

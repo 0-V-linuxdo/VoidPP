@@ -39,6 +39,9 @@ export function isChatSurface(): boolean {
 
 export function isVisible(el: Element | null | undefined): el is HTMLElement {
     if (!(el instanceof HTMLElement) || !el.isConnected) return false;
+    if (el.hidden || el.getAttribute("aria-hidden") === "true") return false;
+    const active = document.activeElement;
+    if (active instanceof Node && (el === active || el.contains(active))) return true;
     if (!el.getClientRects().length) return false;
     const style = getComputedStyle(el);
     return style.visibility !== "hidden" && style.display !== "none";
@@ -55,6 +58,11 @@ export function isStopControl(el: Element): boolean {
 }
 
 export function getActiveEditor(): HTMLElement | null {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement) {
+        const hit = active.matches(EDITOR_SEL) ? active : active.closest(EDITOR_SEL);
+        if (hit instanceof HTMLElement) return hit;
+    }
     const list = Array.from(document.querySelectorAll<HTMLElement>(EDITOR_SEL));
     const usable = list.filter(el => isVisible(el) && isClickable(el));
     return usable.find(el => el.closest(".query-bar")) ?? usable[0] ?? null;

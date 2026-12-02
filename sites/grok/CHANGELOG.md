@@ -1,3 +1,7 @@
+## 20261202.6
+
+- Typing: Focusing the composer still jittered after Chinese IME landed. CustomGreeting remeasured `::before` on send/toolbar class flips, ChatStateFavicons called `getClientRects` on the editor, and always-on empty-p CSS restyled Grok's placeholder when `data-placeholder` appeared. Skip those layout reads while the field is focused, inject placeholder layout only while replacing, and do not force `backdrop-filter:none` at opacity 100.
+
 ## 20261202.5
 
 - Typing: Chromium often ends composition while pinyin candidates are still open, so a 300ms quiet window was not enough and ArrowUp still stole the syllable (`zhe s`). Keep InputHistory locked for 2s after IME, while trailing latin preedit remains, and on `compositionupdate`/`beforeinput`. Do not put `overflow-y:hidden` or `clip-path` on the home composer; those layers cancel Helium IME.

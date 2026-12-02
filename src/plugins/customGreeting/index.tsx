@@ -31,6 +31,13 @@ const EDITOR_SEL = EDITORS.join(", ");
 const EMPTY_SEL = EDITORS.map(s => `${s} p.is-editor-empty, ${s} p.is-empty:only-child`).join(", ");
 const ROOT_BEFORE = EDITORS.map(s => `${s}::before`).join(", ");
 const EMPTY_BEFORE = EDITORS.map(s => `${s} p.is-editor-empty:first-child::before, ${s} p.is-empty:only-child::before`).join(", ");
+const INPUT_LAYOUT = EDITORS.map(s => (
+    `${s} p.is-editor-empty:first-child,${s} p.is-empty:only-child{position:relative;min-height:1.5em;min-height:1lh}`
+    + `${s} p.is-editor-empty:first-child::before,${s} p.is-empty:only-child::before{`
+    + "float:none!important;height:auto!important;position:absolute!important;"
+    + "inset-inline:0;top:0;max-width:100%;overflow:hidden;white-space:nowrap;"
+    + "pointer-events:none;color:var(--fg-secondary)}"
+)).join("");
 const INPUT_HOST = ".query-bar, form[data-composer]";
 const CYCLING_SEL = ".query-bar div.absolute.inset-0.pointer-events-none[aria-hidden=\"true\"]";
 const WIDTH_PAD = 8;
@@ -266,10 +273,19 @@ function isImaginePage(): boolean {
     }
 }
 
+let phraseCacheRaw = "\0";
+let phraseCache: string[] | null = null;
+let imagineCacheRaw = "\0";
+let imagineCache: string[] | null = null;
+
 function phrases(): string[] | null {
     try {
-        const lines = parsePhrases(settings.store.phrases ?? DEFAULT_PHRASES);
-        return lines.length ? lines : null;
+        const raw = String(settings.store.phrases ?? DEFAULT_PHRASES);
+        if (raw === phraseCacheRaw) return phraseCache;
+        phraseCacheRaw = raw;
+        const lines = parsePhrases(raw);
+        phraseCache = lines.length ? lines : null;
+        return phraseCache;
     } catch {
         return null;
     }
@@ -277,8 +293,12 @@ function phrases(): string[] | null {
 
 function imaginePhrases(): string[] | null {
     try {
-        const lines = parsePhrases(settings.store.imaginePhrases);
-        return lines.length ? lines : null;
+        const raw = String(settings.store.imaginePhrases ?? "");
+        if (raw === imagineCacheRaw) return imagineCache;
+        imagineCacheRaw = raw;
+        const lines = parsePhrases(raw);
+        imagineCache = lines.length ? lines : null;
+        return imagineCache;
     } catch {
         return null;
     }
@@ -312,6 +332,8 @@ let observed: Element | null = null;
 let raf = 0;
 let probe: HTMLSpanElement | null = null;
 let lastInputCss = "";
+let lastWidth = -1;
+let lastFull = "";
 
 function pickNextIndex(listLen: number, advance: boolean): number {
     if (listLen <= 0) return 0;
@@ -416,6 +438,40 @@ function onManualClick(e: Event) {
     paintHero(true);
 }
 
+function isComposerBusy(el: Element | null): boolean {
+    const active = document.activeElement;
+    if (!(active instanceof HTMLElement) || !el) return false;
+    const editor = el.closest(EDITOR_SEL) ?? (el.matches(EDITOR_SEL) ? el : null);
+    return !!editor && (editor === active || editor.contains(active));
+}
+
+function emptyClassChanged(now: string, prev: string): boolean {
+    return /\bis-editor-empty\b/.test(now) !== /\bis-editor-empty\b/.test(prev)
+        || /(^|\s)is-empty(\s|$)/.test(now) !== /(^|\s)is-empty(\s|$)/.test(prev);
+}
+
+function shouldPaintInput(muts: MutationRecord[]): boolean {
+    if (mutationsAreEditorOnly(muts)) {
+        for (const m of muts) {
+            if (m.type === "attributes" && m.attributeName === "data-placeholder") return true;
+            if (m.type === "attributes" && m.attributeName === "class" && m.target instanceof Element) {
+                if (emptyClassChanged(m.target.getAttribute("class") ?? "", String(m.oldValue ?? ""))) return true;
+            }
+        }
+        return false;
+    }
+    for (const m of muts) {
+        if (m.type !== "childList") continue;
+        for (const n of [...m.addedNodes, ...m.removedNodes]) {
+            if (!(n instanceof Element)) continue;
+            if (n.matches(INPUT_HOST) || n.querySelector(INPUT_HOST)) return true;
+            if (n.matches(CYCLING_SEL) || n.querySelector(CYCLING_SEL)) return true;
+        }
+        if (m.target instanceof Element && (m.target.matches(CYCLING_SEL) || m.target.closest(CYCLING_SEL))) return true;
+    }
+    return false;
+}
+
 function ensureProbe(): HTMLSpanElement {
     if (probe?.isConnected) return probe;
     probe = document.createElement("span");
@@ -444,6 +500,8 @@ function measureFor(el: HTMLElement, text: string): number {
 }
 
 function clearInputOverlay() {
+    lastWidth = -1;
+    lastFull = "";
     if (!lastInputCss) return;
     lastInputCss = "";
     unregisterStyle(INPUT_STYLE);
@@ -455,7 +513,11 @@ function bindSize(p: HTMLElement | null) {
     sizeObs?.disconnect();
     observed = editor;
     if (!editor) return;
-    sizeObs ??= new ResizeObserver(scheduleInput);
+    sizeObs ??= new ResizeObserver(() => {
+        const empty = document.querySelector(EMPTY_SEL);
+        if (empty instanceof Element && isComposerBusy(empty)) return;
+        scheduleInput();
+    });
     sizeObs.observe(editor);
     if (p && p !== editor) sizeObs.observe(p);
 }
@@ -486,8 +548,13 @@ function paintInput() {
         clearInputOverlay();
         return;
     }
-    const shown = clampToWidth(full, Math.max(0, p.clientWidth - WIDTH_PAD), t => measureFor(p, t));
-    const css = `${ROOT_BEFORE}{content:none!important}${EMPTY_BEFORE}{content:"${escapeForCssContent(shown)}"!important;text-overflow:clip!important}`;
+    if (isComposerBusy(p) && lastInputCss) return;
+    const width = Math.max(0, p.clientWidth - WIDTH_PAD);
+    if (width === lastWidth && full === lastFull && lastInputCss) return;
+    const shown = clampToWidth(full, width, t => measureFor(p, t));
+    const css = `${INPUT_LAYOUT}${ROOT_BEFORE}{content:none!important}${EMPTY_BEFORE}{content:"${escapeForCssContent(shown)}"!important;text-overflow:clip!important}`;
+    lastWidth = width;
+    lastFull = full;
     if (css === lastInputCss) return;
     lastInputCss = css;
     registerStyle(INPUT_STYLE, css);
@@ -530,27 +597,14 @@ export default definePlugin({
         clicks = new AbortController();
         document.addEventListener("click", onManualClick, { signal: clicks.signal });
         treeObs = new MutationObserver(muts => {
-            if (mutationsAreEditorOnly(muts)) return;
-            for (const m of muts) {
-                const t = m.target;
-                if (t instanceof Element && t.closest(INPUT_HOST)) {
-                    scheduleInput();
-                    return;
-                }
-                if (m.type !== "childList") continue;
-                for (const n of m.addedNodes) {
-                    if (n instanceof Element && (n.matches(INPUT_HOST) || n.querySelector(INPUT_HOST))) {
-                        scheduleInput();
-                        return;
-                    }
-                }
-            }
+            if (shouldPaintInput(muts)) scheduleInput();
         });
         treeObs.observe(document.documentElement, {
             childList: true,
             subtree: true,
             attributes: true,
             attributeFilter: ["data-placeholder", "class"],
+            attributeOldValue: true,
         });
         syncHero(true);
         scheduleInput();
@@ -570,6 +624,8 @@ export default definePlugin({
         probe?.remove();
         probe = null;
         lastInputCss = "";
+        lastWidth = -1;
+        lastFull = "";
         stopTimer();
         wasHome = false;
         unregisterStyle(INPUT_STYLE);

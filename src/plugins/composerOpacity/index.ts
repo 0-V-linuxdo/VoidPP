@@ -41,10 +41,13 @@ function apply() {
     const alpha = pct / 100;
     const frost = pct < 100 && blur > 0
         ? `-webkit-backdrop-filter:blur(${blur}px)!important;backdrop-filter:blur(${blur}px)!important;`
-        : "-webkit-backdrop-filter:none!important;backdrop-filter:none!important;";
+        : "";
+    const frameFrost = pct < 100
+        ? "-webkit-backdrop-filter:none!important;backdrop-filter:none!important;"
+        : "";
     registerStyle(
         STYLE_NAME,
-        `${FRAME}{background:transparent!important;background-image:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none!important}`
+        `${FRAME}{background:transparent!important;background-image:none!important;box-shadow:none!important;${frameFrost}pointer-events:none!important}`
         + `${FRAME_KIDS}{pointer-events:auto!important}`
         + `${BACKDROP}{display:none!important}`
         + `${SHELL}{`
