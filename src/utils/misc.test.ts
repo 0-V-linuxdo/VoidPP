@@ -6,7 +6,7 @@
 
 import { describe, expect, test } from "bun:test";
 
-import { clamp, formatCountdown, formatDuration, mutationsAreEditorOnly, safeUrl, sanitizeFilename } from "./misc";
+import { clamp, formatCountdown, formatDuration, isImeEvent, mutationsAreEditorOnly, safeUrl, sanitizeFilename } from "./misc";
 
 describe("safeUrl (scheme guard)", () => {
     test("allows http, https, and mailto", () => {
@@ -50,5 +50,22 @@ describe("misc formatting", () => {
 describe("mutationsAreEditorOnly", () => {
     test("empty list is not editor-only", () => {
         expect(mutationsAreEditorOnly([])).toBe(false);
+    });
+});
+
+describe("isImeEvent", () => {
+    test("treats composing and process keys as IME", () => {
+        expect(isImeEvent({ type: "keydown", key: "ArrowUp" } as KeyboardEvent)).toBe(false);
+        expect(isImeEvent({ type: "keydown", key: "ArrowUp", isComposing: true } as KeyboardEvent)).toBe(true);
+        expect(isImeEvent({ type: "keydown", key: "Process" } as KeyboardEvent)).toBe(true);
+        expect(isImeEvent({ type: "keydown", key: "Unidentified" } as KeyboardEvent)).toBe(true);
+        expect(isImeEvent({ type: "keydown", key: "ArrowDown", keyCode: 229 } as KeyboardEvent)).toBe(true);
+    });
+
+    test("treats composition input types as IME", () => {
+        expect(isImeEvent({ type: "input", inputType: "insertText" } as InputEvent)).toBe(false);
+        expect(isImeEvent({ type: "input", inputType: "insertCompositionText" } as InputEvent)).toBe(true);
+        expect(isImeEvent({ type: "input", inputType: "insertText", isComposing: true } as InputEvent)).toBe(true);
+        expect(isImeEvent({ type: "compositionend" } as Event)).toBe(true);
     });
 });

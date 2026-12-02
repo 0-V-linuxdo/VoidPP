@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Void++
 // @namespace    https://github.com/0-V-linuxdo/VoidPP/dev
-// @version      20261202.3
+// @version      20261202.4
 // @description  A modification for grok.com
 // @author       Prism & Void++ Contributors
 // @environment  Development
@@ -80,7 +80,7 @@ try {
   };
 
   // <define:__USPP_CHANGELOG__>
-  var define_USPP_CHANGELOG_default = [{ version: "20261202.3", date: null, notes: ["Typing: CompleteToast and ModeSync still called `.getState()` when ChatPage/Response were missing, so each key logged TypeError and flickered the page. Find those zustand hooks by surviving field names and `getAllStores()` values, stop requiring `createOptimisticResponse` on the same module, and skip editor-only mutations in QuoteJump, ConnectorsFlyout, and the leftover document observers."] }, { version: "20261202.2", date: null, notes: ["Plus menu: Grok Base UI `onOpenChange` reads `event.target`. Closing with only `{ reason }` threw. Pass the pointer event, or the plus node.", 'Typing: MessageStars, BetterNavigator, ModeSync, quotes, and SkillBlocker still painted on TipTap `childList`, and `findByProps("useChatPageStore")` could bind a hook with no `getState`, so the console flooded. Skip editor-only mutations, require a zustand ChatPage hook, and log a store miss once.'] }, { version: "20261202.1", date: null, notes: ["Composer typing: `_deps` treated a new mention object as a new editor, so TipTap destroyed the field on each key. Cache by name/shape, ignore editor-only mutations, and skip ChatPage draft subscriptions. Plus `onOpenChange` now passes `reason` so Grok does not throw."] }, { version: "20261122.17", date: null, notes: ["Composer plus: `.16` stopped the field from *opening* Files / Skills / Connectors, but a field/editor click still could not *close* it. Grok's form `onPointerDown` swallows bubbling, so native outside-press never runs. Capture pointerdown that is not on the plus and not in the menu now calls `onOpenChange(false)`."] }, { version: "20261122.16", date: null, notes: ['Composer plus: `.14` still treated any click whose target *contains* the plus as "open Files / Skills / Connectors", so the field opened the menu and an outside click could not keep it closed. Only `closest(attach-button)` on a still-collapsed plus may force-open; a later pointerdown elsewhere cancels a pending open. Leading/actions no longer set `pointer-events:auto` on every direct child. Inline field children (and `role=textbox`) keep the editor clickable.'] }, { version: "20261122.15", date: null, notes: ['Composer plus: pointerup treated any click on a container that contains the plus as "open the menu", so the field opened Files / Skills / Connectors and outside clicks could not keep it closed. Only a real plus hit on a still-collapsed button opens; skip wide wrappers.'] }, { version: "20261122.14", date: null, notes: ["Composer send: empty Heavy unmounted the trailing Voice/Send slot, so switching Heavy/Build made Send appear and disappear. Coerce Voice and Voice-call to inactive Send so that slot stays."] }, { version: "20261122.13", date: null, notes: ["Model pins: leftover tooltip wrappers still boxed the well on query-bar and labeled chips; host padding sat outside the inner fill. Flatten those wrappers, move labeled padding onto the inner button, and lock unlabeled composer hosts to 32px min/max. Kill leftover `::before/::after` paint via `[data-icon-button]` too.", "Usage chip: xl/`2.5rem` sat next to 32px plus/send as a bigger disc. Use lg 32px like plus; keep the percent pill `width:auto`. Kill leftover `::before/::after` paint on the usage button.", "Fallback chat-bar button is 32px, same as plus.", "Plus/send: keep the 8px hit slop, but lock `::after` paint so it cannot become a second disc."] }, { version: "20261122.12", date: null, notes: ["Model pins: selected fill was still on the 32px host while the glyph lived on a nested IconButton (and tooltip wrappers). Chromium clipped the inner 36px box to the start, so the well sat off-center. Paint `--grok-bg-secondary` on the inner button, drop host fill/`overflow:hidden`, force the unlabeled host to 32px, unwrap tooltip boxes with `display:contents`, and kill pin `::before/::after` so they cannot draw a second disc."] }, { version: "20261122.11", date: null, notes: ["Model pins: DesktopButton mapped `circle` → `round` before IconButton. Grok 2777665 maps `circle`→round and any other shape (including `round`)→square, so the selected well sat off the glyph. Pass `circle` through, and map `round`→`circle`. Inner pin button fills the 32px host with no leftover padding.", "Composer plus/send: keep hit slop, but do not force `position: relative` on every descendant — that uncenters Grok's own well."] }, { version: "20261122.10", date: null, notes: ["Composer plus: `.9` pointerup walked into Grok's inner tooltip Root (`open`/`onOpenChange` without `delayDuration`) and called tooltip open instead of Files / Skills / Connectors. Skip `disableHoverablePopup` / `actionsRef` too, and still find attach-button when a tooltip `<button>` wraps it.", 'Native Model chip: `shape:"circle"` → `"round"` on `#model-select-trigger` squares the 2777665 IconButton (`circle`→round, anything else→square). Leave Grok\'s `circle`; kit-level circle-as-round stays.', "Model pins: selected well was xl 36px `--grok-bg-secondary` next to 32px plus/send, so Heavy looked like a muddy disc. Composer pins are lg 32px; selected fill is `--button-ghost-hover` like plus; clip inner square paint. Hide-native clip also matches `html:has(.void-cms-hide-native)` so the compact trigger cannot flash a square well before the html class lands."] }, { version: "20261122.9", date: null, notes: ["Composer plus: Grok opens Files / Skills / Connectors on mousedown. If that event is swallowed after pointerdown (focus, no menu), open on pointerup when the plus is still collapsed. Skip the tooltip fiber. Same 32px paint; 8px hit slop on plus and send so the field editor under the leading cell cannot steal the click."] }, { version: "20261122.8", date: null, notes: ["Model pins shrank to the 18px glyph: Grok IconButton treats Void++ className as a stylex replacement and drops the 36px round chip. Keep factory size; paint the selected well on the pin host (orange glyph, muted fill).", "Hide-native clip must not target flattened pin hosts once the host is a real 36px box. Clip `#model-select-trigger` via `html.void-cms-hide-native` as well, and never hide the native trigger when no pins are shown.", "Labeled pins: the 36px host rule beat `width: auto`. Keep labeled chips as pills.", "Composer plus: raise any surface that contains attach-button, not only a direct child, so Files / Skills / Connectors still receive the click. Same raise for send/actions; do not lift the field overlay itself."] }, { version: "20261122.7", date: null, notes: ["`.6` rendered the project-start `Popover.Trigger` without its Root when the guide was off. That is Base UI #74 / React #130 and blanks the chat. Keep AttachDropdown (`trigger.props.render`) so Files / Skills / Connectors still open; never emit the naked Trigger."] }, { version: "20261122.6", date: null, notes: ["Plus stayed a mute circle after `.3`: guide-off unwrapped AttachDropdown all the way to `props.render`, which is only the IconButton. Keep AttachDropdown so Files / Skills / Connectors still open; skip only the closed project-start Root."] }, { version: "20261122.5", date: null, notes: ["Selected Heavy/Build pin used an 18% orange wash on the dark composer, so the well looked muddy brown. Keep the orange glyph; fill with Grok muted `--grok-bg-secondary` like plus.", "Harvest (`html.void-cms-picking`) unclipped the native Model trigger, which flashed as a compact square over the pins. Keep hide-native clipped; programmatic click does not need paint.", "Labeled pins and usage labeled chips: `width: auto` lost to Grok xl 36px. Force auto width and round clip so they stay pills."] }, { version: "20261122.4", date: null, notes: ['Blank grok.com after `.3`: metrics factory 603814 still required eight more modules from the same lazy helper chunk. Stub those imports too (keep `el("/api/log_metric")` → `false`, do not group sendBeacon, do not stub same-chunk debounce). Stub leftover homepage `e.i(5156912)` so a late inject cannot white the page.', "Plus unwrap and circle→round chips are unchanged; they already match live grok. The dead plus and square model chip were the blank / safe-mode native trigger."] }, { version: "20261122.3", date: null, notes: ['Blank grok.com after `.2`: the metrics factory still requires a helper module that is not registered yet. Stub that import and turn `el("/api/log_metric",…)` into `false` without grouping, so a miss cannot fall back to the original factory.', "Plus: skip the closed project-start popover wrap; if the trigger has no `render` prop, keep the trigger node so the module cannot throw.", 'Model chips: Grok IconButton only rounds `shape:"round"`, but compact `#model-select-trigger` and other icon buttons pass `"circle"` (default square). Treat circle as round. Clip the native trigger even when it is not nested. Round pin hosts via `[data-void-mode-id]` because Grok drops `className`.'] }, { version: "20261122.2", date: null, notes: ["Plus menu: Grok wraps attach in a closed popover while the project-start guide is off, so the plus button never opens Files / Skills / Connectors. Skip that wrap when the guide is not shown.", "Native model trigger was sitting next to Heavy/Build as a compact square. Clip it even when nested; keep pins round.", "RecentTopics: do not crash hydrate when a project name is missing.", "NoTelemetry: stop selecting metrics factory 603814 (that rewrite blanked grok.com). Keep sendBeacon / fetch stubs."] }, { version: "20261122.1", date: null, notes: ["Composer plus, project chip, pins, usage, and send: the field is a click surface (`onPointerDown` preventDefault). Stop stealing those hits; host `z-index` is a no-op on the `display:contents` toolbar. Keep in-field chips and quote buttons clickable.", "NoTelemetry no longer rewrites the core metrics factory. Stub `/api/log_metric` on `sendBeacon` / `fetch` so a failed patch cannot blank grok.com."] }, { version: "20261121.3", date: null, notes: ["Raise the inline composer plus, project chip, mode pins, usage, and send above Grok's absolute field overlay so those clicks stop focusing the editor."] }, { version: "20261121.2", date: null, notes: ["CustomGreeting only rewrites jsx `placeholder:` so the composer destructure cannot become invalid syntax (module 7440253 compile fail / dead clicks after the homepage rebuild).", 'Mode pins wrap `"data-query-bar-mode-select"` children first; the specific jsx wrap stays as a noWarn fallback.'] }, { version: "20261121.1", date: null, notes: ["Compact Library stays a 32px header button. Overlay Search is 32px with overflow clipped, and `position-anchor` is gone so Library-fixed plus Search-fixed cannot hang a project chat.", 'Library `Item` gets `aria-label="Library"` so the compact CSS hits without depending on the sprite href.', "StableComposer caches the editor deps from `immediatelyRender:!0,extensions:`.", "Hide Build idea chips via the live `{chips,onMore}` render. Insert Connect Apps before Help in the 9-item desktop account menu.", "Settings nav lucide reads `name:map.ident[id]`. Void++ tabs concat onto the hosted desktop tab list. Recent sidebar children wrap when they are a single node."] }, { version: "20261114.58", date: null, notes: ['Mode pins: paint Heavy/Build even when Modes/Routing hooks are still unresolved. Drop `ensureLoaded` from the Modes shape check. Wrap desktop `"data-query-bar-mode-select"` children from that literal.', "Overlay Library is `position:fixed` at 48px with no `position-anchor` (in-sidebar `absolute` sat in a nav containing block and never reached the header).", "Usage hover panel also opens on `mouseenter` so a real mouse move shows it."] }, { version: "20261114.57", date: null, notes: ["Guard regex `find`s that start with `\\i` or a character class in `grok-chunk-bench` and the build. Warn `\\i`-start `match`es; start log_metric and settings-tab filter on a literal.", "Mode pins: stop gating `PinnedHost` on `SettingsStore` (`modelConfigOverrideSchema` lives on another module). Read Modes/Routing via `getState`. Hide native Heavy.", "Usage hover: Grok `IconButton` tooltip is a string; node panels open from GrokChatBar pointerenter.", "Overlay Search is a 32px ghost 4px left of compact + (`position:fixed` + sidebar anchor). Library stays `absolute` so that pair cannot hang layout. Dead Cleaner/ConnectorsFlyout/UserQuotes finds are `noWarn`. Desktop settings `shownTab` follows the live inline resolver."] }, { version: "20261114.56", date: null, notes: ["Patch ReDoS: Method A logged 123 StableComposer regex finds (`\\i)=[` on every prefiltered factory); Method B timed those plus TurnTail / ENABLE / sidebar-chats / unbounded `[\\s\\S]*?` out at 3s on 100k+ factories. Drop the `\\i` find, start remaining matches on a literal, bound `[\\s\\S]*?` / `[^]*?`, and delete the tempered-greedy `mode-select` wrap."] }, { version: "20261114.55", date: null, notes: ["CDP pause of the live grok.com tab showed a JS busy loop, not CSS layout: `CustomGreeting.isNonProjectHome` → `RoutingStore.useRoutingStore` (`proxyLazy` + `Infinity`) → `hookFromFactory` → `search` → `findInRegistry` stringifying every factory on each access. Cache lazy misses per module-cache version, search only new factories, and drop `Infinity`. Keep `.54` Search CSS."] }, { version: "20261114.54", date: null, notes: ["`.53` froze the Grok project chat after first paint (white pane, main thread busy). Overlay Search was `position:fixed` plus `position-anchor` to `#app-sidebar` while Library was already a fixed descendant of that same anchor; drop the Library-only `:only-child` collapse and keep Search `position:absolute` like `.52`.", "BetterSidebar: find `ENABLE_GROK_BOT_RELAY_CLIENT` as a string. The old regex find started with `\\i`, never hit, and scanned every factory (~38s in the chunk bench)."] }, { version: "20261114.53", date: null, notes: ['Re-target live desktop patches after `.52`: settings nav lucide on `"data-settings-tab"`, CustomGreeting `placeholderClassName`, BetterCanvas `source:"auto",view:"browser"`, New bot IconButton `data-void-bots-plus`, NoBuildStarters `BuildStarters` return null.', 'Mark dead `.48` alternates `noWarn` (collapsed-storage keys, nav group array, skills-and-connectors hide, UserCard `avatarSize:"md"`).', "BetterSidebar: overlay Search is `position:fixed` with `position-anchor` (32px ghost, 4px left of compact +). Collapse the empty Library-only row. Setting off restores Grok's header. CSS only — no document `MutationObserver`."] }, { version: "20261114.52", date: null, notes: ["Restore `.48` plugin and store sources. `.49`–`.51` hung the project chat (`RESULT_CODE_HUNG`); those Search-placement, store-scan, pin-wrap, and NoTelemetry edits are reverted until the cause is isolated."] }];
+  var define_USPP_CHANGELOG_default = [{ version: "20261202.4", date: null, notes: ['Typing: Chromium pinyin candidate ArrowUp/Down often has `isComposing` false, so InputHistory treated those keys as shell history, `execCommand("delete")` cancelled the syllable, and the field kept latin scraps like `zhe s`. Lock history while composing, during a short compositionend quiet window, and while TipTap `view.composing` is set. Skip `insertCompositionText` as a user edit. ChatStateFavicons no longer writes `data-void-csf-bound` on the contenteditable root.'] }, { version: "20261202.3", date: null, notes: ["Typing: CompleteToast and ModeSync still called `.getState()` when ChatPage/Response were missing, so each key logged TypeError and flickered the page. Find those zustand hooks by surviving field names and `getAllStores()` values, stop requiring `createOptimisticResponse` on the same module, and skip editor-only mutations in QuoteJump, ConnectorsFlyout, and the leftover document observers."] }, { version: "20261202.2", date: null, notes: ["Plus menu: Grok Base UI `onOpenChange` reads `event.target`. Closing with only `{ reason }` threw. Pass the pointer event, or the plus node.", 'Typing: MessageStars, BetterNavigator, ModeSync, quotes, and SkillBlocker still painted on TipTap `childList`, and `findByProps("useChatPageStore")` could bind a hook with no `getState`, so the console flooded. Skip editor-only mutations, require a zustand ChatPage hook, and log a store miss once.'] }, { version: "20261202.1", date: null, notes: ["Composer typing: `_deps` treated a new mention object as a new editor, so TipTap destroyed the field on each key. Cache by name/shape, ignore editor-only mutations, and skip ChatPage draft subscriptions. Plus `onOpenChange` now passes `reason` so Grok does not throw."] }, { version: "20261122.17", date: null, notes: ["Composer plus: `.16` stopped the field from *opening* Files / Skills / Connectors, but a field/editor click still could not *close* it. Grok's form `onPointerDown` swallows bubbling, so native outside-press never runs. Capture pointerdown that is not on the plus and not in the menu now calls `onOpenChange(false)`."] }, { version: "20261122.16", date: null, notes: ['Composer plus: `.14` still treated any click whose target *contains* the plus as "open Files / Skills / Connectors", so the field opened the menu and an outside click could not keep it closed. Only `closest(attach-button)` on a still-collapsed plus may force-open; a later pointerdown elsewhere cancels a pending open. Leading/actions no longer set `pointer-events:auto` on every direct child. Inline field children (and `role=textbox`) keep the editor clickable.'] }, { version: "20261122.15", date: null, notes: ['Composer plus: pointerup treated any click on a container that contains the plus as "open the menu", so the field opened Files / Skills / Connectors and outside clicks could not keep it closed. Only a real plus hit on a still-collapsed button opens; skip wide wrappers.'] }, { version: "20261122.14", date: null, notes: ["Composer send: empty Heavy unmounted the trailing Voice/Send slot, so switching Heavy/Build made Send appear and disappear. Coerce Voice and Voice-call to inactive Send so that slot stays."] }, { version: "20261122.13", date: null, notes: ["Model pins: leftover tooltip wrappers still boxed the well on query-bar and labeled chips; host padding sat outside the inner fill. Flatten those wrappers, move labeled padding onto the inner button, and lock unlabeled composer hosts to 32px min/max. Kill leftover `::before/::after` paint via `[data-icon-button]` too.", "Usage chip: xl/`2.5rem` sat next to 32px plus/send as a bigger disc. Use lg 32px like plus; keep the percent pill `width:auto`. Kill leftover `::before/::after` paint on the usage button.", "Fallback chat-bar button is 32px, same as plus.", "Plus/send: keep the 8px hit slop, but lock `::after` paint so it cannot become a second disc."] }, { version: "20261122.12", date: null, notes: ["Model pins: selected fill was still on the 32px host while the glyph lived on a nested IconButton (and tooltip wrappers). Chromium clipped the inner 36px box to the start, so the well sat off-center. Paint `--grok-bg-secondary` on the inner button, drop host fill/`overflow:hidden`, force the unlabeled host to 32px, unwrap tooltip boxes with `display:contents`, and kill pin `::before/::after` so they cannot draw a second disc."] }, { version: "20261122.11", date: null, notes: ["Model pins: DesktopButton mapped `circle` → `round` before IconButton. Grok 2777665 maps `circle`→round and any other shape (including `round`)→square, so the selected well sat off the glyph. Pass `circle` through, and map `round`→`circle`. Inner pin button fills the 32px host with no leftover padding.", "Composer plus/send: keep hit slop, but do not force `position: relative` on every descendant — that uncenters Grok's own well."] }, { version: "20261122.10", date: null, notes: ["Composer plus: `.9` pointerup walked into Grok's inner tooltip Root (`open`/`onOpenChange` without `delayDuration`) and called tooltip open instead of Files / Skills / Connectors. Skip `disableHoverablePopup` / `actionsRef` too, and still find attach-button when a tooltip `<button>` wraps it.", 'Native Model chip: `shape:"circle"` → `"round"` on `#model-select-trigger` squares the 2777665 IconButton (`circle`→round, anything else→square). Leave Grok\'s `circle`; kit-level circle-as-round stays.', "Model pins: selected well was xl 36px `--grok-bg-secondary` next to 32px plus/send, so Heavy looked like a muddy disc. Composer pins are lg 32px; selected fill is `--button-ghost-hover` like plus; clip inner square paint. Hide-native clip also matches `html:has(.void-cms-hide-native)` so the compact trigger cannot flash a square well before the html class lands."] }, { version: "20261122.9", date: null, notes: ["Composer plus: Grok opens Files / Skills / Connectors on mousedown. If that event is swallowed after pointerdown (focus, no menu), open on pointerup when the plus is still collapsed. Skip the tooltip fiber. Same 32px paint; 8px hit slop on plus and send so the field editor under the leading cell cannot steal the click."] }, { version: "20261122.8", date: null, notes: ["Model pins shrank to the 18px glyph: Grok IconButton treats Void++ className as a stylex replacement and drops the 36px round chip. Keep factory size; paint the selected well on the pin host (orange glyph, muted fill).", "Hide-native clip must not target flattened pin hosts once the host is a real 36px box. Clip `#model-select-trigger` via `html.void-cms-hide-native` as well, and never hide the native trigger when no pins are shown.", "Labeled pins: the 36px host rule beat `width: auto`. Keep labeled chips as pills.", "Composer plus: raise any surface that contains attach-button, not only a direct child, so Files / Skills / Connectors still receive the click. Same raise for send/actions; do not lift the field overlay itself."] }, { version: "20261122.7", date: null, notes: ["`.6` rendered the project-start `Popover.Trigger` without its Root when the guide was off. That is Base UI #74 / React #130 and blanks the chat. Keep AttachDropdown (`trigger.props.render`) so Files / Skills / Connectors still open; never emit the naked Trigger."] }, { version: "20261122.6", date: null, notes: ["Plus stayed a mute circle after `.3`: guide-off unwrapped AttachDropdown all the way to `props.render`, which is only the IconButton. Keep AttachDropdown so Files / Skills / Connectors still open; skip only the closed project-start Root."] }, { version: "20261122.5", date: null, notes: ["Selected Heavy/Build pin used an 18% orange wash on the dark composer, so the well looked muddy brown. Keep the orange glyph; fill with Grok muted `--grok-bg-secondary` like plus.", "Harvest (`html.void-cms-picking`) unclipped the native Model trigger, which flashed as a compact square over the pins. Keep hide-native clipped; programmatic click does not need paint.", "Labeled pins and usage labeled chips: `width: auto` lost to Grok xl 36px. Force auto width and round clip so they stay pills."] }, { version: "20261122.4", date: null, notes: ['Blank grok.com after `.3`: metrics factory 603814 still required eight more modules from the same lazy helper chunk. Stub those imports too (keep `el("/api/log_metric")` → `false`, do not group sendBeacon, do not stub same-chunk debounce). Stub leftover homepage `e.i(5156912)` so a late inject cannot white the page.', "Plus unwrap and circle→round chips are unchanged; they already match live grok. The dead plus and square model chip were the blank / safe-mode native trigger."] }, { version: "20261122.3", date: null, notes: ['Blank grok.com after `.2`: the metrics factory still requires a helper module that is not registered yet. Stub that import and turn `el("/api/log_metric",…)` into `false` without grouping, so a miss cannot fall back to the original factory.', "Plus: skip the closed project-start popover wrap; if the trigger has no `render` prop, keep the trigger node so the module cannot throw.", 'Model chips: Grok IconButton only rounds `shape:"round"`, but compact `#model-select-trigger` and other icon buttons pass `"circle"` (default square). Treat circle as round. Clip the native trigger even when it is not nested. Round pin hosts via `[data-void-mode-id]` because Grok drops `className`.'] }, { version: "20261122.2", date: null, notes: ["Plus menu: Grok wraps attach in a closed popover while the project-start guide is off, so the plus button never opens Files / Skills / Connectors. Skip that wrap when the guide is not shown.", "Native model trigger was sitting next to Heavy/Build as a compact square. Clip it even when nested; keep pins round.", "RecentTopics: do not crash hydrate when a project name is missing.", "NoTelemetry: stop selecting metrics factory 603814 (that rewrite blanked grok.com). Keep sendBeacon / fetch stubs."] }, { version: "20261122.1", date: null, notes: ["Composer plus, project chip, pins, usage, and send: the field is a click surface (`onPointerDown` preventDefault). Stop stealing those hits; host `z-index` is a no-op on the `display:contents` toolbar. Keep in-field chips and quote buttons clickable.", "NoTelemetry no longer rewrites the core metrics factory. Stub `/api/log_metric` on `sendBeacon` / `fetch` so a failed patch cannot blank grok.com."] }, { version: "20261121.3", date: null, notes: ["Raise the inline composer plus, project chip, mode pins, usage, and send above Grok's absolute field overlay so those clicks stop focusing the editor."] }, { version: "20261121.2", date: null, notes: ["CustomGreeting only rewrites jsx `placeholder:` so the composer destructure cannot become invalid syntax (module 7440253 compile fail / dead clicks after the homepage rebuild).", 'Mode pins wrap `"data-query-bar-mode-select"` children first; the specific jsx wrap stays as a noWarn fallback.'] }, { version: "20261121.1", date: null, notes: ["Compact Library stays a 32px header button. Overlay Search is 32px with overflow clipped, and `position-anchor` is gone so Library-fixed plus Search-fixed cannot hang a project chat.", 'Library `Item` gets `aria-label="Library"` so the compact CSS hits without depending on the sprite href.', "StableComposer caches the editor deps from `immediatelyRender:!0,extensions:`.", "Hide Build idea chips via the live `{chips,onMore}` render. Insert Connect Apps before Help in the 9-item desktop account menu.", "Settings nav lucide reads `name:map.ident[id]`. Void++ tabs concat onto the hosted desktop tab list. Recent sidebar children wrap when they are a single node."] }, { version: "20261114.58", date: null, notes: ['Mode pins: paint Heavy/Build even when Modes/Routing hooks are still unresolved. Drop `ensureLoaded` from the Modes shape check. Wrap desktop `"data-query-bar-mode-select"` children from that literal.', "Overlay Library is `position:fixed` at 48px with no `position-anchor` (in-sidebar `absolute` sat in a nav containing block and never reached the header).", "Usage hover panel also opens on `mouseenter` so a real mouse move shows it."] }, { version: "20261114.57", date: null, notes: ["Guard regex `find`s that start with `\\i` or a character class in `grok-chunk-bench` and the build. Warn `\\i`-start `match`es; start log_metric and settings-tab filter on a literal.", "Mode pins: stop gating `PinnedHost` on `SettingsStore` (`modelConfigOverrideSchema` lives on another module). Read Modes/Routing via `getState`. Hide native Heavy.", "Usage hover: Grok `IconButton` tooltip is a string; node panels open from GrokChatBar pointerenter.", "Overlay Search is a 32px ghost 4px left of compact + (`position:fixed` + sidebar anchor). Library stays `absolute` so that pair cannot hang layout. Dead Cleaner/ConnectorsFlyout/UserQuotes finds are `noWarn`. Desktop settings `shownTab` follows the live inline resolver."] }, { version: "20261114.56", date: null, notes: ["Patch ReDoS: Method A logged 123 StableComposer regex finds (`\\i)=[` on every prefiltered factory); Method B timed those plus TurnTail / ENABLE / sidebar-chats / unbounded `[\\s\\S]*?` out at 3s on 100k+ factories. Drop the `\\i` find, start remaining matches on a literal, bound `[\\s\\S]*?` / `[^]*?`, and delete the tempered-greedy `mode-select` wrap."] }, { version: "20261114.55", date: null, notes: ["CDP pause of the live grok.com tab showed a JS busy loop, not CSS layout: `CustomGreeting.isNonProjectHome` → `RoutingStore.useRoutingStore` (`proxyLazy` + `Infinity`) → `hookFromFactory` → `search` → `findInRegistry` stringifying every factory on each access. Cache lazy misses per module-cache version, search only new factories, and drop `Infinity`. Keep `.54` Search CSS."] }, { version: "20261114.54", date: null, notes: ["`.53` froze the Grok project chat after first paint (white pane, main thread busy). Overlay Search was `position:fixed` plus `position-anchor` to `#app-sidebar` while Library was already a fixed descendant of that same anchor; drop the Library-only `:only-child` collapse and keep Search `position:absolute` like `.52`.", "BetterSidebar: find `ENABLE_GROK_BOT_RELAY_CLIENT` as a string. The old regex find started with `\\i`, never hit, and scanned every factory (~38s in the chunk bench)."] }, { version: "20261114.53", date: null, notes: ['Re-target live desktop patches after `.52`: settings nav lucide on `"data-settings-tab"`, CustomGreeting `placeholderClassName`, BetterCanvas `source:"auto",view:"browser"`, New bot IconButton `data-void-bots-plus`, NoBuildStarters `BuildStarters` return null.', 'Mark dead `.48` alternates `noWarn` (collapsed-storage keys, nav group array, skills-and-connectors hide, UserCard `avatarSize:"md"`).', "BetterSidebar: overlay Search is `position:fixed` with `position-anchor` (32px ghost, 4px left of compact +). Collapse the empty Library-only row. Setting off restores Grok's header. CSS only — no document `MutationObserver`."] }];
 
   // <define:__USPP_CONNECT__>
   var define_USPP_CONNECT_default = ["*"];
@@ -979,7 +979,7 @@ try {
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "20261202.3" : "0.0.0";
+  var VERSION = true ? "20261202.4" : "0.0.0";
   var IS_DEV2 = true ? false : false;
   var BUILD_TYPE = IS_DEV2 ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -4457,6 +4457,13 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     }
     return true;
   }
+  function isImeEvent(e3) {
+    const input = e3;
+    if (typeof input.inputType === "string") return !!input.isComposing || input.inputType.includes("Composition");
+    const key = e3;
+    if (typeof key.key === "string") return !!key.isComposing || key.keyCode === 229 || key.key === "Process" || key.key === "Unidentified";
+    return e3.type === "compositionstart" || e3.type === "compositionupdate" || e3.type === "compositionend";
+  }
   var FETCH_TIMEOUT_MS = 3e4;
   function fetchExternal(url) {
     if (typeof GM_xmlhttpRequest === "undefined") {
@@ -7729,7 +7736,7 @@ html.void-cms-picked .void-cms-ghost {
     return nativeTrigger();
   }
   function isModelHotkey(e3) {
-    if (e3.repeat || e3.isComposing || e3.keyCode === 229) return false;
+    if (e3.repeat || isImeEvent(e3)) return false;
     if (!e3.ctrlKey || e3.metaKey || e3.altKey || e3.shiftKey) return false;
     return e3.code === "KeyM" || e3.key === "m" || e3.key === "M";
   }
@@ -15007,7 +15014,7 @@ html.void-cms-picked .void-cms-ghost {
     if (had) markConsumed(key);
   }
   function onComposerEnter(e3) {
-    if (!e3.isTrusted || e3.key !== "Enter" || e3.shiftKey || e3.altKey || e3.ctrlKey || e3.metaKey || e3.isComposing) return;
+    if (!e3.isTrusted || e3.key !== "Enter" || e3.shiftKey || e3.altKey || e3.ctrlKey || e3.metaKey || isImeEvent(e3)) return;
     const t3 = e3.target;
     if (!(t3 instanceof Element) || !t3.closest(`${QUERY} .tiptap, ${QUERY} [contenteditable='true'], ${QUERY} textarea`)) return;
     const key = ownKey();
@@ -16631,6 +16638,7 @@ html.void-cms-picked .void-cms-ghost {
   var lastWasError = false;
   var lastConvId = "";
   var primedReady = true;
+  var boundEditors = /* @__PURE__ */ new WeakSet();
   var faviconObs = null;
   var globalObs = null;
   var composerObs = null;
@@ -16915,7 +16923,8 @@ html.void-cms-picked .void-cms-ghost {
     if ((kind === "rotate" || wasStreaming) && !stopButtonMutation(list2)) return;
     scheduleEvaluate();
   }
-  function onEditorInput() {
+  function onEditorInput(e3) {
+    if (e3.type !== "compositionend" && isImeEvent(e3)) return;
     const wasPrimed = primedReady;
     primedReady = true;
     if (wasPrimed && kind === "ready") return;
@@ -16972,10 +16981,11 @@ html.void-cms-picked .void-cms-ghost {
   }
   function bindEditorInput() {
     const editor = getActiveEditor();
-    if (!editor || editor.dataset.voidCsfBound === "1") return;
-    editor.dataset.voidCsfBound = "1";
-    editor.addEventListener("input", onEditorInput, { passive: true });
-    editor.addEventListener("compositionend", onEditorInput, { passive: true });
+    const signal = inputCtrl?.signal;
+    if (!editor || !signal || signal.aborted || boundEditors.has(editor)) return;
+    boundEditors.add(editor);
+    editor.addEventListener("input", onEditorInput, { passive: true, signal });
+    editor.addEventListener("compositionend", onEditorInput, { passive: true, signal });
   }
   function observeComposer() {
     composerObs?.disconnect();
@@ -17130,6 +17140,7 @@ html.void-cms-picked .void-cms-ghost {
       officialHref = captureOfficial();
       inputCtrl?.abort();
       inputCtrl = new AbortController();
+      boundEditors = /* @__PURE__ */ new WeakSet();
       window.addEventListener("popstate", scheduleEvaluate, { signal: inputCtrl.signal });
       attachStores();
       if (isChatSurface()) {
@@ -17167,6 +17178,7 @@ html.void-cms-picked .void-cms-ghost {
       lastConvId = "";
       primedReady = true;
       lastWasError = false;
+      boundEditors = /* @__PURE__ */ new WeakSet();
       restoreOfficial();
     },
     onSettingsChange: rebuildIcons,
@@ -20708,6 +20720,7 @@ html.void-cms-picked .void-cms-ghost {
   var MAX_DEFAULT = 100;
   var HUD_GAP_PX = 8;
   var APPLY_QUIET_MS = 120;
+  var IME_QUIET_MS = 300;
   var CAPTURE_DEDUPE_MS = 2e3;
   var HISTORY_MODAL_KEY = "void-ih-history";
   var settings21 = definePluginSettings({
@@ -20735,6 +20748,7 @@ html.void-cms-picked .void-cms-ghost {
   var recalling = false;
   var applying3 = false;
   var composing = false;
+  var imeQuietUntil = 0;
   var applyGen = 0;
   var keys2 = null;
   var applyTimer;
@@ -20779,11 +20793,16 @@ html.void-cms-picked .void-cms-ghost {
   function hasContent(text) {
     return text.replace(/[\s\u00a0]/g, "") !== "";
   }
-  function imeEvent(e3) {
+  function imeLocked(e3, el) {
     if (composing) return true;
-    if (e3 instanceof InputEvent && e3.isComposing) return true;
-    if (e3 instanceof KeyboardEvent && (e3.isComposing || e3.keyCode === 229)) return true;
-    return false;
+    if (Date.now() < imeQuietUntil) return true;
+    if (e3 && isImeEvent(e3)) return true;
+    const node2 = el ?? (e3 ? chatEditor(e3.target) : null);
+    try {
+      return !!node2 && !!pmViewOf(node2)?.composing;
+    } catch {
+      return false;
+    }
   }
   function invalidateApply() {
     applyGen++;
@@ -21122,7 +21141,7 @@ html.void-cms-picked .void-cms-ghost {
     if (!(e3 instanceof InputEvent)) return false;
     const t3 = e3.inputType;
     if (t3.startsWith("delete")) return true;
-    return t3 === "insertText" || t3 === "insertParagraph" || t3 === "insertLineBreak" || t3 === "insertCompositionText" || t3 === "insertFromPaste" || t3 === "insertFromDrop" || t3 === "insertReplacementText" || t3 === "historyUndo" || t3 === "historyRedo";
+    return t3 === "insertText" || t3 === "insertParagraph" || t3 === "insertLineBreak" || t3 === "insertFromPaste" || t3 === "insertFromDrop" || t3 === "insertReplacementText" || t3 === "historyUndo" || t3 === "historyRedo";
   }
   function matchesRecall(el) {
     if (!recalling) return false;
@@ -21171,11 +21190,10 @@ html.void-cms-picked .void-cms-ghost {
     closeModal(HISTORY_MODAL_KEY);
   }
   function placeCaret(el, atStart) {
-    if (composing) return;
+    if (imeLocked(void 0, el)) return;
     try {
       const view = pmViewOf(el);
       if (view) {
-        if (view.composing) return;
         const Sel = view.state.selection.constructor;
         const pmSel = atStart ? Sel.atStart(view.state.doc) : Sel.atEnd(view.state.doc);
         view.dispatch(view.state.tr.setSelection(pmSel).scrollIntoView());
@@ -21277,6 +21295,7 @@ html.void-cms-picked .void-cms-ghost {
     return true;
   }
   function setEditorText(el, text, atStart) {
+    if (imeLocked(void 0, el)) return;
     el.focus();
     const sel = window.getSelection();
     if (!sel) return;
@@ -21374,6 +21393,7 @@ html.void-cms-picked .void-cms-ghost {
     resetBrowse(next.length);
   }
   function cycle(older, el) {
+    if (imeLocked(void 0, el)) return;
     const list2 = getEntries();
     if (!list2.length && older) return;
     if ((!recalling || cursor >= list2.length) && lastShown >= 0 && lastShown < list2.length) cursor = lastShown;
@@ -21412,19 +21432,19 @@ html.void-cms-picked .void-cms-ghost {
     if (!caret || !atProgrammedEdge(el, caret, applyAtStart)) applyCaretMoved = true;
   }
   function onKeyDown4(e3) {
+    const el = chatEditor(e3.target) ?? chatEditor(document.activeElement);
+    if (imeLocked(e3, el)) return;
     const esc2 = e3.key === "Escape" && !e3.altKey && !e3.shiftKey && !e3.ctrlKey && !e3.metaKey;
     if (esc2) {
-      if (historyOpen || imeEvent(e3)) return;
+      if (historyOpen) return;
       if (recalling || lastShown >= 0) {
-        cancelBrowse(chatEditor(e3.target) ?? browseEditor());
+        cancelBrowse(el ?? browseEditor());
         e3.preventDefault();
         e3.stopImmediatePropagation();
       }
       return;
     }
     if (historyOpen && (e3.key === "ArrowUp" || e3.key === "ArrowDown")) return;
-    if (imeEvent(e3)) return;
-    const el = chatEditor(e3.target);
     if (!el) return;
     if (applying3 && caretNav(e3) && (e3.ctrlKey || e3.metaKey || e3.shiftKey || e3.key === "Home" || e3.key === "End" || e3.key === "ArrowLeft" || e3.key === "ArrowRight")) {
       applyCaretMoved = true;
@@ -21489,24 +21509,33 @@ html.void-cms-picked .void-cms-ghost {
     applyCaretMoved = true;
   }
   function onCompositionStart(e3) {
-    if (!chatEditor(e3.target)) return;
+    const el = chatEditor(e3.target) ?? chatEditor(document.activeElement);
+    if (!el) return;
     composing = true;
+    imeQuietUntil = 0;
     invalidateApply();
   }
   function onCompositionEnd(e3) {
-    const el = chatEditor(e3.target);
+    const el = chatEditor(e3.target) ?? chatEditor(document.activeElement);
     if (!el) return;
-    composing = false;
-    if (!recalling) return;
+    composing = !!pmViewOf(el)?.composing;
+    imeQuietUntil = Date.now() + IME_QUIET_MS;
+    if (composing || !recalling) return;
     const shown2 = shownBody();
     if (shown2 != null && bodyKey(editorText(el)) === shown2) return;
     lastShown = -1;
     dropRecall(el);
   }
   function onInput(e3) {
-    const el = chatEditor(e3.target);
+    const el = chatEditor(e3.target) ?? chatEditor(document.activeElement);
     if (!el) return;
-    if (imeEvent(e3)) {
+    if (isImeEvent(e3)) {
+      composing = true;
+      imeQuietUntil = 0;
+      if (applying3) invalidateApply();
+      return;
+    }
+    if (imeLocked(e3, el)) {
       if (applying3) invalidateApply();
       return;
     }
@@ -21694,6 +21723,7 @@ html.void-cms-picked .void-cms-ghost {
       lastShown = -1;
       recalling = false;
       composing = false;
+      imeQuietUntil = 0;
       historyOpen = false;
       hudEditor = null;
       invalidateApply();
@@ -21715,6 +21745,7 @@ html.void-cms-picked .void-cms-ghost {
       hideHud();
       recentAt.clear();
       composing = false;
+      imeQuietUntil = 0;
       recalling = false;
       lastShown = -1;
       hudEditor = null;

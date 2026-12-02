@@ -17,7 +17,7 @@ import { ChatPageStore, MessageStore, ModesStore, RoutingStore, SettingsStore as
 import { Devs } from "@utils/constants";
 import { classes, classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
-import { mutationsAreEditorOnly } from "@utils/misc";
+import { isImeEvent, mutationsAreEditorOnly } from "@utils/misc";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 import type { DragEvent, MouseEvent } from "react";
 
@@ -452,7 +452,7 @@ function modelTrigger() {
 }
 
 function isModelHotkey(e: KeyboardEvent) {
-    if (e.repeat || e.isComposing || e.keyCode === 229) return false;
+    if (e.repeat || isImeEvent(e)) return false;
     if (!e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return false;
     return e.code === "KeyM" || e.key === "m" || e.key === "M";
 }

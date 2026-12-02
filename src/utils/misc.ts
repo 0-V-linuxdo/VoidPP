@@ -76,6 +76,14 @@ export function mutationsAreEditorOnly(list: MutationRecord[]): boolean {
     return true;
 }
 
+export function isImeEvent(e: Event): boolean {
+    const input = e as InputEvent;
+    if (typeof input.inputType === "string") return !!input.isComposing || input.inputType.includes("Composition");
+    const key = e as KeyboardEvent;
+    if (typeof key.key === "string") return !!key.isComposing || key.keyCode === 229 || key.key === "Process" || key.key === "Unidentified";
+    return e.type === "compositionstart" || e.type === "compositionupdate" || e.type === "compositionend";
+}
+
 const FETCH_TIMEOUT_MS = 30_000;
 
 export function fetchExternal(url: string): Promise<Response> {

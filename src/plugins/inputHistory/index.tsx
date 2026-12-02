@@ -18,7 +18,7 @@ import { RoutingStore } from "@turbopack/common/stores";
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
-import { clamp, copyToClipboard } from "@utils/misc";
+import { clamp, copyToClipboard, isImeEvent } from "@utils/misc";
 import { pluralize } from "@utils/text";
 import definePlugin, { type IPluginOptionComponentProps, OptionType } from "@utils/types";
 
@@ -34,6 +34,7 @@ const MAX_MAX = 500;
 const MAX_DEFAULT = 100;
 const HUD_GAP_PX = 8;
 const APPLY_QUIET_MS = 120;
+const IME_QUIET_MS = 300;
 const CAPTURE_DEDUPE_MS = 2000;
 const HISTORY_MODAL_KEY = "void-ih-history";
 
@@ -69,6 +70,7 @@ let draft = "";
 let recalling = false;
 let applying = false;
 let composing = false;
+let imeQuietUntil = 0;
 let applyGen = 0;
 let keys: AbortController | null = null;
 let applyTimer: ReturnType<typeof setTimeout> | undefined;
@@ -121,11 +123,16 @@ function hasContent(text: string): boolean {
     return text.replace(/[\s\u00a0]/g, "") !== "";
 }
 
-function imeEvent(e: Event): boolean {
+function imeLocked(e?: Event | null, el?: HTMLElement | null): boolean {
     if (composing) return true;
-    if (e instanceof InputEvent && e.isComposing) return true;
-    if (e instanceof KeyboardEvent && (e.isComposing || e.keyCode === 229)) return true;
-    return false;
+    if (Date.now() < imeQuietUntil) return true;
+    if (e && isImeEvent(e)) return true;
+    const node = el ?? (e ? chatEditor(e.target) : null);
+    try {
+        return !!node && !!pmViewOf(node)?.composing;
+    } catch {
+        return false;
+    }
 }
 
 function invalidateApply() {
@@ -535,7 +542,6 @@ function userEdit(e: Event): boolean {
     return t === "insertText"
         || t === "insertParagraph"
         || t === "insertLineBreak"
-        || t === "insertCompositionText"
         || t === "insertFromPaste"
         || t === "insertFromDrop"
         || t === "insertReplacementText"
@@ -597,11 +603,10 @@ function closeHistoryModal() {
 }
 
 function placeCaret(el: HTMLElement, atStart: boolean) {
-    if (composing) return;
+    if (imeLocked(undefined, el)) return;
     try {
         const view = pmViewOf(el);
         if (view) {
-            if (view.composing) return;
             const Sel = view.state.selection.constructor;
             const pmSel = atStart ? Sel.atStart(view.state.doc) : Sel.atEnd(view.state.doc);
             view.dispatch(view.state.tr.setSelection(pmSel).scrollIntoView());
@@ -711,6 +716,7 @@ function insertLinesDom(text: string): boolean {
 }
 
 function setEditorText(el: HTMLElement, text: string, atStart: boolean) {
+    if (imeLocked(undefined, el)) return;
     el.focus();
     const sel = window.getSelection();
     if (!sel) return;
@@ -817,6 +823,7 @@ function pushEntry(text: string) {
 }
 
 function cycle(older: boolean, el: HTMLElement) {
+    if (imeLocked(undefined, el)) return;
     const list = getEntries();
     if (!list.length && older) return;
     if ((!recalling || cursor >= list.length) && lastShown >= 0 && lastShown < list.length) cursor = lastShown;
@@ -859,19 +866,19 @@ function onSelectionChange() {
 }
 
 function onKeyDown(e: KeyboardEvent) {
+    const el = chatEditor(e.target) ?? chatEditor(document.activeElement);
+    if (imeLocked(e, el)) return;
     const esc = e.key === "Escape" && !e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey;
     if (esc) {
-        if (historyOpen || imeEvent(e)) return;
+        if (historyOpen) return;
         if (recalling || lastShown >= 0) {
-            cancelBrowse(chatEditor(e.target) ?? browseEditor());
+            cancelBrowse(el ?? browseEditor());
             e.preventDefault();
             e.stopImmediatePropagation();
         }
         return;
     }
     if (historyOpen && (e.key === "ArrowUp" || e.key === "ArrowDown")) return;
-    if (imeEvent(e)) return;
-    const el = chatEditor(e.target);
     if (!el) return;
     if (applying && caretNav(e) && (e.ctrlKey || e.metaKey || e.shiftKey || e.key === "Home" || e.key === "End" || e.key === "ArrowLeft" || e.key === "ArrowRight")) {
         applyCaretMoved = true;
@@ -944,16 +951,19 @@ function onPointerDown(e: PointerEvent) {
 }
 
 function onCompositionStart(e: Event) {
-    if (!chatEditor(e.target)) return;
+    const el = chatEditor(e.target) ?? chatEditor(document.activeElement);
+    if (!el) return;
     composing = true;
+    imeQuietUntil = 0;
     invalidateApply();
 }
 
 function onCompositionEnd(e: Event) {
-    const el = chatEditor(e.target);
+    const el = chatEditor(e.target) ?? chatEditor(document.activeElement);
     if (!el) return;
-    composing = false;
-    if (!recalling) return;
+    composing = !!pmViewOf(el)?.composing;
+    imeQuietUntil = Date.now() + IME_QUIET_MS;
+    if (composing || !recalling) return;
     const shown = shownBody();
     if (shown != null && bodyKey(editorText(el)) === shown) return;
     lastShown = -1;
@@ -961,9 +971,15 @@ function onCompositionEnd(e: Event) {
 }
 
 function onInput(e: Event) {
-    const el = chatEditor(e.target);
+    const el = chatEditor(e.target) ?? chatEditor(document.activeElement);
     if (!el) return;
-    if (imeEvent(e)) {
+    if (isImeEvent(e)) {
+        composing = true;
+        imeQuietUntil = 0;
+        if (applying) invalidateApply();
+        return;
+    }
+    if (imeLocked(e, el)) {
         if (applying) invalidateApply();
         return;
     }
@@ -1203,6 +1219,7 @@ export default definePlugin({
         lastShown = -1;
         recalling = false;
         composing = false;
+        imeQuietUntil = 0;
         historyOpen = false;
         hudEditor = null;
         invalidateApply();
@@ -1225,6 +1242,7 @@ export default definePlugin({
         hideHud();
         recentAt.clear();
         composing = false;
+        imeQuietUntil = 0;
         recalling = false;
         lastShown = -1;
         hudEditor = null;

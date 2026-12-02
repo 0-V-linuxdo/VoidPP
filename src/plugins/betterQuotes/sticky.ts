@@ -10,7 +10,7 @@ import type { RoutingStoreState } from "@grok-types/stores/RoutingStore";
 import { ChatPageStore, MessageStore, RoutingStore } from "@turbopack/common/stores";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
-import { mutationsAreEditorOnly } from "@utils/misc";
+import { isImeEvent, mutationsAreEditorOnly } from "@utils/misc";
 import { getFiber, type Fiber } from "@utils/react";
 
 import { mountQuoteMark } from "./icon";
@@ -623,7 +623,7 @@ function onPointerDown(e: PointerEvent) {
 }
 
 function onComposerEnter(e: KeyboardEvent) {
-    if (!e.isTrusted || e.key !== "Enter" || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+    if (!e.isTrusted || e.key !== "Enter" || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || isImeEvent(e)) return;
     const t = e.target;
     if (!(t instanceof Element) || !t.closest(`${QUERY} .tiptap, ${QUERY} [contenteditable='true'], ${QUERY} textarea`)) return;
     const key = ownKey();

@@ -11,6 +11,7 @@ import type { GrokResponse } from "@grok-types";
 import { ChatPageStore, ResponseStore, RoutingStore } from "@turbopack/common/stores";
 import { Devs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
+import { isImeEvent } from "@utils/misc";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 
 import {
@@ -66,6 +67,7 @@ let lockedToken = "";
 let lastWasError = false;
 let lastConvId = "";
 let primedReady = true;
+let boundEditors = new WeakSet<HTMLElement>();
 let faviconObs: MutationObserver | null = null;
 let globalObs: MutationObserver | null = null;
 let composerObs: MutationObserver | null = null;
@@ -385,7 +387,8 @@ function onDomMutate(list: MutationRecord[]) {
     scheduleEvaluate();
 }
 
-function onEditorInput() {
+function onEditorInput(e: Event) {
+    if (e.type !== "compositionend" && isImeEvent(e)) return;
     const wasPrimed = primedReady;
     primedReady = true;
     if (wasPrimed && kind === "ready") return;
@@ -446,10 +449,11 @@ function startFaviconGuard() {
 
 function bindEditorInput() {
     const editor = getActiveEditor();
-    if (!editor || editor.dataset.voidCsfBound === "1") return;
-    editor.dataset.voidCsfBound = "1";
-    editor.addEventListener("input", onEditorInput, { passive: true });
-    editor.addEventListener("compositionend", onEditorInput, { passive: true });
+    const signal = inputCtrl?.signal;
+    if (!editor || !signal || signal.aborted || boundEditors.has(editor)) return;
+    boundEditors.add(editor);
+    editor.addEventListener("input", onEditorInput, { passive: true, signal });
+    editor.addEventListener("compositionend", onEditorInput, { passive: true, signal });
 }
 
 function observeComposer() {
@@ -613,6 +617,7 @@ export default definePlugin({
         officialHref = captureOfficial();
         inputCtrl?.abort();
         inputCtrl = new AbortController();
+        boundEditors = new WeakSet();
         window.addEventListener("popstate", scheduleEvaluate, { signal: inputCtrl.signal });
         attachStores();
         if (isChatSurface()) {
@@ -651,6 +656,7 @@ export default definePlugin({
         lastConvId = "";
         primedReady = true;
         lastWasError = false;
+        boundEditors = new WeakSet();
         restoreOfficial();
     },
 
