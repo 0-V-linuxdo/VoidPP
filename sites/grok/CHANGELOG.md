@@ -1,3 +1,7 @@
+## 20261202.9
+
+- Typing: Focusing the empty composer still jittered after `.8`. `overflow-clip-margin` jumped `0` to `4px` on `:focus-within`, BetterNavigator still laid out `composerTop` from IntersectionObserver, and ChatStateFavicons still evaluated mixed body mutations. Keep clip-margin at `0`, skip those layout reads while pointer-busy or focused, and do not measure overlay CSS on focus.
+
 ## 20261202.8
 
 - Typing: Focusing the empty composer still jittered after `.7`. CustomGreeting still scheduled paint on empty-class flips and could clear the overlay when the empty `p` blinked, BetterNavigator laid out the rail on composer resize, and `overflow-clip-margin:0` clipped Grok's focus ring. Skip those paints while pointer-busy or focused, keep an existing overlay, treat `/project/` as a project even when RoutingStore is missing, and allow a 4px clip-margin only while focused.

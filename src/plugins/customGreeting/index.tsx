@@ -530,17 +530,29 @@ function paintInput() {
     }
     const busy = isComposerInteractionBusy();
     if (busy && lastInputCss) return;
+    if (busy) {
+        const p = document.querySelector(EMPTY_SEL);
+        const cycling = !imagine && !isProjectChat() && !!document.querySelector(CYCLING_SEL);
+        if (cycling || !(p instanceof HTMLElement)) return;
+        const list = imagine ? imaginePhrases() : phrases();
+        const full = list?.[0] || "";
+        if (!full) return;
+        const css = inputOverlayCss(full);
+        lastFull = full;
+        if (css === lastInputCss) return;
+        lastInputCss = css;
+        registerStyle(INPUT_STYLE, css);
+        return;
+    }
     const p = document.querySelector(EMPTY_SEL);
     const cycling = !imagine && !isProjectChat() && !!document.querySelector(CYCLING_SEL);
     if (cycling) {
-        if (busy) return;
         bindSize(null);
         clearInputOverlay();
         return;
     }
     const list = imagine ? imaginePhrases() : phrases();
     if (!(p instanceof HTMLElement) || !list) {
-        if (busy) return;
         bindSize(p instanceof HTMLElement ? p : null);
         clearInputOverlay();
         return;
@@ -548,16 +560,7 @@ function paintInput() {
     bindSize(p);
     const full = list[0] || "";
     if (!full) {
-        if (busy) return;
         clearInputOverlay();
-        return;
-    }
-    if (busy) {
-        const css = inputOverlayCss(full);
-        lastFull = full;
-        if (css === lastInputCss) return;
-        lastInputCss = css;
-        registerStyle(INPUT_STYLE, css);
         return;
     }
     const width = Math.max(0, p.clientWidth - WIDTH_PAD);

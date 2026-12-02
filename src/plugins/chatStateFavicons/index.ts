@@ -357,6 +357,7 @@ function stopButtonMutation(list: MutationRecord[]): boolean {
 }
 
 function onDomMutate(list: MutationRecord[]) {
+    if (isComposerInteractionBusy() && !stopButtonMutation(list)) return;
     if (shouldIgnoreComposerMutations(list) && !stopButtonMutation(list)) return;
     if ((kind === "rotate" || wasStreaming) && !stopButtonMutation(list)) return;
     scheduleEvaluate();

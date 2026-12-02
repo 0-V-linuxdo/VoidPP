@@ -140,9 +140,11 @@ let overMenu = false;
 let observedPane: HTMLElement | null = null;
 let hydrateGen = 0;
 let olderAsked = "";
+let cachedComposerTop: number | null = null;
 const labelCache = new Map<string, string>();
 
 function isVisible(el: Element): boolean {
+    if (isComposerInteractionBusy() && el.closest("form[data-composer], .query-bar, .tiptap")) return true;
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
 }
@@ -241,9 +243,13 @@ function chatColumn(): HTMLElement | null {
 }
 
 function composerTop(): number {
+    if (isComposerInteractionBusy() && cachedComposerTop != null) return cachedComposerTop;
     const bar = document.querySelector("form[data-composer], .query-bar");
-    if (!(bar instanceof HTMLElement) || !isVisible(bar)) return window.innerHeight;
-    return bar.getBoundingClientRect().top;
+    if (!(bar instanceof HTMLElement)) return window.innerHeight;
+    if (isComposerInteractionBusy()) return cachedComposerTop ?? window.innerHeight;
+    if (!isVisible(bar)) return window.innerHeight;
+    cachedComposerTop = bar.getBoundingClientRect().top;
+    return cachedComposerTop;
 }
 
 function isDecorativeMedia(node: Element): boolean {
@@ -1415,9 +1421,11 @@ function alignMenu(index: number) {
 }
 
 function requestActive() {
+    if (isComposerInteractionBusy()) return;
     if (raf) return;
     raf = requestAnimationFrame(() => {
         raf = 0;
+        if (isComposerInteractionBusy()) return;
         if (lastNav.length) setActive(lastNav);
     });
 }
@@ -1827,6 +1835,7 @@ function start() {
 
 function stop() {
     unpublishJump();
+    cachedComposerTop = null;
     ac?.abort();
     ac = null;
     paneMo?.disconnect();
