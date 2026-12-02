@@ -58,7 +58,8 @@ describe("typing hot paths skip missing stores and editor paints", () => {
             "src/plugins/customSidebarIdentity/index.tsx",
         ];
         for (const file of files) {
-            expect(src(file).includes("mutationsAreEditorOnly")).toBe(true);
+            const body = src(file);
+            expect(body.includes("mutationsAreEditorOnly") || body.includes("shouldIgnoreComposerMutations")).toBe(true);
         }
     });
 });

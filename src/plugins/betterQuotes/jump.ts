@@ -8,7 +8,7 @@ import type { GrokResponse } from "@grok-types/stores/ResponseStore";
 import { ChatPageStore, MessageStore, ResponseStore } from "@turbopack/common/stores";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
-import { mutationsAreEditorOnly, sleep } from "@utils/misc";
+import { shouldIgnoreComposerMutations, sleep } from "@utils/misc";
 import { getFiber } from "@utils/react";
 
 import { DISMISS, KEEP, nativeQuoteButton, onImaginePage, QUERY } from "./shared";
@@ -1531,7 +1531,7 @@ export function startJump() {
     window.addEventListener("scroll", poke, { capture: true, passive: true, signal: abort.signal });
     window.addEventListener("resize", poke, { passive: true, signal: abort.signal });
     backObserver = new MutationObserver(list => {
-        if (mutationsAreEditorOnly(list)) return;
+        if (shouldIgnoreComposerMutations(list)) return;
         poke();
     });
     backObserver.observe(document.documentElement, { childList: true, subtree: true });

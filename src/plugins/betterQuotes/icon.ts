@@ -5,7 +5,7 @@
  */
 
 import { ChatPageStore } from "@turbopack/common/stores";
-import { mutationsAreEditorOnly } from "@utils/misc";
+import { shouldIgnoreComposerMutations } from "@utils/misc";
 
 import { onImaginePage, QUERY } from "./shared";
 
@@ -219,7 +219,7 @@ export function startIcons() {
     if (armed) return;
     armed = true;
     observer = new MutationObserver(list => {
-        if (mutationsAreEditorOnly(list)) return;
+        if (shouldIgnoreComposerMutations(list)) return;
         schedule();
     });
     observer.observe(document.documentElement, {

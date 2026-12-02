@@ -11,13 +11,12 @@ import type { GrokResponse } from "@grok-types";
 import { ChatPageStore, ResponseStore, RoutingStore } from "@turbopack/common/stores";
 import { Devs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
-import { isImeEvent } from "@utils/misc";
+import { isComposerInteractionBusy, isImeEvent, shouldIgnoreComposerMutations } from "@utils/misc";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 
 import {
     contextKeyFromUrl,
     conversationToken,
-    EDITOR_SEL,
     getActiveEditor,
     getComposerRoot,
     getStopButton,
@@ -276,7 +275,7 @@ function evaluateState() {
 
     const contextKey = getContextKey();
     const streaming = isStreaming();
-    const gray = submitIsGray();
+    const gray = isComposerInteractionBusy() && empty ? true : submitIsGray();
 
     if (hasError() && !streaming) {
         setKind("error");
@@ -357,29 +356,8 @@ function stopButtonMutation(list: MutationRecord[]): boolean {
     return false;
 }
 
-function nodeInEditor(node: Node | null): boolean {
-    const el = node instanceof Element ? node : node?.parentElement;
-    return !!el?.closest(EDITOR_SEL);
-}
-
-function mutationsAreEditorOnly(list: MutationRecord[]): boolean {
-    if (!list.length) return false;
-    for (const m of list) {
-        if (!nodeInEditor(m.target)) return false;
-        for (const n of m.addedNodes) {
-            if (n instanceof Text) continue;
-            if (!nodeInEditor(n)) return false;
-        }
-        for (const n of m.removedNodes) {
-            if (n instanceof Text) continue;
-            if (!nodeInEditor(n)) return false;
-        }
-    }
-    return true;
-}
-
 function onDomMutate(list: MutationRecord[]) {
-    if (mutationsAreEditorOnly(list)) return;
+    if (shouldIgnoreComposerMutations(list) && !stopButtonMutation(list)) return;
     if ((kind === "rotate" || wasStreaming) && !stopButtonMutation(list)) return;
     scheduleEvaluate();
 }

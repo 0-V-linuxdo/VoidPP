@@ -10,7 +10,7 @@ import type { RoutingStoreState } from "@grok-types/stores/RoutingStore";
 import { ChatPageStore, MessageStore, RoutingStore } from "@turbopack/common/stores";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
-import { isImeEvent, mutationsAreEditorOnly } from "@utils/misc";
+import { isImeEvent, shouldIgnoreComposerMutations } from "@utils/misc";
 import { getFiber, type Fiber } from "@utils/react";
 
 import { mountQuoteMark } from "./icon";
@@ -1011,7 +1011,7 @@ export function startSticky() {
     window.addEventListener("resize", onViewport, { passive: true, signal: abort.signal });
     window.visualViewport?.addEventListener("resize", onViewport, { passive: true, signal: abort.signal });
     observer = new MutationObserver(list => {
-        if (mutationsAreEditorOnly(list)) return;
+        if (shouldIgnoreComposerMutations(list)) return;
         onMutate();
     });
     observer.observe(document.documentElement, { childList: true, subtree: true });

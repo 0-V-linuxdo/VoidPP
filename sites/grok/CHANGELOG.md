@@ -1,3 +1,7 @@
+## 20261202.7
+
+- Typing: Focusing the empty composer still jittered after `.6`. CustomGreeting still painted on `data-placeholder` / cycling overlay hide, ChatStateFavicons still laid out send, and `height:auto` on the inline pill amplified Grok's placeholder. Skip composer-chrome mutations while the field is pointer-busy or focused, keep overlay CSS content-only, and keep only the min-height floor.
+
 ## 20261202.6
 
 - Typing: Focusing the composer still jittered after Chinese IME landed. CustomGreeting remeasured `::before` on send/toolbar class flips, ChatStateFavicons called `getClientRects` on the editor, and always-on empty-p CSS restyled Grok's placeholder when `data-placeholder` appeared. Skip those layout reads while the field is focused, inject placeholder layout only while replacing, and do not force `backdrop-filter:none` at opacity 100.

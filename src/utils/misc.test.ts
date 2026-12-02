@@ -6,7 +6,7 @@
 
 import { describe, expect, test } from "bun:test";
 
-import { clamp, formatCountdown, formatDuration, isImeEvent, mutationsAreEditorOnly, safeUrl, sanitizeFilename } from "./misc";
+import { clamp, formatCountdown, formatDuration, isComposerInteractionBusy, isImeEvent, mutationsAreComposerChrome, mutationsAreEditorOnly, safeUrl, sanitizeFilename, shouldIgnoreComposerMutations } from "./misc";
 
 describe("safeUrl (scheme guard)", () => {
     test("allows http, https, and mailto", () => {
@@ -50,6 +50,17 @@ describe("misc formatting", () => {
 describe("mutationsAreEditorOnly", () => {
     test("empty list is not editor-only", () => {
         expect(mutationsAreEditorOnly([])).toBe(false);
+    });
+});
+
+describe("composer mutation skip", () => {
+    test("empty list is not composer chrome", () => {
+        expect(mutationsAreComposerChrome([])).toBe(false);
+        expect(shouldIgnoreComposerMutations([])).toBe(false);
+    });
+
+    test("busy helper does not throw without a composer", () => {
+        expect(typeof isComposerInteractionBusy()).toBe("boolean");
     });
 });
 

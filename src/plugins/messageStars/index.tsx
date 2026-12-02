@@ -15,7 +15,7 @@ import type { GrokRoute, RoutingStoreState } from "@grok-types/stores/RoutingSto
 import { ChatPageStore, ConversationStore, MessageStore, RoutingStore, SettingsStore } from "@turbopack/common/stores";
 import { Devs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
-import { debounce, mutationsAreEditorOnly, pageWindow } from "@utils/misc";
+import { debounce, pageWindow, shouldIgnoreComposerMutations } from "@utils/misc";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 
 import { isPanelLabel, isPreviewChromeLabel, pickHeaderMore } from "./anchor";
@@ -936,7 +936,7 @@ function start() {
     document.addEventListener("scroll", schedule, { capture: true, signal });
     window.addEventListener("resize", schedule, { signal });
     mo = new MutationObserver(list => {
-        if (mutationsAreEditorOnly(list)) return;
+        if (shouldIgnoreComposerMutations(list)) return;
         schedule();
     });
     mo.observe(document.documentElement, { childList: true, subtree: true });

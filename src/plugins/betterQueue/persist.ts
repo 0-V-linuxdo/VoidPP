@@ -12,7 +12,7 @@ import type { RoutingStoreState } from "@grok-types/stores/RoutingStore";
 import { ChatPageStore, MessageStore, ModesStore, ResponseStore, RoutingStore, SessionStore } from "@turbopack/common/stores";
 import { idbGet, idbSet } from "@utils/idb";
 import { Logger } from "@utils/Logger";
-import { mutationsAreEditorOnly, pageWindow } from "@utils/misc";
+import { pageWindow, shouldIgnoreComposerMutations } from "@utils/misc";
 
 import {
     applyRowText,
@@ -599,7 +599,7 @@ function bindObs() {
     obs?.disconnect();
     const root = pageRoot() ?? document.body;
     obs = new MutationObserver(list => {
-        if (mutationsAreEditorOnly(list)) return;
+        if (shouldIgnoreComposerMutations(list)) return;
         scheduleDom();
     });
     obs.observe(root, { childList: true, subtree: true });

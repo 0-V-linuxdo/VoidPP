@@ -45,9 +45,10 @@ function apply() {
     const frameFrost = pct < 100
         ? "-webkit-backdrop-filter:none!important;backdrop-filter:none!important;"
         : "";
+    const frameShadow = pct < 100 ? "box-shadow:none!important;" : "";
     registerStyle(
         STYLE_NAME,
-        `${FRAME}{background:transparent!important;background-image:none!important;box-shadow:none!important;${frameFrost}pointer-events:none!important}`
+        `${FRAME}{background:transparent!important;background-image:none!important;${frameShadow}${frameFrost}pointer-events:none!important}`
         + `${FRAME_KIDS}{pointer-events:auto!important}`
         + `${BACKDROP}{display:none!important}`
         + `${SHELL}{`
@@ -57,7 +58,7 @@ function apply() {
         + `border-radius:${RADIUS}!important;`
         + frost
         + "}"
-        + `form[data-composer][data-composer-layout="inline"]{height:auto!important;min-height:calc(var(--grok-control-height-lg) + 2*var(--grok-space-3) + 2px)}`,
+        + `form[data-composer][data-composer-layout="inline"]{min-height:calc(var(--grok-control-height-lg) + 2*var(--grok-space-3) + 2px)}`,
     );
 }
 

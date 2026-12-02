@@ -14,7 +14,7 @@ import type { RoutingStoreState } from "@grok-types/stores/RoutingStore";
 import { ChatPageStore, MessageStore, ModesStore, readStoreState, ResponseStore, RoutingStore, SettingsStore } from "@turbopack/common/stores";
 import { findByPropsLazy } from "@turbopack/turbopack";
 import { Logger } from "@utils/Logger";
-import { mapGetOrCreate, mutationsAreEditorOnly, pageWindow } from "@utils/misc";
+import { mapGetOrCreate, pageWindow, shouldIgnoreComposerMutations } from "@utils/misc";
 
 import { afterEnqueue, noteEnqueue } from "./persist";
 import { gatewaySendMode, keepBuildPreference, sessionModelMatches, sessionNeedsUpdate } from "./modeSend";
@@ -1864,7 +1864,7 @@ function bindObs() {
     obs?.disconnect();
     const root = pageRoot() ?? document.body;
     obs = new MutationObserver(list => {
-        if (mutationsAreEditorOnly(list)) return;
+        if (shouldIgnoreComposerMutations(list)) return;
         schedulePaint();
     });
     obs.observe(root, { childList: true, subtree: true });

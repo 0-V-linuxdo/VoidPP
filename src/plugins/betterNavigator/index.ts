@@ -15,7 +15,7 @@ import { ChatPageStore, MessageStore, ResponseStore } from "@turbopack/common/st
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
-import { debounce, mutationsAreEditorOnly, pageWindow } from "@utils/misc";
+import { debounce, pageWindow, shouldIgnoreComposerMutations } from "@utils/misc";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 
 const logger = new Logger("BetterNavigator");
@@ -1691,7 +1691,7 @@ function bindWatchers() {
     if (target !== observedPane) {
         paneMo?.disconnect();
         paneMo = new MutationObserver(list => {
-            if (mutationsAreEditorOnly(list)) return;
+            if (shouldIgnoreComposerMutations(list)) return;
             debouncedPaint();
         });
         paneMo.observe(target, { childList: true, subtree: true });
@@ -1700,7 +1700,7 @@ function bindWatchers() {
 
     if (main && !mainMo) {
         mainMo = new MutationObserver(list => {
-            if (mutationsAreEditorOnly(list)) return;
+            if (shouldIgnoreComposerMutations(list)) return;
             bindWatchers();
             debouncedPaint();
         });

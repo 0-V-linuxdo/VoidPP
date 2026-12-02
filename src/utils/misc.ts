@@ -76,6 +76,77 @@ export function mutationsAreEditorOnly(list: MutationRecord[]): boolean {
     return true;
 }
 
+const COMPOSER_CHROME_SEL = ".query-bar, form[data-composer], [data-composer-field]";
+const COMPOSER_POINTER_SEL = `${COMPOSER_CHROME_SEL}, .tiptap`;
+const COMPOSER_FOCUS_SEL = ".tiptap, [data-composer-field]";
+const COMPOSER_POINTER_HOLD_MS = 250;
+
+let composerPointerDown = false;
+let composerPointerHoldUntil = 0;
+let composerPointerBound = false;
+
+function composerPointerStamp(): number {
+    return typeof performance !== "undefined" ? performance.now() : Date.now();
+}
+
+function markComposerPointer(e: Event) {
+    const t = e.target;
+    if (!(t instanceof Element)) return;
+    if (!t.closest(COMPOSER_POINTER_SEL)) return;
+    composerPointerDown = true;
+}
+
+function releaseComposerPointer() {
+    if (!composerPointerDown) return;
+    composerPointerDown = false;
+    composerPointerHoldUntil = composerPointerStamp() + COMPOSER_POINTER_HOLD_MS;
+}
+
+function ensureComposerPointerListeners() {
+    if (composerPointerBound) return;
+    if (typeof document === "undefined" || typeof document.addEventListener !== "function") return;
+    composerPointerBound = true;
+    document.addEventListener("pointerdown", markComposerPointer, true);
+    document.addEventListener("pointerup", releaseComposerPointer, true);
+    document.addEventListener("pointercancel", releaseComposerPointer, true);
+}
+
+export function nodeInComposerChrome(node: Node | null | undefined): boolean {
+    const el = node instanceof Element ? node : node?.parentElement;
+    return !!el?.closest(COMPOSER_CHROME_SEL);
+}
+
+export function mutationsAreComposerChrome(list: MutationRecord[]): boolean {
+    if (!list.length) return false;
+    for (const m of list) {
+        if (!nodeInComposerChrome(m.target)) return false;
+        for (const n of m.addedNodes) {
+            if (n instanceof Text) continue;
+            if (!nodeInComposerChrome(n)) return false;
+        }
+        for (const n of m.removedNodes) {
+            if (n instanceof Text) continue;
+            if (!nodeInComposerChrome(n)) return false;
+        }
+    }
+    return true;
+}
+
+export function isComposerInteractionBusy(): boolean {
+    ensureComposerPointerListeners();
+    if (composerPointerDown) return true;
+    if (composerPointerStamp() < composerPointerHoldUntil) return true;
+    if (typeof document === "undefined") return false;
+    const active = document.activeElement;
+    if (!(active instanceof HTMLElement)) return false;
+    return !!active.closest(COMPOSER_FOCUS_SEL);
+}
+
+export function shouldIgnoreComposerMutations(list: MutationRecord[]): boolean {
+    if (mutationsAreEditorOnly(list)) return true;
+    return isComposerInteractionBusy() && mutationsAreComposerChrome(list);
+}
+
 export function isImeEvent(e: Event): boolean {
     const { type } = e;
     if (type === "compositionstart" || type === "compositionupdate" || type === "compositionend") return true;

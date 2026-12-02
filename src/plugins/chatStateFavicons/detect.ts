@@ -5,6 +5,7 @@
  */
 
 import { RoutingStore } from "@turbopack/common/stores";
+import { isComposerInteractionBusy } from "@utils/misc";
 
 export const EDITOR_SEL = '.tiptap.ProseMirror[contenteditable="true"]';
 export const STOP_SELECTORS = [
@@ -42,6 +43,7 @@ export function isVisible(el: Element | null | undefined): el is HTMLElement {
     if (el.hidden || el.getAttribute("aria-hidden") === "true") return false;
     const active = document.activeElement;
     if (active instanceof Node && (el === active || el.contains(active))) return true;
+    if (isComposerInteractionBusy()) return true;
     if (!el.getClientRects().length) return false;
     const style = getComputedStyle(el);
     return style.visibility !== "hidden" && style.display !== "none";
@@ -63,9 +65,12 @@ export function getActiveEditor(): HTMLElement | null {
         const hit = active.matches(EDITOR_SEL) ? active : active.closest(EDITOR_SEL);
         if (hit instanceof HTMLElement) return hit;
     }
+    if (isComposerInteractionBusy()) {
+        return document.querySelector<HTMLElement>(EDITOR_SEL);
+    }
     const list = Array.from(document.querySelectorAll<HTMLElement>(EDITOR_SEL));
     const usable = list.filter(el => isVisible(el) && isClickable(el));
-    return usable.find(el => el.closest(".query-bar")) ?? usable[0] ?? null;
+    return usable.find(el => el.closest(".query-bar, form[data-composer]")) ?? usable[0] ?? null;
 }
 
 export function getComposerRoot(): Element | null {
