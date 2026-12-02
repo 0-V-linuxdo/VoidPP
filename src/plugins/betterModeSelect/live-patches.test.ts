@@ -107,7 +107,8 @@ describe("BetterModeSelect live patches", () => {
         expect(src).not.toMatch(/size:\s*"xl"/);
         expect(css).toMatch(/button:has\(\.void-ud-trigger\) \{[\s\S]*?height: var\(--grok-control-height-lg, 32px\) !important;/);
         expect(css).toMatch(/button:has\(\.void-ud-icon-only\) \{[\s\S]*?width: var\(--grok-control-height-lg, 32px\) !important;/);
-        expect(css).toMatch(/button:has\(\.void-ud-trigger\)::before/);
+        expect(src).toContain('managedStyle: "usageDisplay"');
+        expect(css).toMatch(/button:has\(\.void-ud-trigger\):not\(#void-ud-x\)::before/);
         expect(grok).toMatch(/\.uspp-chatbar-btn \{[^}]*min-width: 32px; height: 32px;/);
         expect(grok).not.toMatch(/\.uspp-chatbar-btn \{[^}]*min-width: 36px; height: 36px;/);
     });

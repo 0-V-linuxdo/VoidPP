@@ -55,6 +55,7 @@ describe("input overlay", () => {
 
     test("focus hide lives in a persistent sheet", () => {
         const src = readFileSync(new URL("./index.tsx", import.meta.url), "utf8");
+        expect(src).toContain('managedStyle: "customGreeting"');
         expect(src).toContain('enableStyle("placeholderFocus")');
         expect(src).toContain("syncPlaceholderHide");
         expect(src).toContain('"pointerdown"');
@@ -65,11 +66,12 @@ describe("input overlay", () => {
             readFileSync(new URL("./placeholderFocus.css", import.meta.url), "utf8"),
         ];
         for (const css of sheets) {
-            expect(css).toContain("form[data-composer]:focus-within .tiptap p.is-empty::before");
-            expect(css).toContain(".query-bar:focus-within .tiptap p.is-empty::before");
-            expect(css).toContain(".tiptap.ProseMirror-focused p.is-empty::before");
-            expect(css).toContain("html.void-ph-hide form[data-composer] .tiptap p::before");
-            expect(css).toContain("html.void-ph-hide .query-bar .tiptap p::before");
+            expect(css).toContain(":not(#void-ph-x)");
+            expect(css).toContain("form[data-composer]:not(#void-ph-x):focus-within .tiptap p.is-empty::before");
+            expect(css).toContain(".query-bar:not(#void-ph-x):focus-within .tiptap p.is-empty::before");
+            expect(css).toContain(".tiptap.ProseMirror-focused:not(#void-ph-x) p.is-empty::before");
+            expect(css).toContain("html.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap p::before");
+            expect(css).toContain("html.void-ph-hide:not(#void-ph-x) .query-bar .tiptap p::before");
             expect(css).toContain("p.is-editor-empty::before");
             expect(css).toContain("p[data-placeholder]::before");
             expect(css).toContain("visibility: hidden");

@@ -758,6 +758,7 @@ export default definePlugin({
     authors: [Devs.p],
     tags: ["composer"],
     enabledByDefault: true,
+    managedStyle: "usageDisplay",
     settings,
 
     start() {

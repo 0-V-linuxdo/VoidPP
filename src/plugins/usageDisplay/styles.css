@@ -42,8 +42,8 @@ button:has(.void-ud-trigger > .void-ud-label) {
     padding-inline: 0.5rem !important;
 }
 
-button:has(.void-ud-trigger)::before,
-button:has(.void-ud-trigger)::after {
+button:has(.void-ud-trigger):not(#void-ud-x)::before,
+button:has(.void-ud-trigger):not(#void-ud-x)::after {
     content: none !important;
     background: transparent !important;
     background-image: none !important;

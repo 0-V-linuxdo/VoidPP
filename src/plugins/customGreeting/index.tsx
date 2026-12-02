@@ -607,6 +607,7 @@ export default definePlugin({
     authors: [Devs.p],
     tags: ["appearance"],
     enabledByDefault: true,
+    managedStyle: "customGreeting",
     settings,
 
     _phrases() {
@@ -638,13 +639,13 @@ export default definePlugin({
             attributeFilter: ["data-placeholder", "class"],
             attributeOldValue: true,
         });
-        enableStyle("placeholderFocus");
         hideCtl = new AbortController();
         const hideOpts: AddEventListenerOptions = { capture: true, signal: hideCtl.signal };
         document.addEventListener("pointerdown", syncPlaceholderHide, hideOpts);
         document.addEventListener("focusin", syncPlaceholderHide, hideOpts);
         document.addEventListener("focusout", () => queueMicrotask(syncPlaceholderHide), hideOpts);
         syncPlaceholderHide();
+        enableStyle("placeholderFocus");
         syncHero(true);
         scheduleInput();
     },

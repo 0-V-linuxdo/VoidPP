@@ -1,3 +1,7 @@
+## 20261202.15
+
+- Typing: Focusing the empty composer still jittered after `.14`. Hide CSS lost to Grok stylex `p.is-empty` `::before`, `placeholderFocus` enable could run before the sheet existed, and CustomGreeting had no `managedStyle` so the plugin sheet was never synced. Give hide selectors `:not(#void-ph-x)`, enable `customGreeting` from the plugin manager, and queue `enableStyle` through `whenApi`. Same-family: usage chip `::before/::after` also gets an ID-level hide, and `usageDisplay` is a managed sheet. Do not restore INPUT_LAYOUT, restyle plus/send, or restore clip `4px`.
+
 ## 20261202.14
 
 - Typing: Focusing the empty composer still jittered after `.13`. Hide CSS was in the `customGreeting` sheet, but Grok's focused editor is not `:focus-within` / `.ProseMirror-focused`, so native `Ask, create images…` stayed under the caret. Toggle `html.void-ph-hide` on composer pointerdown/focus and hide `p::before` from that class. Do not restore INPUT_LAYOUT, restyle plus/send, or restore clip `4px`.

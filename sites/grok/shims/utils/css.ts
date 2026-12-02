@@ -14,5 +14,13 @@ export function registerStyle(name, css) {
 export function unregisterStyle(name) {
     whenApi(u => u.unregisterStyle(name));
 }
-export const enableStyle = name => U?.enableStyle(name) ?? false;
-export const disableStyle = name => U?.disableStyle(name) ?? false;
+export function enableStyle(name) {
+    if (U) return U.enableStyle(name);
+    whenApi(u => u.enableStyle(name));
+    return false;
+}
+export function disableStyle(name) {
+    if (U) return U.disableStyle(name);
+    whenApi(u => u.disableStyle(name));
+    return false;
+}
