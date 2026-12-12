@@ -2,11 +2,11 @@ name: CI
 
 on:
   push:
-    branches: [voidpp]
-    paths: [src/**, .oxlintrc.json, .stylelintrc.json, tsconfig.json, package.json, build.ts]
+    branches: [dev, voidpp-beta, voidpp-stable]
+    paths: [src/**, sites/**, .oxlintrc.json, .stylelintrc.json, tsconfig.json, package.json]
   pull_request:
-    branches: [voidpp]
-    paths: [src/**, .oxlintrc.json, .stylelintrc.json, tsconfig.json, package.json, build.ts]
+    branches: [dev, voidpp-beta, voidpp-stable]
+    paths: [src/**, sites/**, .oxlintrc.json, .stylelintrc.json, tsconfig.json, package.json]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -42,13 +42,3 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run tsc
-
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - run: bun run build
-      - run: bun run test:build

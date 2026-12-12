@@ -9,7 +9,7 @@ import { Devs } from "@utils/constants";
 import definePlugin, { StartAt } from "@utils/types";
 
 const METRIC = "/api/log_metric";
-const LAZY_SESSION_STUB = "({K:()=>({}),g(){},V:()=>()=>{},default:{track(){},people:{set(){}},get_config:()=>\"\"},o:e=>e,f(){},X(){},y(){},logXaiEvent(){},trackLegacy(){},B(){}})";
+const LAZY_SESSION_STUB = "({K:()=>({}),g(){},V:()=>()=>{},W(){},R(){},default:{track(){},people:{set(){}},get_config:()=>\"\"},o:e=>e,f(){},X(){},y(){},logXaiEvent(){},trackLegacy(){},B(){}})";
 
 export default definePlugin({
     name: "NoTelemetry",
@@ -94,7 +94,7 @@ export default definePlugin({
             replacement: [
                 {
                     match: /(let \i=new TextEncoder;var )(\i)=e\.i\(\d+\)/,
-                    replace: "$1$2={K:()=>({}),g(){},V:()=>()=>{}}",
+                    replace: "$1$2={K:()=>({}),g(){},V:()=>()=>{},W(){},R(){}}",
                 },
                 {
                     match: /e\.i\((?:5156912|3551093|6785890|2735394|3427294|8289378|1254211|127418|2274141)\)/g,
@@ -116,7 +116,7 @@ export default definePlugin({
             noWarn: true,
             replacement: {
                 match: /e\.i\(5156912\)/g,
-                replace: "({K:()=>({}),g(){},V:()=>()=>{}})",
+                replace: "(()=>{try{return e.i(5156912)}catch{return{K:()=>({}),g(){},V:()=>()=>{},W(){},R(){}}}})()",
             },
         },
         {

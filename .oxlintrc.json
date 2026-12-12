@@ -11,7 +11,7 @@
         "suspicious": "warn",
         "perf": "warn"
     },
-    "ignorePatterns": ["dist", "browser", "packages", "src/plugins/mcp.dev/server.ts"],
+    "ignorePatterns": ["dist", "packages", "src/plugins/mcp.dev/server.ts"],
     "rules": {
         "simple-header/header": ["error", {
             "text": "/*\n * {product}, a modification for grok.com\n * Copyright (c) {year} {author}\n * SPDX-License-Identifier: GPL-3.0-or-later\n */",

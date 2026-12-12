@@ -2,9 +2,9 @@ name: CodeQL
 
 on:
   push:
-    branches: [voidpp]
+    branches: [dev, voidpp-beta, voidpp-stable]
   pull_request:
-    branches: [voidpp]
+    branches: [dev, voidpp-beta, voidpp-stable]
   schedule:
     - cron: "0 6 * * 1"
 

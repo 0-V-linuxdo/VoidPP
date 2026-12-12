@@ -8,11 +8,11 @@ Three script identities, one data store. Do not enable two copies. Switch by dis
 
 | Branch | Role | `@namespace` | `@environment` | Publish |
 | --- | --- | --- | --- | --- |
-| `dev` | Development line. Daily work lands here. | `https://github.com/0-V-linuxdo/VoidPP/dev` | Development | GitHub raw `…/dev/userscript/VoidPP.user.js`. No README badge. |
+| `dev` | Development line. Daily work lands here. | `https://github.com/0-V-linuxdo/VoidPP/dev` | Development | GitHub raw `…/dev/userscript/VoidPP.user.js`; branch README badge uses jsDelivr `@heads/dev`. |
 | `voidpp-beta` | Published Beta / test. The install badge. Default branch. | `https://github.com/0-V-linuxdo/VoidPP/voidpp-beta` | Beta | GitHub raw `…/voidpp-beta/userscript/VoidPP.user.js` |
-| `voidpp-stable` | Published Stable. Opt-in, not the install badge. | `https://github.com/0-V-linuxdo/VoidPP/voidpp-stable` | Production | GitHub raw `…/voidpp-stable/userscript/VoidPP.user.js`. No README badge. |
+| `voidpp-stable` | Published Stable. Opt-in. | `https://github.com/0-V-linuxdo/VoidPP/voidpp-stable` | Production | GitHub raw `…/voidpp-stable/userscript/VoidPP.user.js`; branch README badge uses jsDelivr `@heads/voidpp-stable`. |
 
-`bun run build` reads the current git branch and stamps that channel into `@namespace`, `@environment`, `@downloadURL`, and `@updateURL`. `bun run build:dev` (`--dev`) is local only: sourcemaps, `.dev` plugins, and it forces the `dev` namespace so a local install does not replace the Beta record. Do not commit a `--dev` build. `--stable` (`bun run build:stable`) forces `voidpp-stable` / Production even when the checkout is another branch; do not commit that onto `dev` or `voidpp-beta`. Do not pass `--dev` and `--stable` together.
+`bun run build` runs `node scripts/build.mjs` (Userscript++ build) and outputs the `dev` channel bundle to `userscript/VoidPP.user.js` using the version in `sites/grok/userscript.json`. `bun run build:dev` (`--dev`) is local only: sourcemaps, `.dev` plugins, and outputs to `dist/` so a local install does not replace the Beta record. Do not commit a `--dev` build. `bun run build:beta` (`--channel voidpp-beta`) and `bun run build:stable` (`--channel voidpp-stable`) target the Beta / Production channels respectively; do not commit those onto `dev`.
 
 After a merge into `dev`, `voidpp-beta`, or `voidpp-stable`, run `bun run build` again on that branch before pushing. The userscript header is baked, so a merge can carry the other channel's header.
 
@@ -26,11 +26,11 @@ Canonical **Beta click-to-install** URL (README badge — jsDelivr `@heads/voidp
 
 `https://cdn.jsdelivr.net/gh/0-V-linuxdo/VoidPP@heads/voidpp-beta/userscript/VoidPP.user.js`
 
-Development auto-update (no badge):
+Development auto-update (click-to-install badge uses jsDelivr `@heads/dev`, not this raw URL):
 
 `https://raw.githubusercontent.com/0-V-linuxdo/VoidPP/dev/userscript/VoidPP.user.js`
 
-Stable auto-update (no badge; click-to-install is jsDelivr, not this raw URL):
+Stable auto-update (click-to-install badge uses jsDelivr `@heads/voidpp-stable`, not this raw URL):
 
 `https://raw.githubusercontent.com/0-V-linuxdo/VoidPP/voidpp-stable/userscript/VoidPP.user.js`
 
@@ -40,10 +40,10 @@ Do not point the README badge at `raw.githubusercontent.com`. That origin sends 
 
 Before any push to `dev`, `voidpp-beta`, or `voidpp-stable`:
 
-1. Run `bun run build` on the branch you are pushing (not `--dev`, and not `--stable` unless that channel is the target) so `userscript/VoidPP.user.js` is regenerated.
+1. Run `bun run build` on the branch you are pushing (not `--dev`, and pass `--channel voidpp-beta` / `--channel voidpp-stable` only when targeting that channel) so `userscript/VoidPP.user.js` is regenerated.
 2. Commit that userscript with the matching source. Do not push source-only.
 3. Confirm the userscript header:
-   - `// @version` matches `VERSION_DATE` in `build.ts`. Tampermonkey only reads that header — bumping `build.ts` alone leaves the bundle stale and Check for updates will not fire.
+   - `// @version` matches `version` in `sites/grok/userscript.json`. Tampermonkey/Violentmonkey only reads that header — bumping `sites/grok/userscript.json` alone leaves the bundle stale and Check for updates will not fire.
    - `@namespace` is `https://github.com/0-V-linuxdo/VoidPP/<channel>` for that branch (`dev`, `voidpp-beta`, or `voidpp-stable`).
    - `@environment` is Development on `dev`, Beta on `voidpp-beta`, Production on `voidpp-stable`.
    - `@downloadURL` and `@updateURL` are the GitHub raw URL of **that** branch, not the other channel.
@@ -69,7 +69,7 @@ await chrome.runtime.sendMessage({ cmd: "CheckUpdate", data: {} })
 
 Violentmonkey 2.49 `CheckUpdate` takes `{ ids?, force?, auto? }`. Omit `ids` to check every script. It writes a script only when `@version` is newer (`compareVersion`). Do not pass `force: true` — that re-downloads and re-saves every script that has an update URL, including ones that did not change. `{}` returns the number of scripts that actually updated. Void++ dev is the script whose `@namespace` is `https://github.com/0-V-linuxdo/VoidPP/dev`. If the count is 0, the installed `@version` is already equal or newer, or GitHub raw is still the old body — read the script back before reloading Grok.
 
-Hard-reload only the Grok tab inside the Void++ tab group (the chat the user is in). Do not reload a different `grok.com` tab. `GM_info` is not on the page world; the running build is `window.VoidPP.plugins`. For this plugins menu, after reload the submenu must be: Plugins and Connectors both the filled puzzle (`stroke="none"`, path starts `M12 12H19`), Skills = stroke circle/triangle/square, Bots = filled AiAgents mark (path contains `M8.99902`). Clicking Connectors, Skills, or Bots must set that pill's `aria-selected` to true. The Bots category row (All, Sales, …) is not those tabs.
+Hard-reload only the Grok tab inside the Void++ tab group (the chat the user is in). Do not reload a different `grok.com` tab. `GM_info` is not on the page world; the running build is `window.VoidPP.plugins`. For the Connect Apps submenu, after reload the parent and children must use Grok's Glyph sprites (`plug` for Connect Apps / Connectors, `library` for Skills, `grok-bot` for Bots). Clicking Connectors, Skills, or Bots must set that pill's `aria-selected` to true. The Bots category row (All, Sales, …) is not those tabs.
 
 Do not write `userscript/Void.user.js`. The hop is gone. Old Tampermonkey installs that already ate `[20260911.8]` or `[20260911.9]` follow `@updateURL` to `VoidPP.user.js`. Anyone still on a pre-hop `@updateURL` must reinstall from the canonical file. `[20260925.2]` moves the Beta identity from `…/voidpp` to `…/voidpp-beta`. That is a new script; the old branch does not update it in place.
 
@@ -85,7 +85,7 @@ Canonical:
 - Preview iframe scrollbars: `bootstrapPreviewFrame` paints from `prefers-color-scheme` immediately, then HELLO. `replyFrame` always uses `"*"`. `frameCss` targets `*::-webkit-scrollbar`, not just `html,body`. Parent also sets `color-scheme` on Preview/grokusercontent iframes. The white H-bar on project file preview is the opaque `srcdoc` child (`allow-scripts` without `allow-same-origin`) inside `artifacts.grokusercontent.com`. `contentDocument` is blocked; prepend `frameCss` into `iframe.srcdoc` and watch the `srcdoc` attribute. Do not add `allow-same-origin`.
 - `hideRightPanel` still blocks `source:"auto"` and `willRestoreRightPanelByIntent`. A manual open is `Toggle right pane` / `Hide pane` / `Toggle Right Panel`, Options / Settings / Files / Preview / Show files, a click inside an open pane, or a click in the sidebar Projects group (`New project` / `Projects options` / `Add project` / `All projects` / `Projects`). Do not treat every `menuitem` as manual. A click that is not one of those clears the 3s hold. `collapseCanvas` and `enforce` close only when the pane goes from closed to open, when the conversation id changes without that hold, or when `hideRightPanel` flips off to on. A later workspace tick must not close a pane the user already opened. A chat-row click is not manual — restore must still close the panel. `onSettingsChange` force-closes only when `hideRightPanel` flips off to on. A `themedScrollbar` change refreshes CSS and must not close a manual pane. Turning `hideRightPanel` off does not reopen the pane. Do not close every `sidePanelContent.type === "rightPanel"` write. Do not add `allow-same-origin` to preview iframes.
 - Cookie bridge `voidpp-cookies`
-- Settings tab ids `voidpp_*_tab` and nav group `voidpp`
+- Settings tab ids `uspp_voidpp_*` (migrated from legacy `voidpp_*_tab` / nav group `voidpp`)
 
 The Settings dialog is the lazy chunk that contains `registryTabs`, not the constants module that also contains `pressed_cmd_settings` (that find hits the constants module first). Append Void++ tabs at the visible filter. `[20260926.20]` Grok stopped filtering `tab.group === "team-management"`. `[20261010.1]` It also dropped the `team-overview` id exclusion. `[20261028.10]` The live filter is `ee.j.filter(t=>t.visible(e))`. `\i.filter` does not match the `.j`. Match `\i(?:\.\i)?\.filter(\i=>\i.visible(\i))` with a `registryTabs` lookahead, on the `registryTabs` module, and keep the old `team-overview` match for cached bundles. Sidebar labels Account / Appearance / Behavior / Notifications are tab ids inside groups `general` / `grok` / `payments` / `data` / `other` — do not treat them as new group ids. The group array is still `["general","grok","payments","data","other","team-management"]` before the `voidpp` insert, and it is not in the dialog module. An empty `voidpp` group renders nothing (`0===n.length?null`), and `setTab("voidpp_*_tab")` misses the list and falls back to Account. Do not restore the `team-management` group filter.
 
@@ -231,7 +231,7 @@ The avatar Settings row is `DropdownMenuItem` with `onClick`, not `onSelect` (`[
 
 `[20261114.33]` SettingsFlyout Grok rows and ConnectorsFlyout Connect Apps / Connectors / Skills / Bots use the same `#icon-xs-*` sprites as settings nav (`account`, `color-mode`, `sliders`, `agent`, `credit-card`, `chart-bars`, `shield`, `plug`, `library`, `grok-bot`). Do not redraw those marks. Void++ flyout tabs stay lucide (`UnplugIcon` / `PaletteIcon` / `BracesIcon`). Settings parent / Open Settings stay `CogIcon`.
 
-`[20261114.32]` Restore AvatarPluginsFlyout as ConnectorsFlyout (do not delete). Folder `connectorsFlyout`. Settings bag, pin, star, known, and PluginsFlyout keys migrate from AvatarPluginsFlyout / BetterAvatarPlugins / NoSidebarPlugins. Avatar menu trigger is Connect Apps, not Plugins. Children stay Connectors / Skills / Bots. Keep hiding a leftover sidebar Plugins / Skills and Connectors row (`data-void-plugins-hide`). Keep PluginsFlyout (Void++ → Plugins).
+`[20261114.32]` Restore AvatarPluginsFlyout as ConnectorsFlyout (do not delete). Folder `connectorsFlyout`. Settings bag, pin, star, known, and PluginsFlyout keys migrate from AvatarPluginsFlyout / BetterAvatarPlugins / NoSidebarPlugins. Avatar menu trigger is Connect Apps, not Plugins. Children stay Connectors / Skills / Bots. Keep hiding a leftover sidebar Plugins / Skills and Connectors row (`data-void-plugins-hide`). Keep PluginsFlyout settings-key migration and the USPP built-in Plugins flyout (do not re-register the retired Void++ core `pluginsFlyout` plugin).
 
 `[20261114.31]` Remove AvatarPluginsFlyout. Reverted in 20261114.32 — rename, do not delete.
 
@@ -323,9 +323,7 @@ BetterNavigator mounts on `#grok-content-area` (`div[role=main]`). There is no `
 
 Do not rename:
 
-- Firefox id `firefox@void.prism`
 - CSS / dataset prefix `void-`
-- AccountSwitcher crypto key `VoidCryptoRootHKDF`
 - `@name Void++`. `@namespace` is the channel URL above, not the repo root.
 
 ## ConnectorsFlyout
@@ -450,7 +448,7 @@ Regression table:
 
 Toast only when a chat finishes **off the page you are looking at**, and only if this page saw that turn go live. A reply you already watched must not toast after you leave. History that arrives already closed must not toast. `[20260927.1]` `maybeFinish` / `onStreamEnd` returned while `currentIds()` contained the cid and did not `markToasted`, then `finishClosed()` treated that same turn as new on the next `MessageStore` / `ResponseStore` tick. `[20261010.5]` `finishClosed` toasted any closed assistant that was not in `toasted` — search highlight (`loadPreviewResponses` → `appendResponses`) and a page change that hydrates a non-project chat both did that, and a later response id toasted again because a background `show` did not `watched.add`.
 
-`settleWatching` writes every id for that turn (`responseId`, gateway `node.id`, `node.content.responseId`, `activeGeneration.assistantId` / `responseId`, and `streamedMessageId` while that cid is current) and adds the cid to `watched`. `finishClosed` never shows: a closed row is `watched.add` + `absorbFinish` only. Toast only from a cid leaving `live`, or from `streamEnd`, via `maybeFinish`. After that show, `watched.add(cid)` so a later id on the same turn is absorbed. `show` for a cid that already has a card updates the title and preview; it does not build a second card. Clear `watched` for an off-screen cid only when the live activity is a new turn: `queue.length > 0`, phase `sending`, or every live generation id is absent from `toasted`. Do not clear it when a live id was already absorbed (same-turn tail, `partial`, id swap on the same node). Do not toast from `ChatPageStore` / `RoutingStore` — those subscriptions only dismiss. `isCurrentToast` is `currentIds()` or `streamedMessageId`, never sticky `lastMessageId`. Do not key `toasted` on cid alone when a response id exists. Do not change ResponseNotification, BetterQueue, BetterNavigator, ChatListStatus, or StreamEvents for this.
+`settleWatching` writes every id for that turn (`responseId`, gateway `node.id`, `node.content.responseId`, `activeGeneration.assistantId` / `responseId`, and `streamedMessageId` while that cid is current) and adds the cid to `watched`. `finishClosed` never shows: a closed row is `watched.add` + `absorbFinish` only. Toast only from a cid leaving `live`, or from `streamEnd`, via `maybeFinish`. After that show, `watched.add(cid)` so a later id on the same turn is absorbed. `show` for a cid that already has a card updates the title and preview; it does not build a second card. Clear `watched` for an off-screen cid only when the live activity is a new turn: `queue.length > 0`, phase `sending`, or every live generation id is absent from `toasted`. Do not clear it when a live id was already absorbed (same-turn tail, `partial`, id swap on the same node). Do not toast from `ChatPageStore` / `RoutingStore` — those subscriptions only dismiss. `isCurrentToast` is `currentIds()` or `streamedMessageId`, never sticky `lastMessageId`. Do not key `toasted` on cid alone when a response id exists. Do not change ResponseNotification, BetterQueue, or BetterNavigator for this.
 
 ## MessageStars
 

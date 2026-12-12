@@ -8,7 +8,6 @@ export { ChatBarButton, type ChatBarButtonProps } from "./ChatBarButton";
 export { ColorSettingRow, type ColorSettingRowProps } from "./ColorSettingRow";
 export { ConfirmDialog, type ConfirmDialogProps } from "./ConfirmDialog";
 export { ErrorBoundary, type ErrorBoundaryProps } from "./ErrorBoundary";
-export { ErrorCard, type ErrorCardProps } from "./ErrorCard";
 export { Flex, type FlexProps } from "./Flex";
 export { Grid, type GridProps } from "./Grid";
 export { InfoHint, Paragraph, type ParagraphProps, SectionHeader } from "./Paragraph";

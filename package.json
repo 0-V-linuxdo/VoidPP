@@ -16,7 +16,6 @@
     "scripts": {
         "build": "node scripts/build.mjs",
         "build:dev": "node scripts/build.mjs --dev",
-        "build:legacy": "bun run build.ts",
         "build:stable": "node scripts/build.mjs --channel voidpp-stable",
         "build:beta": "node scripts/build.mjs --channel voidpp-beta",
         "watch": "node scripts/build.mjs --dev --watch",
@@ -31,7 +30,6 @@
         "mcp": "bun run src/plugins/mcp.dev/server.ts",
         "mcp:b": "MCP_PORT=7891 bun run src/plugins/mcp.dev/server.ts",
         "test:patches": "bun run scripts/test-patches.mjs",
-        "test:build": "bun run scripts/test-build.mjs",
         "reporter": "bun run reporter/index.ts"
     },
     "devDependencies": {

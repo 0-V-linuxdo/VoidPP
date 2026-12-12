@@ -20,10 +20,6 @@
             "groupName": "dev dependencies (non-major)"
         },
         {
-            "matchPackagePatterns": ["^eslint", "^@stylistic/", "^typescript-eslint$"],
-            "groupName": "eslint"
-        },
-        {
             "matchPackagePatterns": ["^@types/"],
             "groupName": "type definitions"
         },

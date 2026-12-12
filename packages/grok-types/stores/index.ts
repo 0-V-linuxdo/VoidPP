@@ -1,6 +1,5 @@
 export * from "./ChatPageStore";
 export * from "./ConversationStore";
-export * from "./CreditQuotaStore";
 export * from "./FeatureStore";
 export * from "./FilesPageStore";
 export * from "./MediaStore";

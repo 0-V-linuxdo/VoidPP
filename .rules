@@ -170,7 +170,7 @@ patching:
 plugin:
   - src/plugins/<name>/index.ts(x), styles.css optional
   - .dev (dev only), .chrome (Chromium only)
-  - _core/ > _api/ > regular load order
+  - _core/ > regular load order
   - start()/stop(), startAt for timing
   - _helpers via $self._method() from patches
   - definePluginSettings() with OptionType
@@ -180,8 +180,7 @@ imports:
   - components: "@components"
   - stores: "@turbopack/common/stores"
   - utils: "@turbopack/common/utils"
-  - guards/text/react/misc/css/logger: "@utils/<name>"
-  - themes: "@api/Themes"
+  - guards/text/react/misc/css/Logger: "@utils/<name>"
   - icons: "@components/icons"
 
 components:
@@ -189,14 +188,14 @@ components:
   - Paragraph: descriptions, ALWAYS use over Text size="xs"
   - SectionHeader: Text sm medium + Paragraph, use over hand-rolled section labels
   - Flex/Grid: layout containers
-  - ChatBarButton, ConfirmDialog, ErrorBoundary, ErrorCard from @components
+  - ChatBarButton, ConfirmDialog, ErrorBoundary from @components
   - Button, Dialog, Drawer, DropdownMenu, Select, Switch, Tooltip, Tabs, Badge, etc. from @turbopack/common/components (re-exported via @components)
   - sectionPattern: Flex column gap=0 > Text sm medium + Paragraph
 
 project:
   - src/api/: logic, state, registries
   - src/components/: Void++ components + icons
-  - src/plugins/: _core/ patches, _api/ patches, user plugins
+  - src/plugins/: _core/ patches, user plugins
   - src/turbopack/: module system, patching, common/ finders
   - packages/grok-types/: types, enums
 

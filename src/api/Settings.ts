@@ -166,7 +166,7 @@ export function migrateSettingsToPlugin(targetPlugin: string, sourcePlugin: stri
 }
 
 export interface SettingsPluginData {
-    themes?: import("@api/Themes").ThemeData[];
+    themes?: Record<string, unknown>[];
     themesEnabled?: boolean;
     customCSS?: string;
     customCSSEnabled?: boolean;

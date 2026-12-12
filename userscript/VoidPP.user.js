@@ -1,21 +1,23 @@
 // ==UserScript==
 // @name         Void++
 // @namespace    https://github.com/0-V-linuxdo/VoidPP/dev
-// @version      20261202.15
+// @version      20261212.1
 // @description  A modification for grok.com
 // @author       Prism & Void++ Contributors
-// @environment  Development
 // @license      GPL-3.0-or-later
 // @icon         https://raw.githubusercontent.com/0-V-linuxdo/VoidPP/dev/assets/logos/app-icon/voidpp-icon.svg
 // @homepageURL  https://github.com/0-V-linuxdo/VoidPP
 // @supportURL   https://github.com/0-V-linuxdo/VoidPP/issues
-// @updateURL    https://raw.githubusercontent.com/0-V-linuxdo/VoidPP/dev/userscript/VoidPP.user.js
+// @updateURL    https://raw.githubusercontent.com/0-V-linuxdo/VoidPP/dev/userscript/VoidPP.meta.js
 // @downloadURL  https://raw.githubusercontent.com/0-V-linuxdo/VoidPP/dev/userscript/VoidPP.user.js
 // @match        *://grok.com/*
 // @match        *://*.grok-sandbox.com/*
 // @match        *://artifacts.grokusercontent.com/*
 // @match        *://*.grokusercontent.com/*
 // @run-at       document-start
+// @inject-into  auto
+// @sandbox      JavaScript
+// @noframes
 // @grant        unsafeWindow
 // @grant        GM_addValueChangeListener
 // @grant        GM_deleteValue
@@ -28,49 +30,10 @@
 // @grant        GM_setValue
 // @grant        GM_unregisterMenuCommand
 // @grant        GM_xmlhttpRequest
+// @grant        GM.setClipboard
+// @grant        GM.notification
 // @connect      *
 // ==/UserScript==
-(function(){
-  var h = location.hostname;
-  if (!(h === "grok-sandbox.com" || /\.grok-sandbox\.com$/.test(h) || h === "artifacts.grokusercontent.com" || /\.grokusercontent\.com$/.test(h))) return;
-  var ID = "void-better-canvas";
-  function dark() {
-    try { if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) return true; } catch (e) {}
-    return document.documentElement.classList.contains("dark");
-  }
-  function css(d) {
-    var thumb = d ? "#4a4a52" : "#c4c4cc", track = d ? "#141416" : "#f4f4f5", hover = d ? "#9a9aa3" : "#8a8a94", scheme = d ? "dark" : "light";
-    return "html,body,:root{color-scheme:"+scheme+"!important}*{scrollbar-width:thin!important;scrollbar-color:"+thumb+" "+track+"!important}*::-webkit-scrollbar{width:.5rem!important;height:.5rem!important}*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:"+track+"!important}*::-webkit-scrollbar-thumb{background-color:"+thumb+"!important;background-clip:padding-box!important;border:.125rem solid transparent!important;border-radius:999px!important}*::-webkit-scrollbar-thumb:hover{background-color:"+hover+"!important}";
-  }
-  function paint(doc, d) {
-    var el = doc.getElementById(ID);
-    if (!el) { el = doc.createElement("style"); el.id = ID; (doc.head || doc.documentElement).appendChild(el); }
-    el.textContent = css(d);
-  }
-  function tree(d) {
-    (function visit(doc) {
-      try { paint(doc, d); } catch (e) {}
-      try {
-        doc.querySelectorAll("iframe").forEach(function(frame) {
-          var src = "";
-          try { src = frame.getAttribute("srcdoc") || frame.srcdoc || ""; } catch (e) { return; }
-          if (src) {
-            var scheme = d ? "dark" : "light";
-            if (!(src.indexOf('id="'+ID+'"') >= 0 && src.indexOf("color-scheme:"+scheme) >= 0)) {
-              var inject = '<meta name="color-scheme" content="'+scheme+'"><style id="'+ID+'">'+css(d)+"</style>";
-              try { frame.srcdoc = inject + src.replace(/<meta\s+name=["']color-scheme["'][^>]*>/gi, "").replace(/<style\s+id=["']void-better-canvas["']>[\s\S]*?<\/style>/gi, ""); } catch (e) {}
-            }
-          }
-          try { if (frame.contentDocument) visit(frame.contentDocument); } catch (e) {}
-        });
-      } catch (e) {}
-    })(document);
-  }
-  tree(dark());
-  try { new MutationObserver(function(){ tree(dark()); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["srcdoc"] }); } catch (e) {}
-})();
-
-try {
 
 (() => {
   var __defProp = Object.defineProperty;
@@ -979,7 +942,7 @@ try {
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "20261202.15" : "0.0.0";
+  var VERSION = true ? "20261212.1" : "0.0.0";
   var IS_DEV2 = true ? false : false;
   var BUILD_TYPE = IS_DEV2 ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -2198,7 +2161,8 @@ try {
         replacement: [
           {
             match: /(?=\(0,\i\.jsxs\)\(\i\.W,\{children:\[\(0,\i\.jsxs\)\(\i\.f,\{ref:\i,children:\[.{0,260}"user-dropdown\.help")/,
-            replace: "$self._renderVoidPPMenu(),"
+            replace: "$self._renderVoidPPMenu(),",
+            noWarn: true
           },
           {
             match: /\(0,(\i)\.jsxs\)\((\i)\.DropdownMenuSub,\{children:\[\(0,\1\.jsxs\)\(\2\.DropdownMenuSubTrigger,\{(?:\i:\i,)*children:\[.{0,240}"user-dropdown\.help"/,
@@ -2459,7 +2423,8 @@ try {
         replacement: [
           {
             match: /(?=\(0,\i\.jsxs?\)\(\i\.r,\{on(?:Select|Click):\i,children:\[\(0,\i\.jsx\)\("span",\{className:"inline-flex me-2 text-fg-secondary",children:\(0,\i\.jsx\)\(\i(?:\.\i)?,\{size:4\}\)\}\),\i\("user-dropdown\.sign-out","Sign Out"\)\]\}\))/,
-            replace: "$self.renderUserItems(),"
+            replace: "$self.renderUserItems(),",
+            noWarn: true
           },
           {
             match: /(\(0,\i\.jsxs?\)\(\i\.DropdownMenuItem,\{)(?=on(?:Select|Click):\i,children:\[\(0,\i\.jsx\)\("span",\{className:"inline-flex me-2 text-fg-secondary",children:\(0,\i\.jsx\)\(\i\.SignoutIcon)/,
@@ -5676,12 +5641,6 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     configurable: true
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/ErrorCard.css
-  registerStyle("ErrorCard", ".void-error-card-root {\n    contain: content;\n    padding: 1rem;\n    border-radius: 0.5rem;\n    background: hsl(from var(--fg-danger) h s l / 12%);\n    border: 1px solid hsl(from var(--fg-danger) h s l / 40%);\n    color: var(--fg-danger);\n}\n\n.void-error-card-header {\n    font-weight: 600;\n    margin-bottom: 0.5rem;\n}\n\n.void-error-card-root code {\n    display: block;\n    margin-top: 0.5rem;\n    padding: 0.5rem;\n    border-radius: 0.5rem;\n    background: hsl(var(--black) / 20%);\n    font-size: 0.85em;\n    white-space: pre-wrap;\n    overflow-wrap: break-word;\n}\n");
-
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/ErrorCard.tsx
-  var cl3 = classNameFactory("void-error-card-");
-
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/Flex.tsx
   function Flex({ flexDirection, gap: gap2 = "1em", justifyContent, alignItems, flexWrap, children, style, ref, ...restProps }) {
     return /* @__PURE__ */ h(
@@ -5855,18 +5814,18 @@ ${root2}::-webkit-scrollbar-thumb:hover {
   }
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/SelectionUI.tsx
-  var cl4 = classNameFactory("void-sel-");
+  var cl3 = classNameFactory("void-sel-");
   function SelectionCheckbox({ selection: selection3, id }) {
     const checked = useSelectionHas(selection3, id);
     return /* @__PURE__ */ h("div", { onClick: (e3) => {
       e3.stopPropagation();
       e3.preventDefault();
-    }, className: cl4("wrap") }, /* @__PURE__ */ h(
+    }, className: cl3("wrap") }, /* @__PURE__ */ h(
       Checkbox,
       {
         checked,
         onCheckedChange: () => selection3.toggle(id),
-        className: cl4("checkbox")
+        className: cl3("checkbox")
       }
     ));
   }
@@ -5879,7 +5838,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
       selection3.clear();
       await onDelete(ids);
     };
-    return /* @__PURE__ */ h(Fragment3, null, /* @__PURE__ */ h("div", { className: cl4("action-bar") }, /* @__PURE__ */ h("span", { className: cl4("count") }, "Selected · ", count2), /* @__PURE__ */ h("div", { className: cl4("buttons") }, /* @__PURE__ */ h(Button, { variant: "primary", size: "sm", shape: "pill", onClick: () => selection3.clear() }, "Cancel"), /* @__PURE__ */ h(Button, { variant: "danger", size: "sm", shape: "pill", onClick: () => setOpen2(true) }, "Delete"))), /* @__PURE__ */ h(
+    return /* @__PURE__ */ h(Fragment3, null, /* @__PURE__ */ h("div", { className: cl3("action-bar") }, /* @__PURE__ */ h("span", { className: cl3("count") }, "Selected · ", count2), /* @__PURE__ */ h("div", { className: cl3("buttons") }, /* @__PURE__ */ h(Button, { variant: "primary", size: "sm", shape: "pill", onClick: () => selection3.clear() }, "Cancel"), /* @__PURE__ */ h(Button, { variant: "danger", size: "sm", shape: "pill", onClick: () => setOpen2(true) }, "Delete"))), /* @__PURE__ */ h(
       ConfirmDialog,
       {
         open: open4,
@@ -5997,7 +5956,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterImagine/index.tsx
   var logger10 = new Logger2("BetterImagine");
-  var cl5 = classNameFactory("void-imagine-");
+  var cl4 = classNameFactory("void-imagine-");
   var settings3 = definePluginSettings({
     hideDefaultPreviews: {
       type: OptionType.BOOLEAN,
@@ -6347,7 +6306,7 @@ ${p3.originalPrompt ?? ""}`.toLowerCase();
       lastSync.current = currentSearch;
       setSearchInput(currentSearch);
     }
-    return /* @__PURE__ */ h(Fragment3, null, /* @__PURE__ */ h(Select, { value: currentDate, onValueChange: (v3) => setDate(v3) }, /* @__PURE__ */ h(SelectTrigger, { className: cl5("date-select") }, /* @__PURE__ */ h(SelectValue, null)), /* @__PURE__ */ h(SelectContent, null, Object.keys(DATE_LABELS).map((d3) => /* @__PURE__ */ h(SelectItem, { key: d3, value: d3 }, DATE_LABELS[d3])))), /* @__PURE__ */ h(Select, { value: currentSort, onValueChange: (v3) => setSort(v3) }, /* @__PURE__ */ h(SelectTrigger, { className: sortActive ? cl5("sort-select", "sort-active") : cl5("sort-select") }, /* @__PURE__ */ h(SelectValue, null)), /* @__PURE__ */ h(SelectContent, null, SORT_KEYS.map((s3) => /* @__PURE__ */ h(SelectItem, { key: s3, value: s3 }, SORT_LABELS[s3])))), /* @__PURE__ */ h(
+    return /* @__PURE__ */ h(Fragment3, null, /* @__PURE__ */ h(Select, { value: currentDate, onValueChange: (v3) => setDate(v3) }, /* @__PURE__ */ h(SelectTrigger, { className: cl4("date-select") }, /* @__PURE__ */ h(SelectValue, null)), /* @__PURE__ */ h(SelectContent, null, Object.keys(DATE_LABELS).map((d3) => /* @__PURE__ */ h(SelectItem, { key: d3, value: d3 }, DATE_LABELS[d3])))), /* @__PURE__ */ h(Select, { value: currentSort, onValueChange: (v3) => setSort(v3) }, /* @__PURE__ */ h(SelectTrigger, { className: sortActive ? cl4("sort-select", "sort-active") : cl4("sort-select") }, /* @__PURE__ */ h(SelectValue, null)), /* @__PURE__ */ h(SelectContent, null, SORT_KEYS.map((s3) => /* @__PURE__ */ h(SelectItem, { key: s3, value: s3 }, SORT_LABELS[s3])))), /* @__PURE__ */ h(
       Input,
       {
         type: "text",
@@ -6357,7 +6316,7 @@ ${p3.originalPrompt ?? ""}`.toLowerCase();
           setSearchInput(e3.target.value);
           setSearch(e3.target.value);
         },
-        className: cl5("search")
+        className: cl4("search")
       }
     ), ["image", "video"].map((f3) => /* @__PURE__ */ h(
       Button,
@@ -6366,11 +6325,11 @@ ${p3.originalPrompt ?? ""}`.toLowerCase();
         variant: currentFilter === f3 ? "primary" : "tertiary",
         size: "sm",
         shape: "pill",
-        className: currentFilter !== f3 ? cl5("chip") : void 0,
+        className: currentFilter !== f3 ? cl4("chip") : void 0,
         onClick: () => setFilter(currentFilter === f3 ? "all" : f3)
       },
       f3 === "image" ? "Images" : "Videos"
-    )), showClear && /* @__PURE__ */ h(Button, { variant: "tertiary", size: "sm", shape: "pill", className: cl5("chip"), onClick: resetFilters }, "Clear"));
+    )), showClear && /* @__PURE__ */ h(Button, { variant: "tertiary", size: "sm", shape: "pill", className: cl4("chip"), onClick: resetFilters }, "Clear"));
   }
   function UpscaleItem() {
     const [open4, setOpen2] = useState3(false);
@@ -7447,7 +7406,7 @@ html.void-cms-picked .void-cms-ghost {
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterModeSelect/index.tsx
   var logger11 = new Logger2("BetterModeSelect");
-  var cl6 = classNameFactory("void-cms-");
+  var cl5 = classNameFactory("void-cms-");
   var MODES = [
     { id: "auto", pin: "pinAuto", label: "Auto", Icon: AutoModeIcon },
     { id: "fast", pin: "pinFast", label: "Fast", Icon: FastModeIcon },
@@ -7601,7 +7560,7 @@ html.void-cms-picked .void-cms-ghost {
   var cloakWatch = null;
   function uncloak() {
     for (const host5 of ghosts) {
-      host5.classList.remove(cl6("ghost"));
+      host5.classList.remove(cl5("ghost"));
       host5.style.removeProperty("opacity");
       host5.style.removeProperty("visibility");
       host5.style.removeProperty("pointer-events");
@@ -7712,7 +7671,7 @@ html.void-cms-picked .void-cms-ghost {
     document.documentElement.toggleAttribute("data-void-cms-incognito", hide2);
     for (const el of document.querySelectorAll(ITEM_SEL)) {
       if (!matchItem(el, "build")) continue;
-      el.classList.toggle(cl6("incognito-hide"), hide2);
+      el.classList.toggle(cl5("incognito-hide"), hide2);
     }
   }
   function watchIncognitoMenu() {
@@ -7764,7 +7723,7 @@ html.void-cms-picked .void-cms-ghost {
   function cloak(menu2) {
     const host5 = ghostHost(menu2.root);
     if (ghosts.has(host5)) return;
-    host5.classList.add(cl6("ghost"));
+    host5.classList.add(cl5("ghost"));
     host5.style.setProperty("opacity", GHOST_STYLE.opacity, "important");
     host5.style.setProperty("visibility", GHOST_STYLE.visibility, "important");
     ghosts.add(host5);
@@ -7952,9 +7911,9 @@ html.void-cms-picked .void-cms-ghost {
   }
   function PinGlyph({ id, Icon, label, showLabels }) {
     const html = useNativeGlyph(id);
-    const glyph2 = html ? /* @__PURE__ */ h("span", { className: cl6("glyph"), dangerouslySetInnerHTML: { __html: html } }) : /* @__PURE__ */ h(Icon, { size: 18 });
+    const glyph2 = html ? /* @__PURE__ */ h("span", { className: cl5("glyph"), dangerouslySetInnerHTML: { __html: html } }) : /* @__PURE__ */ h(Icon, { size: 18 });
     if (!showLabels) return glyph2;
-    return /* @__PURE__ */ h(Fragment, null, glyph2, /* @__PURE__ */ h("span", { className: cl6("label") }, label));
+    return /* @__PURE__ */ h(Fragment, null, glyph2, /* @__PURE__ */ h("span", { className: cl5("label") }, label));
   }
   function preventDragOver(e3) {
     e3.preventDefault();
@@ -7975,28 +7934,28 @@ html.void-cms-picked .void-cms-ghost {
       setOrder(reorder(ids, ids.indexOf(fromId), ids.indexOf(toId)));
       setDragId(null);
     };
-    return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.5rem", className: cl6("order") }, /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0" }, /* @__PURE__ */ h(SettingsTitle, null, "Pinned modes"), /* @__PURE__ */ h(SettingsDescription, null, "Toggle pins and drag to set chip order. Ctrl+M cycles only the pinned models.")), /* @__PURE__ */ h("div", { className: cl6("order-list"), role: "list" }, ids.map((id, i3) => {
+    return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.5rem", className: cl5("order") }, /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0" }, /* @__PURE__ */ h(SettingsTitle, null, "Pinned modes"), /* @__PURE__ */ h(SettingsDescription, null, "Toggle pins and drag to set chip order. Ctrl+M cycles only the pinned models.")), /* @__PURE__ */ h("div", { className: cl5("order-list"), role: "list" }, ids.map((id, i3) => {
       const m3 = MODE_BY_ID[id];
       return /* @__PURE__ */ h(
         "div",
         {
           key: m3.id,
           role: "listitem",
-          className: classes(cl6("order-row"), dragId === m3.id && cl6("dragging")),
+          className: classes(cl5("order-row"), dragId === m3.id && cl5("dragging")),
           onDragOver: preventDragOver,
           onDrop: onDrop(m3.id)
         },
-        /* @__PURE__ */ h(Flex, { alignItems: "center", gap: "0.5rem", className: cl6("order-main") }, /* @__PURE__ */ h(
+        /* @__PURE__ */ h(Flex, { alignItems: "center", gap: "0.5rem", className: cl5("order-main") }, /* @__PURE__ */ h(
           "span",
           {
-            className: cl6("grip"),
+            className: cl5("grip"),
             draggable: true,
             onDragStart: onDragStart(m3.id),
             onDragEnd: () => setDragId(null),
             "aria-label": `Reorder ${m3.label}`
           },
           /* @__PURE__ */ h(GripVerticalIcon, { size: 16 })
-        ), /* @__PURE__ */ h(m3.Icon, { size: 16, className: cl6("order-icon") }), /* @__PURE__ */ h(SettingsTitle, null, m3.label)),
+        ), /* @__PURE__ */ h(m3.Icon, { size: 16, className: cl5("order-icon") }), /* @__PURE__ */ h(SettingsTitle, null, m3.label)),
         /* @__PURE__ */ h(Flex, { alignItems: "center", gap: "0.25rem" }, /* @__PURE__ */ h(
           ButtonWithTooltip,
           {
@@ -8073,13 +8032,13 @@ html.void-cms-picked .void-cms-ghost {
       e3.stopPropagation();
       void selectMode(id);
     };
-    return /* @__PURE__ */ h("div", { className: classes(cl6("pins"), hideNative && cl6("hide-native")) }, items.map((m3) => {
+    return /* @__PURE__ */ h("div", { className: classes(cl5("pins"), hideNative && cl5("hide-native")) }, items.map((m3) => {
       const on2 = chipOn(selectedModeId, m3.id);
       return /* @__PURE__ */ h(
         "span",
         {
           key: m3.id,
-          className: classes(cl6("pin-host"), cl6("pin"), on2 && cl6("on"), showLabels && cl6("labeled")),
+          className: classes(cl5("pin-host"), cl5("pin"), on2 && cl5("on"), showLabels && cl5("labeled")),
           "data-void-mode-id": m3.id
         },
         /* @__PURE__ */ h(
@@ -8158,7 +8117,7 @@ html.void-cms-picked .void-cms-ghost {
       incognitoObs?.disconnect();
       incognitoObs = null;
       document.documentElement.removeAttribute("data-void-cms-incognito");
-      for (const el of document.querySelectorAll(`.${cl6("incognito-hide")}`)) el.classList.remove(cl6("incognito-hide"));
+      for (const el of document.querySelectorAll(`.${cl5("incognito-hide")}`)) el.classList.remove(cl5("incognito-hide"));
       setPicking(false);
       harvested.clear();
       harvestListeners.clear();
@@ -8277,7 +8236,7 @@ html.void-cms-picked .void-cms-ghost {
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterNavigator/index.ts
   var logger12 = new Logger2("BetterNavigator");
-  var cl7 = classNameFactory("void-bn-");
+  var cl6 = classNameFactory("void-bn-");
   var MSG_SEL = "[data-testid='user-message'], [data-testid='assistant-message']";
   var ASST_SEL = "[data-testid='assistant-message']";
   var CHAT_PANE_SEL = "[data-testid='chat-transcript-scroller']";
@@ -9622,7 +9581,7 @@ html.void-cms-picked .void-cms-ghost {
   }
   function menuEl(nav) {
     const menu2 = document.createElement("div");
-    menu2.className = cl7("menu");
+    menu2.className = cl6("menu");
     menu2.addEventListener("pointerenter", () => {
       overMenu = true;
       markAim(-1);
@@ -9632,22 +9591,22 @@ html.void-cms-picked .void-cms-ghost {
       markAim(-1);
     });
     const meta = document.createElement("div");
-    meta.className = cl7("meta");
+    meta.className = cl6("meta");
     meta.textContent = metaLabel(0);
     const ul = document.createElement("ul");
-    ul.className = cl7("list");
+    ul.className = cl6("list");
     nav.forEach((item, i3) => {
       const li = document.createElement("li");
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = cl7("item");
+      btn.className = cl6("item");
       btn.dataset.voidBnI = String(i3);
       if (item.id) btn.dataset.responseId = item.id;
       const emoji = document.createElement("span");
-      emoji.className = cl7("emoji");
+      emoji.className = cl6("emoji");
       emoji.textContent = item.role === "user" ? "❓" : "🤖";
       const label = document.createElement("span");
-      label.className = cl7("label");
+      label.className = cl6("label");
       label.textContent = item.text;
       btn.append(emoji, label);
       btn.addEventListener("click", (e3) => {
@@ -9663,11 +9622,11 @@ html.void-cms-picked .void-cms-ghost {
   }
   function tickRail(nav) {
     const wrap2 = document.createElement("div");
-    wrap2.className = cl7("ticks", { dense: nav.length > DENSE_N });
+    wrap2.className = cl6("ticks", { dense: nav.length > DENSE_N });
     nav.forEach((item, i3) => {
       const tick3 = document.createElement("button");
       tick3.type = "button";
-      tick3.className = cl7("tick", item.role === "user" ? "tick-user" : "tick-asst", { "tick-live": item.live });
+      tick3.className = cl6("tick", item.role === "user" ? "tick-user" : "tick-asst", { "tick-live": item.live });
       tick3.dataset.voidBnI = String(i3);
       if (item.id) tick3.dataset.responseId = item.id;
       tick3.setAttribute("aria-label", `Go to message ${i3 + 1} of ${nav.length}`);
@@ -9897,7 +9856,7 @@ html.void-cms-picked .void-cms-ghost {
     const frame2 = chatColumn();
     if (!frame2) return;
     const box = document.createElement("div");
-    box.className = cl7("host", "self");
+    box.className = cl6("host", "self");
     box.classList.add(SLOT_CLASS);
     box.append(tickRail(nav), menuEl(nav));
     document.body.append(box);
@@ -13243,7 +13202,7 @@ html.void-cms-picked .void-cms-ghost {
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterQuotes/jump.ts
   var logger17 = new Logger2("QuoteJump");
-  var cl8 = classNameFactory("void-qj-");
+  var cl7 = classNameFactory("void-qj-");
   var HL = "void-qj";
   var EDITOR = ".tiptap, [contenteditable='true']";
   var MSG2 = "[data-testid='user-message'], [data-testid='assistant-message']";
@@ -13899,7 +13858,7 @@ html.void-cms-picked .void-cms-ghost {
   function clearHighlight() {
     if (flashTimer2) window.clearTimeout(flashTimer2);
     flashTimer2 = 0;
-    flashing2?.classList.remove(cl8("hit"));
+    flashing2?.classList.remove(cl7("hit"));
     flashing2 = null;
     const { highlights } = CSS;
     highlights?.delete(HL);
@@ -13913,7 +13872,7 @@ html.void-cms-picked .void-cms-ghost {
       highlights.set(HL, new HighlightCtor(...list2));
     } else if (list2.length || flashHost || !el.closest("[id^='response-']")) {
       flashing2 = el;
-      el.classList.add(cl8("hit"));
+      el.classList.add(cl7("hit"));
     }
     flashTimer2 = window.setTimeout(clearHighlight, FLASH_MS2);
   }
@@ -14275,10 +14234,10 @@ html.void-cms-picked .void-cms-ghost {
   function closeMenu2() {
     openSrc = "";
     menuCites = [];
-    document.querySelector(`.${cl8("menu")}`)?.remove();
+    document.querySelector(`.${cl7("menu")}`)?.remove();
   }
   function placeMenu(anchor) {
-    const menu2 = document.querySelector(`.${cl8("menu")}`);
+    const menu2 = document.querySelector(`.${cl7("menu")}`);
     if (!menu2) return;
     const r3 = anchor.getBoundingClientRect();
     menu2.style.top = `${Math.round(r3.bottom + 4)}px`;
@@ -14290,11 +14249,11 @@ html.void-cms-picked .void-cms-ghost {
     openSrc = anchor.dataset.voidQjSrc || "";
     menuCites = cites;
     const menu2 = document.createElement("div");
-    menu2.className = cl8("menu");
+    menu2.className = cl7("menu");
     cites.forEach((cite, i3) => {
       const item = document.createElement("button");
       item.type = "button";
-      item.className = cl8("item");
+      item.className = cl7("item");
       item.dataset.voidQjI = String(i3);
       const where = cite.live ? "Composer" : "Quote";
       item.textContent = `${where}: ${norm2(cite.quoted).slice(0, 72)}`;
@@ -14305,7 +14264,7 @@ html.void-cms-picked .void-cms-ghost {
   }
   function clearBadges() {
     closeMenu2();
-    for (const n2 of document.querySelectorAll(`.${cl8("back")}`)) n2.remove();
+    for (const n2 of document.querySelectorAll(`.${cl7("back")}`)) n2.remove();
     for (const n2 of document.querySelectorAll("[data-void-qj-preview]")) n2.removeAttribute("data-void-qj-preview");
   }
   function quoteSvg() {
@@ -14325,9 +14284,9 @@ html.void-cms-picked .void-cms-ghost {
     return svg4;
   }
   function ensureGlyph(btn) {
-    if (!btn.querySelector(`.${cl8("mark")}`)) {
+    if (!btn.querySelector(`.${cl7("mark")}`)) {
       const mark = document.createElement("span");
-      mark.className = cl8("mark");
+      mark.className = cl7("mark");
       mark.setAttribute("aria-hidden", "true");
       mark.append(quoteSvg());
       btn.prepend(mark);
@@ -14337,7 +14296,7 @@ html.void-cms-picked .void-cms-ghost {
     }
   }
   function paintCount(btn, n2) {
-    const cur = btn.querySelector(`.${cl8("count")}`);
+    const cur = btn.querySelector(`.${cl7("count")}`);
     if (n2 <= 1) {
       cur?.remove();
       return;
@@ -14346,7 +14305,7 @@ html.void-cms-picked .void-cms-ghost {
     let el = cur;
     if (!el) {
       el = document.createElement("span");
-      el.className = cl8("count");
+      el.className = cl7("count");
       el.setAttribute("aria-hidden", "true");
       btn.append(el);
     }
@@ -14436,11 +14395,11 @@ html.void-cms-picked .void-cms-ghost {
       const box = host5.getBoundingClientRect();
       if (box.width < 40 || box.bottom < 24 || box.top > window.innerHeight - 8) continue;
       seen.add(source);
-      let btn = document.querySelector(`.${cl8("back")}[data-void-qj-src="${source}"]`);
+      let btn = document.querySelector(`.${cl7("back")}[data-void-qj-src="${source}"]`);
       if (!btn) {
         btn = document.createElement("button");
         btn.type = "button";
-        btn.className = cl8("back");
+        btn.className = cl7("back");
         btn.dataset.voidQjSrc = source;
       }
       ensureGlyph(btn);
@@ -14464,7 +14423,7 @@ html.void-cms-picked .void-cms-ghost {
       }
       if (openSrc === source) placeMenu(btn);
     }
-    for (const n2 of document.querySelectorAll(`.${cl8("back")}`)) {
+    for (const n2 of document.querySelectorAll(`.${cl7("back")}`)) {
       const id = n2.dataset.voidQjSrc || "";
       if (seen.has(id)) continue;
       if (openSrc === id) closeMenu2();
@@ -14526,7 +14485,7 @@ html.void-cms-picked .void-cms-ghost {
     }, mine, cite.id);
   }
   function onBackClick(t3) {
-    const badge = t3.closest(`.${cl8("back")}`);
+    const badge = t3.closest(`.${cl7("back")}`);
     if (badge instanceof HTMLElement) {
       const src = badge.dataset.voidQjSrc || "";
       const cites = citesBySource().get(src) ?? [];
@@ -14540,14 +14499,14 @@ html.void-cms-picked .void-cms-ghost {
       }
       return true;
     }
-    const item = t3.closest(`.${cl8("item")}`);
+    const item = t3.closest(`.${cl7("item")}`);
     if (item instanceof HTMLElement) {
       const cite = menuCites[Number(item.dataset.voidQjI)];
       closeMenu2();
       void jumpToCite(cite);
       return true;
     }
-    if (!t3.closest(`.${cl8("menu")}`)) closeMenu2();
+    if (!t3.closest(`.${cl7("menu")}`)) closeMenu2();
     return false;
   }
   function onClick(e3) {
@@ -14556,7 +14515,7 @@ html.void-cms-picked .void-cms-ghost {
       const t3 = eventEl(e3.target);
       if (!t3) return;
       if (nativeQuoteButton(t3)) return;
-      if (t3.closest(`.${cl8("back")}, .${cl8("menu")}`)) {
+      if (t3.closest(`.${cl7("back")}, .${cl7("menu")}`)) {
         e3.preventDefault();
         e3.stopPropagation();
         onBackClick(t3);
@@ -14605,7 +14564,7 @@ html.void-cms-picked .void-cms-ghost {
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterQuotes/sticky.ts
   var logger18 = new Logger2("QuoteSticky");
-  var cl9 = classNameFactory("void-qs-");
+  var cl8 = classNameFactory("void-qs-");
   var KEEP2 = 40;
   var RESTORE_GAP_MS = 80;
   var COLLAPSE_PX = 80;
@@ -14855,7 +14814,7 @@ html.void-cms-picked .void-cms-ghost {
     const clip = text.replaceAll(/\s+/g, " ").trim().slice(0, 12);
     if (!clip) return false;
     for (const n2 of bar.querySelectorAll("div, span, button")) {
-      if (!(n2 instanceof HTMLElement) || n2.closest(`.${cl9("chip")}`)) continue;
+      if (!(n2 instanceof HTMLElement) || n2.closest(`.${cl8("chip")}`)) continue;
       if (n2.closest(".tiptap, [contenteditable='true']")) continue;
       if (n2.querySelector("textarea, [contenteditable='true'], .tiptap")) continue;
       if (n2.offsetHeight <= 0 || n2.offsetHeight > 72) continue;
@@ -14866,7 +14825,7 @@ html.void-cms-picked .void-cms-ghost {
     return false;
   }
   function removeFallback() {
-    for (const n2 of document.querySelectorAll(`.${cl9("chip")}`)) n2.remove();
+    for (const n2 of document.querySelectorAll(`.${cl8("chip")}`)) n2.remove();
   }
   function onFallbackDismiss(e3) {
     e3.stopPropagation();
@@ -14874,17 +14833,17 @@ html.void-cms-picked .void-cms-ghost {
   }
   function makeChip() {
     const el = document.createElement("div");
-    el.className = cl9("chip");
+    el.className = cl8("chip");
     el.dataset.voidQs = "";
     const mark = document.createElement("span");
-    mark.className = cl9("mark");
+    mark.className = cl8("mark");
     mark.setAttribute("aria-hidden", "true");
     mountQuoteMark(mark);
     const text = document.createElement("span");
-    text.className = cl9("text");
+    text.className = cl8("text");
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = cl9("x");
+    btn.className = cl8("x");
     btn.setAttribute("aria-label", "Remove quote");
     btn.innerHTML = X_SVG;
     btn.addEventListener("pointerdown", onFallbackDismiss);
@@ -14915,7 +14874,7 @@ html.void-cms-picked .void-cms-ghost {
       removeFallback();
       return;
     }
-    let el = document.querySelector(`.${cl9("chip")}`);
+    let el = document.querySelector(`.${cl8("chip")}`);
     if (el instanceof HTMLElement && el.dataset.voidQsKey !== key) {
       el.remove();
       el = null;
@@ -14926,7 +14885,7 @@ html.void-cms-picked .void-cms-ghost {
       document.body.append(el);
     }
     el.dataset.voidQsKey = key;
-    const label = el.querySelector(`.${cl9("text")}`);
+    const label = el.querySelector(`.${cl8("text")}`);
     const shown2 = snap.text.replaceAll(/\s+/g, " ").trim();
     if (label && label.textContent !== shown2) label.textContent = shown2;
     placeChip(el, bar);
@@ -15084,9 +15043,9 @@ html.void-cms-picked .void-cms-ghost {
     return btn instanceof HTMLElement ? btn : null;
   }
   function isQuoteDismiss(el) {
-    if (el.closest(`.${cl9("x")}`)) return true;
+    if (el.closest(`.${cl8("x")}`)) return true;
     const btn = barButton(el);
-    if (!btn || btn.closest(`.${cl9("chip")}`)) return false;
+    if (!btn || btn.closest(`.${cl8("chip")}`)) return false;
     const label = `${btn.getAttribute("aria-label") || ""} ${btn.getAttribute("title") || ""}`;
     if (KEEP.test(label)) return false;
     if (DISMISS.test(label)) return true;
@@ -15132,7 +15091,7 @@ html.void-cms-picked .void-cms-ghost {
   }
   function isComposerSend(el) {
     const btn = el.closest(`${QUERY} button, ${QUERY} [role='button']`);
-    if (!(btn instanceof HTMLElement) || btn.closest(`.${cl9("chip")}`)) return false;
+    if (!(btn instanceof HTMLElement) || btn.closest(`.${cl8("chip")}`)) return false;
     const label = `${btn.getAttribute("aria-label") || ""} ${btn.getAttribute("title") || ""}`;
     if (DISMISS.test(label) || /attach|dictat|mode|file|stop|abort|cancel|暂停|停止/i.test(label)) return false;
     return /\b(send|submit)\b|发送|提交/i.test(label);
@@ -15826,7 +15785,7 @@ html.void-cms-picked .void-cms-ghost {
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterSidebar/index.tsx
   var logger20 = new Logger2("BetterSidebar");
-  var cl10 = classNameFactory("void-sidebar-");
+  var cl9 = classNameFactory("void-sidebar-");
   var settings9 = definePluginSettings({
     clickToToggle: {
       type: OptionType.BOOLEAN,
@@ -16200,7 +16159,7 @@ html.void-cms-picked .void-cms-ghost {
       if (!e3.isTrusted) return;
       cardRef.current?.querySelector("button[data-state]")?.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, pointerId: 1, pointerType: "mouse" }));
     };
-    return /* @__PURE__ */ h("div", { ref: cardRef, className: cl10("card"), onPointerDown: (e3) => forward(e3, "pointerdown"), onPointerUp: (e3) => forward(e3, "pointerup") }, /* @__PURE__ */ h(AvatarMenu, { ...rest }), /* @__PURE__ */ h(Flex, { flexDirection: "column", justifyContent: "center", gap: "0", className: cl10("info") }, /* @__PURE__ */ h(Text2, { as: "span", size: "sm", weight: "medium", className: cl10("name") }, user.givenName ?? user.email?.split("@")[0] ?? "User"), /* @__PURE__ */ h(Text2, { as: "span", size: "xs", color: "secondary", className: cl10("plan") }, getPlanName(snapshot2.bestSubscription, user.xSubscriptionType, subscriptionIsCommerce(snapshot2)))));
+    return /* @__PURE__ */ h("div", { ref: cardRef, className: cl9("card"), onPointerDown: (e3) => forward(e3, "pointerdown"), onPointerUp: (e3) => forward(e3, "pointerup") }, /* @__PURE__ */ h(AvatarMenu, { ...rest }), /* @__PURE__ */ h(Flex, { flexDirection: "column", justifyContent: "center", gap: "0", className: cl9("info") }, /* @__PURE__ */ h(Text2, { as: "span", size: "sm", weight: "medium", className: cl9("name") }, user.givenName ?? user.email?.split("@")[0] ?? "User"), /* @__PURE__ */ h(Text2, { as: "span", size: "xs", color: "secondary", className: cl9("plan") }, getPlanName(snapshot2.bestSubscription, user.xSubscriptionType, subscriptionIsCommerce(snapshot2)))));
   }
   var selection2 = createSelectionStore();
   var CONVERSATION_PAGE = "chat";
@@ -17593,7 +17552,7 @@ html.void-cms-picked .void-cms-ghost {
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/completeToast/index.ts
   var logger23 = new Logger2("CompleteToast");
-  var cl11 = classNameFactory("void-ct-");
+  var cl10 = classNameFactory("void-ct-");
   var HOST = "void-ct-host";
   var NS = "http://www.w3.org/2000/svg";
   var LIVE_RESP = /* @__PURE__ */ new Set(["streaming", "optimistic", "reconnecting"]);
@@ -18052,8 +18011,8 @@ html.void-cms-picked .void-cms-ghost {
     const subText = preview || (kind2 === "imagine" ? "Generation ready" : "Response ready");
     if (toast?.cid === cid && toast.kind === kind2 && host2?.isConnected) {
       toast = { cid, rid, kind: kind2 };
-      const title2 = host2.querySelector(`.${cl11("title")}`);
-      const sub2 = host2.querySelector(`.${cl11("preview")}`);
+      const title2 = host2.querySelector(`.${cl10("title")}`);
+      const sub2 = host2.querySelector(`.${cl10("preview")}`);
       if (title2) title2.textContent = titleText;
       if (sub2) sub2.textContent = subText;
       return;
@@ -18062,31 +18021,31 @@ html.void-cms-picked .void-cms-ghost {
     toast = { cid, rid, kind: kind2 };
     const root2 = document.createElement("div");
     root2.id = HOST;
-    root2.className = cl11("host");
+    root2.className = cl10("host");
     root2.setAttribute("role", "status");
     root2.setAttribute("aria-live", "polite");
     const card = document.createElement("div");
-    card.className = cl11("card");
+    card.className = cl10("card");
     const main2 = document.createElement("button");
     main2.type = "button";
-    main2.className = cl11("main");
+    main2.className = cl10("main");
     const icon = document.createElement("span");
-    icon.className = cl11("icon");
+    icon.className = cl10("icon");
     icon.append(svgIcon("check"));
     const body = document.createElement("span");
-    body.className = cl11("body");
+    body.className = cl10("body");
     const title = document.createElement("span");
-    title.className = cl11("title");
+    title.className = cl10("title");
     title.textContent = titleText;
     body.append(title);
     const sub = document.createElement("span");
-    sub.className = cl11("preview");
+    sub.className = cl10("preview");
     sub.textContent = subText;
     body.append(sub);
     main2.append(icon, body);
     const x4 = document.createElement("button");
     x4.type = "button";
-    x4.className = cl11("x");
+    x4.className = cl10("x");
     x4.setAttribute("aria-label", "Dismiss");
     x4.append(svgIcon("x"));
     card.append(main2, x4);
@@ -18851,7 +18810,7 @@ html.void-cms-picked .void-cms-ghost {
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/customGreeting/index.tsx
   var logger25 = new Logger2("CustomGreeting");
-  var cl12 = classNameFactory("void-ph-");
+  var cl11 = classNameFactory("void-ph-");
   var HERO_STYLE = "placeholderHero";
   var INPUT_STYLE = "placeholderInput";
   var HERO_SEL = "h1[data-void-ph-hero]";
@@ -18981,20 +18940,20 @@ html.void-cms-picked .void-cms-ghost {
     });
   }
   function PhraseTabHint({ children }) {
-    return /* @__PURE__ */ h(Tooltip, null, /* @__PURE__ */ h(TooltipTrigger, { asChild: true }, /* @__PURE__ */ h("span", { className: "void-info-hint", "aria-label": children }, /* @__PURE__ */ h(InfoIcon, { size: 16 }))), /* @__PURE__ */ h(TooltipContent, { side: "bottom", align: "end", sideOffset: 6, className: cl12("hint-pop") }, children));
+    return /* @__PURE__ */ h(Tooltip, null, /* @__PURE__ */ h(TooltipTrigger, { asChild: true }, /* @__PURE__ */ h("span", { className: "void-info-hint", "aria-label": children }, /* @__PURE__ */ h(InfoIcon, { size: 16 }))), /* @__PURE__ */ h(TooltipContent, { side: "bottom", align: "end", sideOffset: 6, className: cl11("hint-pop") }, children));
   }
   function PhraseListsEditor() {
     const [tab, setTab] = useState3("phrases");
     const { phrases: phrases2, imaginePhrases: imaginePhrases2 } = settings16.use(["phrases", "imaginePhrases"]);
     const home = tab === "phrases";
     const hint = home ? "One phrase per line. The non-project home greeting uses these and may wrap. Outside projects the input keeps Grok's placeholder unless the option above is off. Project chat input uses the first phrase on one line. Empty list uses Grok's defaults." : `One short phrase per line. The Imagine query bar uses the first phrase on one line. Empty list keeps Grok's "Type to imagine".`;
-    return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.5rem", className: cl12("root") }, /* @__PURE__ */ h("div", { className: cl12("tabrow") }, /* @__PURE__ */ h("div", { className: cl12("tabs"), role: "tablist" }, /* @__PURE__ */ h(
+    return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.5rem", className: cl11("root") }, /* @__PURE__ */ h("div", { className: cl11("tabrow") }, /* @__PURE__ */ h("div", { className: cl11("tabs"), role: "tablist" }, /* @__PURE__ */ h(
       "button",
       {
         type: "button",
         role: "tab",
         "aria-selected": home,
-        className: cl12("tab", home && "tab-active"),
+        className: cl11("tab", home && "tab-active"),
         onClick: () => setTab("phrases")
       },
       "Phrases"
@@ -19004,14 +18963,14 @@ html.void-cms-picked .void-cms-ghost {
         type: "button",
         role: "tab",
         "aria-selected": !home,
-        className: cl12("tab", !home && "tab-active"),
+        className: cl11("tab", !home && "tab-active"),
         onClick: () => setTab("imagine")
       },
       "Imagine"
-    )), /* @__PURE__ */ h(PhraseTabHint, null, hint)), /* @__PURE__ */ h("div", { className: cl12("textarea-wrap"), role: "tabpanel" }, home ? /* @__PURE__ */ h(
+    )), /* @__PURE__ */ h(PhraseTabHint, null, hint)), /* @__PURE__ */ h("div", { className: cl11("textarea-wrap"), role: "tabpanel" }, home ? /* @__PURE__ */ h(
       Textarea,
       {
-        className: cl12("textarea"),
+        className: cl11("textarea"),
         value: phrases2 ?? DEFAULT_PHRASES,
         onChange: (e3) => {
           settings16.store.phrases = e3.target.value;
@@ -19021,7 +18980,7 @@ html.void-cms-picked .void-cms-ghost {
     ) : /* @__PURE__ */ h(
       Textarea,
       {
-        className: cl12("textarea"),
+        className: cl11("textarea"),
         value: imaginePhrases2 ?? "",
         onChange: (e3) => {
           settings16.store.imaginePhrases = e3.target.value;
@@ -19509,7 +19468,7 @@ html.void-cms-picked .void-cms-ghost {
   registerStyle("customInstructions", ".void-ci-root {\n    display: flex;\n    flex-direction: column;\n    gap: 0.75rem;\n}\n\n.void-ci-grid {\n    display: grid;\n    grid-template-columns: repeat(2, 1fr);\n    gap: 0.5rem;\n}\n\n.void-ci-card {\n    position: relative;\n    display: flex;\n    width: 100%;\n    align-items: center;\n    gap: 0.625rem;\n    border-radius: 1rem;\n    padding: 0.625rem 0.75rem;\n    height: 3.25rem;\n    color: var(--fg-primary);\n    background: var(--surface-l1);\n    box-shadow: inset 0 0 0 1px var(--border-l1);\n    cursor: pointer;\n}\n\n.void-ci-card:hover {\n    background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n}\n\n.void-ci-card-add {\n    justify-content: center;\n    box-shadow: none;\n    border: 1px dashed var(--border-l1);\n}\n\n.void-ci-avatar {\n    position: relative;\n    flex-shrink: 0;\n}\n\n.void-ci-card-name {\n    display: flex;\n    flex-direction: column;\n    align-items: flex-start;\n    min-width: 0;\n    flex: 1;\n    gap: 0.125rem;\n}\n\n.void-ci-card-name>* {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    max-width: 100%;\n}\n\n.void-ci-card-actions {\n    position: absolute;\n    inset-block: 0;\n    inset-inline-end: 0.5rem;\n    display: flex;\n    align-items: center;\n    gap: 0.125rem;\n    opacity: 0;\n    transition: opacity 0.15s;\n}\n\n.void-ci-card:hover .void-ci-card-actions {\n    opacity: 1;\n}\n\n.void-ci-card:focus-visible {\n    outline: none;\n    box-shadow: inset 0 0 0 2px var(--fg-primary);\n}\n\n.void-ci-card-add:focus-visible {\n    box-shadow: none;\n    border-color: var(--fg-primary);\n}\n\n.void-ci-editor {\n    display: flex;\n    flex-direction: column;\n    gap: 0.5rem;\n}\n\n.void-ci-label {\n    padding-inline: 0.75rem;\n    font-size: 0.875rem;\n    font-weight: 600;\n    color: var(--fg-primary);\n}\n\n.void-ci-input {\n    width: 100%;\n}\n\n.void-ci-textarea-wrap {\n    border: 1px solid var(--border-l2);\n    border-radius: 0.75rem;\n    background: var(--surface-l2);\n}\n\n.void-ci-textarea-wrap:focus-within {\n    border-color: var(--fg-primary);\n    box-shadow: inset 0 0 0 1px var(--fg-primary);\n}\n\n.void-ci-textarea-wrap-error {\n    border-color: var(--fg-danger);\n}\n\n.void-ci-textarea-wrap-error:focus-within {\n    border-color: var(--fg-danger);\n    box-shadow: inset 0 0 0 1px var(--fg-danger);\n}\n\n.void-ci-textarea {\n    width: 100%;\n    min-height: 7.5rem;\n    padding: 0.75rem;\n    background: transparent;\n    border: none;\n    border-radius: 0.75rem;\n    color: var(--fg-primary);\n    font-size: 0.875rem;\n    resize: vertical;\n}\n\n.void-ci-textarea:focus,\n.void-ci-textarea:focus-visible {\n    outline: none;\n    box-shadow: none;\n}\n\n.void-ci-editor-footer {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    padding-inline: 0.25rem;\n}\n\n.void-ci-error-text {\n    color: var(--fg-danger);\n}\n\n.void-ci-menu-item {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.5rem;\n    width: 100%;\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .void-ci-card-actions {\n        transition: none;\n    }\n}\n");
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/customInstructions/index.tsx
-  var cl13 = classNameFactory("void-ci-");
+  var cl12 = classNameFactory("void-ci-");
   var PixelAvatarModule = findByPropsLazy("PixelAvatar");
   var CheckIcon = findExportedComponentLazy("CheckIcon");
   var BookIcon = findExportedComponentLazy("BookIcon");
@@ -19533,7 +19492,7 @@ html.void-cms-picked .void-cms-ghost {
     return settings17.plain.assignments ?? {};
   }
   function PresetCard({ preset, onEdit, onDelete }) {
-    return /* @__PURE__ */ h("div", { role: "button", className: cl13("card"), onClick: onEdit }, /* @__PURE__ */ h("div", { className: cl13("avatar") }, /* @__PURE__ */ h(PixelAvatarModule.PixelAvatar, { seed: preset.id, size: 32 })), /* @__PURE__ */ h("div", { className: cl13("card-name") }, /* @__PURE__ */ h(Text2, { size: "sm", weight: "medium" }, preset.name || "Untitled")), /* @__PURE__ */ h("div", { className: cl13("card-actions") }, /* @__PURE__ */ h(ButtonWithTooltip, { variant: "tertiary", size: "xs", shape: "square", tooltipContent: "Edit", onClick: (e3) => {
+    return /* @__PURE__ */ h("div", { role: "button", className: cl12("card"), onClick: onEdit }, /* @__PURE__ */ h("div", { className: cl12("avatar") }, /* @__PURE__ */ h(PixelAvatarModule.PixelAvatar, { seed: preset.id, size: 32 })), /* @__PURE__ */ h("div", { className: cl12("card-name") }, /* @__PURE__ */ h(Text2, { size: "sm", weight: "medium" }, preset.name || "Untitled")), /* @__PURE__ */ h("div", { className: cl12("card-actions") }, /* @__PURE__ */ h(ButtonWithTooltip, { variant: "tertiary", size: "xs", shape: "square", tooltipContent: "Edit", onClick: (e3) => {
       e3.stopPropagation();
       onEdit();
     } }, /* @__PURE__ */ h(PenIcon, { className: "size-3.5 text-secondary" })), /* @__PURE__ */ h(ButtonWithTooltip, { variant: "tertiary", size: "xs", shape: "square", tooltipContent: "Delete", onClick: (e3) => {
@@ -19543,25 +19502,25 @@ html.void-cms-picked .void-cms-ghost {
   }
   function PresetEditor({ preset, onUpdate, onClose }) {
     const overLimit = preset.prompt.length > MAX_LENGTH;
-    return /* @__PURE__ */ h("div", { className: cl13("editor") }, /* @__PURE__ */ h(Text2, { size: "sm", weight: "medium", className: cl13("label") }, "Name"), /* @__PURE__ */ h(
+    return /* @__PURE__ */ h("div", { className: cl12("editor") }, /* @__PURE__ */ h(Text2, { size: "sm", weight: "medium", className: cl12("label") }, "Name"), /* @__PURE__ */ h(
       Input,
       {
         type: "text",
-        className: cl13("input"),
+        className: cl12("input"),
         placeholder: "Preset name",
         value: preset.name,
         onChange: (e3) => onUpdate({ ...preset, name: e3.target.value }),
         autoComplete: "off"
       }
-    ), /* @__PURE__ */ h(Text2, { size: "sm", weight: "medium", className: cl13("label") }, "Instructions"), /* @__PURE__ */ h("div", { className: cl13("textarea-wrap", { "textarea-wrap-error": overLimit }) }, /* @__PURE__ */ h(
+    ), /* @__PURE__ */ h(Text2, { size: "sm", weight: "medium", className: cl12("label") }, "Instructions"), /* @__PURE__ */ h("div", { className: cl12("textarea-wrap", { "textarea-wrap-error": overLimit }) }, /* @__PURE__ */ h(
       Textarea,
       {
-        className: cl13("textarea"),
+        className: cl12("textarea"),
         placeholder: "How should Grok behave?",
         value: preset.prompt,
         onChange: (e3) => onUpdate({ ...preset, prompt: e3.target.value })
       }
-    )), /* @__PURE__ */ h("div", { className: cl13("editor-footer") }, /* @__PURE__ */ h(Text2, { size: "xs", color: overLimit ? void 0 : "muted", className: overLimit ? cl13("error-text") : void 0 }, preset.prompt.length, "/", MAX_LENGTH), /* @__PURE__ */ h(Button, { variant: "secondary", size: "sm", shape: "rectangle", onClick: onClose }, "Done")));
+    )), /* @__PURE__ */ h("div", { className: cl12("editor-footer") }, /* @__PURE__ */ h(Text2, { size: "xs", color: overLimit ? void 0 : "muted", className: overLimit ? cl12("error-text") : void 0 }, preset.prompt.length, "/", MAX_LENGTH), /* @__PURE__ */ h(Button, { variant: "secondary", size: "sm", shape: "rectangle", onClick: onClose }, "Done")));
   }
   function PresetsEditor() {
     const presets = settings17.use(["presets"]).presets ?? [];
@@ -19584,7 +19543,7 @@ html.void-cms-picked .void-cms-ghost {
       setEditingId(id);
     }, []);
     const editing = presets.find((p3) => p3.id === editingId);
-    return /* @__PURE__ */ h("div", { className: cl13("root") }, /* @__PURE__ */ h("div", { className: cl13("grid") }, presets.map((p3) => /* @__PURE__ */ h(PresetCard, { key: p3.id, preset: p3, onEdit: () => setEditingId(editingId === p3.id ? null : p3.id), onDelete: () => deletePreset(p3.id) })), /* @__PURE__ */ h("div", { role: "button", className: cl13("card", "card-add"), onClick: addPreset }, /* @__PURE__ */ h(PlusIcon2, { className: "size-4 text-secondary" }), /* @__PURE__ */ h(Text2, { size: "sm", weight: "medium", color: "muted" }, "New"))), editing && /* @__PURE__ */ h(PresetEditor, { preset: editing, onUpdate: updatePreset, onClose: () => setEditingId(null) }));
+    return /* @__PURE__ */ h("div", { className: cl12("root") }, /* @__PURE__ */ h("div", { className: cl12("grid") }, presets.map((p3) => /* @__PURE__ */ h(PresetCard, { key: p3.id, preset: p3, onEdit: () => setEditingId(editingId === p3.id ? null : p3.id), onDelete: () => deletePreset(p3.id) })), /* @__PURE__ */ h("div", { role: "button", className: cl12("card", "card-add"), onClick: addPreset }, /* @__PURE__ */ h(PlusIcon2, { className: "size-4 text-secondary" }), /* @__PURE__ */ h(Text2, { size: "sm", weight: "medium", color: "muted" }, "New"))), editing && /* @__PURE__ */ h(PresetEditor, { preset: editing, onUpdate: updatePreset, onClose: () => setEditingId(null) }));
   }
   function InstructionsMenu({ conversationId: conversationId3 }) {
     const presets = settings17.use(["presets"]).presets ?? [];
@@ -19597,7 +19556,7 @@ html.void-cms-picked .void-cms-ghost {
       settings17.store.assignments = a3;
     }, [conversationId3]);
     if (!presets.length) return null;
-    return /* @__PURE__ */ h(MenuSub, null, /* @__PURE__ */ h(MenuSubTrigger, null, /* @__PURE__ */ h(MenuGlyphIcon, { icon: BookIcon, className: "void-settings-menu-icon" }), " Instructions"), /* @__PURE__ */ h(MenuSubContent, null, /* @__PURE__ */ h(MenuItem, { onSelect: () => assign() }, /* @__PURE__ */ h("span", { className: cl13("menu-item") }, /* @__PURE__ */ h(Text2, { size: "sm" }, "None"), !activePresetId && /* @__PURE__ */ h(CheckIcon, { className: "size-3.5 shrink-0" }))), presets.map((p3) => /* @__PURE__ */ h(MenuItem, { key: p3.id, onSelect: () => assign(p3.id) }, /* @__PURE__ */ h("span", { className: cl13("menu-item") }, /* @__PURE__ */ h(Text2, { size: "sm" }, p3.name || "Untitled"), activePresetId === p3.id && /* @__PURE__ */ h(CheckIcon, { className: "size-3.5 shrink-0" }))))));
+    return /* @__PURE__ */ h(MenuSub, null, /* @__PURE__ */ h(MenuSubTrigger, null, /* @__PURE__ */ h(MenuGlyphIcon, { icon: BookIcon, className: "void-settings-menu-icon" }), " Instructions"), /* @__PURE__ */ h(MenuSubContent, null, /* @__PURE__ */ h(MenuItem, { onSelect: () => assign() }, /* @__PURE__ */ h("span", { className: cl12("menu-item") }, /* @__PURE__ */ h(Text2, { size: "sm" }, "None"), !activePresetId && /* @__PURE__ */ h(CheckIcon, { className: "size-3.5 shrink-0" }))), presets.map((p3) => /* @__PURE__ */ h(MenuItem, { key: p3.id, onSelect: () => assign(p3.id) }, /* @__PURE__ */ h("span", { className: cl12("menu-item") }, /* @__PURE__ */ h(Text2, { size: "sm" }, p3.name || "Untitled"), activePresetId === p3.id && /* @__PURE__ */ h(CheckIcon, { className: "size-3.5 shrink-0" }))))));
   }
   var customInstructions_default = definePlugin({
     name: "CustomInstructions",
@@ -19652,7 +19611,7 @@ html.void-cms-picked .void-cms-ghost {
   var ZOOM_MIN = 1;
   var ZOOM_MAX = 4;
   var SIZE_VAR = "--void-csi-avatar-size";
-  var cl14 = classNameFactory("void-csi-");
+  var cl13 = classNameFactory("void-csi-");
   var settings18 = definePluginSettings({
     displayName: {
       type: OptionType.STRING,
@@ -19864,11 +19823,11 @@ html.void-cms-picked .void-cms-ghost {
       left: `${(0.5 - r3.x / r3.side) * 100}%`,
       top: `${(0.5 - r3.y / r3.side) * 100}%`
     } : void 0;
-    return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.5rem", className: cl14("crop") }, /* @__PURE__ */ h(
+    return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.5rem", className: cl13("crop") }, /* @__PURE__ */ h(
       "div",
       {
         ref: stage,
-        className: cl14("stage"),
+        className: cl13("stage"),
         onPointerDown: (e3) => {
           if (e3.button !== 0) return;
           e3.currentTarget.setPointerCapture(e3.pointerId);
@@ -19894,8 +19853,8 @@ html.void-cms-picked .void-cms-ghost {
           drag.current = null;
         }
       },
-      src && /* @__PURE__ */ h("img", { className: cl14("stage-img"), src, alt: "", draggable: false, style: imgStyle })
-    ), /* @__PURE__ */ h(Flex, { alignItems: "center", gap: "0.5rem", className: cl14("zoom-row") }, /* @__PURE__ */ h(
+      src && /* @__PURE__ */ h("img", { className: cl13("stage-img"), src, alt: "", draggable: false, style: imgStyle })
+    ), /* @__PURE__ */ h(Flex, { alignItems: "center", gap: "0.5rem", className: cl13("zoom-row") }, /* @__PURE__ */ h(
       "input",
       {
         type: "range",
@@ -19903,11 +19862,11 @@ html.void-cms-picked .void-cms-ghost {
         max: ZOOM_MAX,
         step: 0.05,
         value: zoom,
-        className: cl14("zoom"),
+        className: cl13("zoom"),
         "aria-label": "Zoom",
         onChange: (e3) => commit2(pos.current.x, pos.current.y, Number(e3.target.value))
       }
-    ), /* @__PURE__ */ h(Text2, { size: "sm", color: "secondary", className: cl14("zoom-val") }, Math.round(zoom * 100), "%"), /* @__PURE__ */ h(Button, { size: "sm", variant: "secondary", onClick: () => commit2(0.5, 0.5, 1, true) }, "Reset")), /* @__PURE__ */ h(Text2, { size: "xs", color: "muted" }, "Drag to pan · scroll to zoom. Circle matches the sidebar crop."));
+    ), /* @__PURE__ */ h(Text2, { size: "sm", color: "secondary", className: cl13("zoom-val") }, Math.round(zoom * 100), "%"), /* @__PURE__ */ h(Button, { size: "sm", variant: "secondary", onClick: () => commit2(0.5, 0.5, 1, true) }, "Reset")), /* @__PURE__ */ h(Text2, { size: "xs", color: "muted" }, "Drag to pan · scroll to zoom. Circle matches the sidebar crop."));
   }
   function AvatarUrlField() {
     const { avatarUrl, avatarSource } = settings18.use(["avatarUrl", "avatarSource"]);
@@ -19968,7 +19927,7 @@ html.void-cms-picked .void-cms-ghost {
     return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.5rem" }, /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0" }, /* @__PURE__ */ h(SettingsTitle, null, "Avatar Url"), /* @__PURE__ */ h(SettingsDescription, null, "Image URL, data:image…, or paste a picture. Drag the circle to pick the crop.")), /* @__PURE__ */ h(
       "div",
       {
-        className: cl14("avatar"),
+        className: cl13("avatar"),
         onPaste: (e3) => {
           if (imageFile(e3.clipboardData)) {
             e3.preventDefault();
@@ -19987,12 +19946,12 @@ html.void-cms-picked .void-cms-ghost {
           }
         }
       },
-      raw2 && /* @__PURE__ */ h("img", { className: cl14("preview"), src: cropSrc || raw2, alt: "", referrerPolicy: "no-referrer" }),
+      raw2 && /* @__PURE__ */ h("img", { className: cl13("preview"), src: cropSrc || raw2, alt: "", referrerPolicy: "no-referrer" }),
       /* @__PURE__ */ h(
         Input,
         {
           type: "text",
-          className: cl14("url"),
+          className: cl13("url"),
           value: pasted ? "" : raw2,
           placeholder: pasted ? "Pasted image. Drag the circle to crop, or type a URL to replace." : "Paste a picture, or https://…",
           onChange: (e3) => onUrlChange(e3.target.value),
@@ -20256,7 +20215,7 @@ html.void-cms-picked .void-cms-ghost {
   registerStyle("downloadTTS", ".void-download-tts-spinner {\n    pointer-events: none;\n}\n");
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/downloadTTS/index.tsx
-  var cl15 = classNameFactory("void-download-tts-");
+  var cl14 = classNameFactory("void-download-tts-");
   var logger26 = new Logger2("DownloadTTS");
   async function fetchAndDownload() {
     const { currentStreamId } = TextToSpeechStore.useTextToSpeechStore.getState();
@@ -20287,7 +20246,7 @@ html.void-cms-picked .void-cms-ghost {
         shape: "square",
         variant: "tertiary"
       },
-      loading ? /* @__PURE__ */ h(Spinner, { size: "sm", className: cl15("spinner") }) : /* @__PURE__ */ h(DownloadIcon, { size: 16 })
+      loading ? /* @__PURE__ */ h(Spinner, { size: "sm", className: cl14("spinner") }) : /* @__PURE__ */ h(DownloadIcon, { size: 16 })
     );
   }
   var downloadTTS_default = definePlugin({
@@ -20447,7 +20406,7 @@ html.void-cms-picked .void-cms-ghost {
   registerStyle("experiments", ".void-experiments-section {\n    padding: 0 1.25rem;\n}\n\n.void-experiments-modified {\n    margin-left: 0.375rem;\n    color: var(--fg-warning);\n}\n\n.void-experiments-warning {\n    margin: 0 1.25rem;\n    padding: 0.625rem 0.75rem;\n    border-radius: 0.5rem;\n    background: hsl(from var(--fg-warning) h s l / 12%);\n    border-color: hsl(from var(--fg-warning) h s l / 40%);\n    color: var(--fg-warning);\n}\n\n.void-experiments-warning-text {\n    color: inherit;\n    line-height: 1.5;\n}\n\n.void-experiments-clear-btn {\n    flex-shrink: 0;\n    border-color: hsl(from var(--fg-warning) h s l / 40%);\n    color: var(--fg-warning);\n}\n\n.void-experiments-search-input {\n    flex: 1;\n}\n\n.void-experiments-filter-select {\n    width: 7rem;\n}\n\n.void-experiments-empty {\n    text-align: center;\n    padding: 2rem;\n}\n\n.void-experiments-badge {\n    margin-left: 0.375rem;\n}\n");
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/experiments/index.tsx
-  var cl16 = classNameFactory("void-experiments-");
+  var cl15 = classNameFactory("void-experiments-");
   var NEW_FLAG_TTL = 24 * 60 * 60 * 1e3;
   var settings20 = definePluginSettings({
     toastNotifications: {
@@ -20562,7 +20521,7 @@ html.void-cms-picked .void-cms-ghost {
       },
       [flagKey]
     );
-    return /* @__PURE__ */ h(SettingsRow, { action: /* @__PURE__ */ h(SettingsSwitch, { checked, onCheckedChange: handleToggle }) }, /* @__PURE__ */ h(SettingsTitle, null, prettifyKey(flagKey), isNew && /* @__PURE__ */ h(Badge, { variant: "accent", className: cl16("badge") }, "New"), decodedKey && /* @__PURE__ */ h(Badge, { className: cl16("badge") }, "Encrypted"), isOverridden && /* @__PURE__ */ h(Text2, { size: "xs", as: "span", className: cl16("modified") }, "(modified)")), /* @__PURE__ */ h(SettingsDescription, null, decodedKey ?? flagKey));
+    return /* @__PURE__ */ h(SettingsRow, { action: /* @__PURE__ */ h(SettingsSwitch, { checked, onCheckedChange: handleToggle }) }, /* @__PURE__ */ h(SettingsTitle, null, prettifyKey(flagKey), isNew && /* @__PURE__ */ h(Badge, { variant: "accent", className: cl15("badge") }, "New"), decodedKey && /* @__PURE__ */ h(Badge, { className: cl15("badge") }, "Encrypted"), isOverridden && /* @__PURE__ */ h(Text2, { size: "xs", as: "span", className: cl15("modified") }, "(modified)")), /* @__PURE__ */ h(SettingsDescription, null, decodedKey ?? flagKey));
   }
   function ExperimentsTab() {
     const [search3, setSearch2] = useState3("");
@@ -20587,7 +20546,7 @@ html.void-cms-picked .void-cms-ghost {
     const prefiltered = useMemo2(() => booleanKeys.filter(filterFn), [booleanKeys, filterFn]);
     const filtered = useFiltered(prefiltered, search3, getFlagSearchText);
     const overrideCount = Object.keys(overrides).length;
-    return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "1rem" }, /* @__PURE__ */ h(SectionHeader, { title: "Experiments", description: "Toggle unreleased Grok features. These are experimental and may break. New flags are marked when they appear.", className: cl16("section") }), /* @__PURE__ */ h(Card, { variant: "ghost", className: cl16("warning") }, /* @__PURE__ */ h(Flex, { alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }, /* @__PURE__ */ h(Text2, { size: "xs", className: cl16("warning-text") }, "Only enable flags you understand. Changing the wrong setting can break Grok or cause unexpected behavior."), overrideCount > 0 && /* @__PURE__ */ h(Button, { variant: "secondary", size: "sm", className: cl16("clear-btn"), onClick: () => FeatureStore.useFeatureStore.getState().clearAllOverrides() }, "Clear ", pluralize(overrideCount, "override")))), /* @__PURE__ */ h(Flex, { alignItems: "center", gap: "0.5rem", className: cl16("section") }, /* @__PURE__ */ h(Input, { placeholder: `Search ${prefiltered.length} flags...`, value: search3, onChange: (e3) => setSearch2(e3.target.value), className: cl16("search-input") }), /* @__PURE__ */ h(Select, { value: filter, onValueChange: (v3) => setFilter2(v3) }, /* @__PURE__ */ h(SelectTrigger, { className: cl16("filter-select") }, /* @__PURE__ */ h(SelectValue, null)), /* @__PURE__ */ h(SelectContent, null, /* @__PURE__ */ h(SelectItem, { value: "all" }, "All"), /* @__PURE__ */ h(SelectItem, { value: "enabled" }, "Enabled"), /* @__PURE__ */ h(SelectItem, { value: "disabled" }, "Disabled"), /* @__PURE__ */ h(SelectItem, { value: "new" }, "New"), /* @__PURE__ */ h(SelectItem, { value: "modified" }, "Modified"), /* @__PURE__ */ h(SelectItem, { value: "encrypted" }, "Encrypted")))), filtered.map((key) => /* @__PURE__ */ h(ErrorBoundary3, { key, fallback: null }, /* @__PURE__ */ h(ExperimentRow, { flagKey: key, isNew: isNewFlag(key) }))), !filtered.length && /* @__PURE__ */ h(Paragraph, { color: "muted", className: cl16("empty") }, search3 ? `No flags matching "${search3}"` : `No ${filter} flags`));
+    return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "1rem" }, /* @__PURE__ */ h(SectionHeader, { title: "Experiments", description: "Toggle unreleased Grok features. These are experimental and may break. New flags are marked when they appear.", className: cl15("section") }), /* @__PURE__ */ h(Card, { variant: "ghost", className: cl15("warning") }, /* @__PURE__ */ h(Flex, { alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }, /* @__PURE__ */ h(Text2, { size: "xs", className: cl15("warning-text") }, "Only enable flags you understand. Changing the wrong setting can break Grok or cause unexpected behavior."), overrideCount > 0 && /* @__PURE__ */ h(Button, { variant: "secondary", size: "sm", className: cl15("clear-btn"), onClick: () => FeatureStore.useFeatureStore.getState().clearAllOverrides() }, "Clear ", pluralize(overrideCount, "override")))), /* @__PURE__ */ h(Flex, { alignItems: "center", gap: "0.5rem", className: cl15("section") }, /* @__PURE__ */ h(Input, { placeholder: `Search ${prefiltered.length} flags...`, value: search3, onChange: (e3) => setSearch2(e3.target.value), className: cl15("search-input") }), /* @__PURE__ */ h(Select, { value: filter, onValueChange: (v3) => setFilter2(v3) }, /* @__PURE__ */ h(SelectTrigger, { className: cl15("filter-select") }, /* @__PURE__ */ h(SelectValue, null)), /* @__PURE__ */ h(SelectContent, null, /* @__PURE__ */ h(SelectItem, { value: "all" }, "All"), /* @__PURE__ */ h(SelectItem, { value: "enabled" }, "Enabled"), /* @__PURE__ */ h(SelectItem, { value: "disabled" }, "Disabled"), /* @__PURE__ */ h(SelectItem, { value: "new" }, "New"), /* @__PURE__ */ h(SelectItem, { value: "modified" }, "Modified"), /* @__PURE__ */ h(SelectItem, { value: "encrypted" }, "Encrypted")))), filtered.map((key) => /* @__PURE__ */ h(ErrorBoundary3, { key, fallback: null }, /* @__PURE__ */ h(ExperimentRow, { flagKey: key, isNew: isNewFlag(key) }))), !filtered.length && /* @__PURE__ */ h(Paragraph, { color: "muted", className: cl15("empty") }, search3 ? `No flags matching "${search3}"` : `No ${filter} flags`));
   }
   var Tab = ErrorBoundary3.wrap(ExperimentsTab);
   function overrideProxy(config, getState) {
@@ -20916,7 +20875,7 @@ html.void-cms-picked .void-cms-ghost {
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/inputHistory/index.tsx
   var logger29 = new Logger2("InputHistory");
-  var cl17 = classNameFactory("void-ih-");
+  var cl16 = classNameFactory("void-ih-");
   var COMPOSER = ":is(.query-bar, form[data-composer])";
   var EDITOR_INNER = '.tiptap.ProseMirror[contenteditable="true"]';
   var EDITOR_SEL3 = `${COMPOSER} ${EDITOR_INNER}`;
@@ -21554,24 +21513,24 @@ html.void-cms-picked .void-cms-ghost {
     e3.stopPropagation();
   }
   function hudEl() {
-    let el = document.querySelector(`.${cl17("hud")}`);
-    if (el?.querySelector(`.${cl17("hud-count")}`)) return el;
+    let el = document.querySelector(`.${cl16("hud")}`);
+    if (el?.querySelector(`.${cl16("hud-count")}`)) return el;
     el?.remove();
     el = document.createElement("div");
-    el.className = cl17("hud");
+    el.className = cl16("hud");
     el.setAttribute("role", "group");
     el.setAttribute("aria-live", "polite");
     el.setAttribute("aria-label", "Input history");
     const count2 = document.createElement("button");
     count2.type = "button";
-    count2.className = cl17("hud-count");
+    count2.className = cl16("hud-count");
     count2.addEventListener("click", (e3) => {
       stopHudEvent(e3);
       openHistoryModal();
     });
     const close = document.createElement("button");
     close.type = "button";
-    close.className = cl17("hud-x");
+    close.className = cl16("hud-x");
     close.setAttribute("aria-label", "Exit history");
     close.textContent = "×";
     close.addEventListener("click", (e3) => {
@@ -21583,7 +21542,7 @@ html.void-cms-picked .void-cms-ghost {
     return el;
   }
   function hideHud() {
-    document.querySelector(`.${cl17("hud")}`)?.classList.remove(cl17("hud-on"));
+    document.querySelector(`.${cl16("hud")}`)?.classList.remove(cl16("hud-on"));
   }
   function showHud(label, editor) {
     if (historyOpen) return;
@@ -21591,7 +21550,7 @@ html.void-cms-picked .void-cms-ghost {
     if (!bar) return;
     hudEditor = editor;
     const el = hudEl();
-    const count2 = el.querySelector(`.${cl17("hud-count")}`);
+    const count2 = el.querySelector(`.${cl16("hud-count")}`);
     if (count2) {
       count2.textContent = label;
       count2.setAttribute("aria-label", `Show input history (${label})`);
@@ -21601,7 +21560,7 @@ html.void-cms-picked .void-cms-ghost {
       const r3 = bar.getBoundingClientRect();
       el.style.left = `${r3.left + r3.width / 2}px`;
       el.style.top = `${r3.top - HUD_GAP_PX}px`;
-      el.classList.add(cl17("hud-on"));
+      el.classList.add(cl16("hud-on"));
     });
   }
   function pushEntry(text) {
@@ -21827,23 +21786,23 @@ html.void-cms-picked .void-cms-ghost {
     const needle = query.trim().toLowerCase();
     const visible = list2.map((text, index) => ({ text, index })).filter((row) => !needle || row.text.toLowerCase().includes(needle)).toReversed();
     useEffect3(() => {
-      listRef.current?.querySelector(`.${cl17("item-live")}`)?.scrollIntoView({ block: "nearest" });
+      listRef.current?.querySelector(`.${cl16("item-live")}`)?.scrollIntoView({ block: "nearest" });
     }, [live2, bucket]);
-    return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.5rem", className: cl17("panel") }, /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.35rem", className: cl17("toolbar") }, !!separateImagine && /* @__PURE__ */ h(Flex, { alignItems: "center", gap: "0.5rem" }, /* @__PURE__ */ h(Button, { variant: bucket === "chat" ? "primary" : "secondary", size: "sm", shape: "pill", onClick: () => setBucket("chat") }, "Chat"), /* @__PURE__ */ h(Button, { variant: bucket === "imagine" ? "primary" : "secondary", size: "sm", shape: "pill", onClick: () => setBucket("imagine") }, "Imagine")), list2.length > 0 && /* @__PURE__ */ h(
+    return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.5rem", className: cl16("panel") }, /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.35rem", className: cl16("toolbar") }, !!separateImagine && /* @__PURE__ */ h(Flex, { alignItems: "center", gap: "0.5rem" }, /* @__PURE__ */ h(Button, { variant: bucket === "chat" ? "primary" : "secondary", size: "sm", shape: "pill", onClick: () => setBucket("chat") }, "Chat"), /* @__PURE__ */ h(Button, { variant: bucket === "imagine" ? "primary" : "secondary", size: "sm", shape: "pill", onClick: () => setBucket("imagine") }, "Imagine")), list2.length > 0 && /* @__PURE__ */ h(
       Input,
       {
         type: "text",
         placeholder: "Search prompts",
         value: query,
         onChange: (e3) => setQuery(e3.target.value),
-        className: cl17("search")
+        className: cl16("search")
       }
-    ), /* @__PURE__ */ h(Flex, { className: cl17("meta"), alignItems: "center", gap: "0.5rem" }, /* @__PURE__ */ h(Paragraph, { className: cl17("count") }, needle ? pluralize(visible.length, "match", "matches") : pluralize(list2.length, "stored prompt")), /* @__PURE__ */ h(Button, { variant: "secondary", size: "sm", shape: "rectangle", disabled: !list2.length, onClick: () => setConfirm(true) }, "Clear history"))), list2.length === 0 && /* @__PURE__ */ h(Paragraph, { className: cl17("empty") }, "No stored prompts."), list2.length > 0 && visible.length === 0 && /* @__PURE__ */ h(Paragraph, { className: cl17("empty") }, "No matches."), visible.length > 0 && /* @__PURE__ */ h("div", { className: cl17("list", picker && "list-picker"), ref: listRef }, visible.map((row) => {
+    ), /* @__PURE__ */ h(Flex, { className: cl16("meta"), alignItems: "center", gap: "0.5rem" }, /* @__PURE__ */ h(Paragraph, { className: cl16("count") }, needle ? pluralize(visible.length, "match", "matches") : pluralize(list2.length, "stored prompt")), /* @__PURE__ */ h(Button, { variant: "secondary", size: "sm", shape: "rectangle", disabled: !list2.length, onClick: () => setConfirm(true) }, "Clear history"))), list2.length === 0 && /* @__PURE__ */ h(Paragraph, { className: cl16("empty") }, "No stored prompts."), list2.length > 0 && visible.length === 0 && /* @__PURE__ */ h(Paragraph, { className: cl16("empty") }, "No matches."), visible.length > 0 && /* @__PURE__ */ h("div", { className: cl16("list", picker && "list-picker"), ref: listRef }, visible.map((row) => {
       const expanded = openId === row.index;
-      return /* @__PURE__ */ h("div", { key: row.index, className: cl17("item", expanded && "item-on", row.index === live2 && "item-live") }, /* @__PURE__ */ h("span", { className: cl17("index") }, row.index + 1), /* @__PURE__ */ h(
+      return /* @__PURE__ */ h("div", { key: row.index, className: cl16("item", expanded && "item-on", row.index === live2 && "item-live") }, /* @__PURE__ */ h("span", { className: cl16("index") }, row.index + 1), /* @__PURE__ */ h(
         "div",
         {
-          className: cl17("main"),
+          className: cl16("main"),
           role: "button",
           tabIndex: 0,
           onClick: () => setOpenId(expanded ? null : row.index),
@@ -21853,8 +21812,8 @@ html.void-cms-picked .void-cms-ghost {
             setOpenId(expanded ? null : row.index);
           }
         },
-        /* @__PURE__ */ h("span", { className: cl17("body", !expanded && "clamp") }, row.text)
-      ), /* @__PURE__ */ h("div", { className: cl17("actions") }, picker && sameBucket && !!onUse && /* @__PURE__ */ h(
+        /* @__PURE__ */ h("span", { className: cl16("body", !expanded && "clamp") }, row.text)
+      ), /* @__PURE__ */ h("div", { className: cl16("actions") }, picker && sameBucket && !!onUse && /* @__PURE__ */ h(
         ButtonWithTooltip,
         {
           variant: "tertiary",
@@ -24229,7 +24188,7 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/_core/noTelemetry/index.ts
   var METRIC = "/api/log_metric";
-  var LAZY_SESSION_STUB = '({K:()=>({}),g(){},V:()=>()=>{},default:{track(){},people:{set(){}},get_config:()=>""},o:e=>e,f(){},X(){},y(){},logXaiEvent(){},trackLegacy(){},B(){}})';
+  var LAZY_SESSION_STUB = '({K:()=>({}),g(){},V:()=>()=>{},W(){},R(){},default:{track(){},people:{set(){}},get_config:()=>""},o:e=>e,f(){},X(){},y(){},logXaiEvent(){},trackLegacy(){},B(){}})';
   var noTelemetry_default = definePlugin({
     name: "NoTelemetry",
     icon: ShieldOffIcon,
@@ -24306,7 +24265,7 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
         replacement: [
           {
             match: /(let \i=new TextEncoder;var )(\i)=e\.i\(\d+\)/,
-            replace: "$1$2={K:()=>({}),g(){},V:()=>()=>{}}"
+            replace: "$1$2={K:()=>({}),g(){},V:()=>()=>{},W(){},R(){}}"
           },
           {
             match: /e\.i\((?:5156912|3551093|6785890|2735394|3427294|8289378|1254211|127418|2274141)\)/g,
@@ -24328,7 +24287,7 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
         noWarn: true,
         replacement: {
           match: /e\.i\(5156912\)/g,
-          replace: "({K:()=>({}),g(){},V:()=>()=>{}})"
+          replace: "(()=>{try{return e.i(5156912)}catch{return{K:()=>({}),g(){},V:()=>()=>{},W(){},R(){}}}})()"
         }
       },
       {
@@ -24402,7 +24361,7 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/recentTopics/index.tsx
   var logger33 = new Logger2("RecentTopics");
-  var cl18 = classNameFactory("void-rt-");
+  var cl17 = classNameFactory("void-rt-");
   var HOME_KEY = "home";
   var HOME_SEP = "home:";
   var TRIGGER_CODES = /* @__PURE__ */ new Set(["Backquote", "IntlBackslash"]);
@@ -25770,10 +25729,10 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
     }
   }
   function buildPageShot(snap) {
-    const page2 = node("span", cl18("page"));
+    const page2 = node("span", cl17("page"));
     page2.dataset.theme = snap.theme;
     for (const line of lastRound(snap.lines)) {
-      const el = node("span", cl18("page-line", line.role === "user" && "page-line-user"), line.text);
+      const el = node("span", cl17("page-line", line.role === "user" && "page-line-user"), line.text);
       el.dataset.role = line.role;
       applyLineStyle(el, line.role, snap.theme);
       page2.append(el);
@@ -26158,12 +26117,12 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
   function fillShot(box, id) {
     const snap = snapOf(id);
     if (!snap) {
-      const fallback = node("span", cl18("fallback"));
-      fallback.append(faviconImg(cl18("favicon")));
+      const fallback = node("span", cl17("fallback"));
+      fallback.append(faviconImg(cl17("favicon")));
       box.append(fallback);
       return;
     }
-    const shot = node("span", cl18("shot"));
+    const shot = node("span", cl17("shot"));
     shot.append(buildPageShot(snap));
     box.append(shot);
   }
@@ -26236,7 +26195,7 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
   }
   function folderIcon() {
     const svg4 = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg4.setAttribute("class", cl18("folder"));
+    svg4.setAttribute("class", cl17("folder"));
     svg4.setAttribute("viewBox", "0 0 24 24");
     svg4.setAttribute("fill", "none");
     svg4.setAttribute("stroke", "currentColor");
@@ -26310,16 +26269,16 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
     panel2.style.colorScheme = theme;
   }
   function buildHost() {
-    const root2 = node("div", cl18("root"));
+    const root2 = node("div", cl17("root"));
     root2.id = "void-rt-host";
     root2.setAttribute("role", "presentation");
     root2.addEventListener("click", cancel);
     root2.addEventListener("pointermove", onHoverMove, { passive: true });
-    const panel2 = node("div", cl18("panel"));
+    const panel2 = node("div", cl17("panel"));
     panel2.setAttribute("role", "listbox");
     panel2.setAttribute("aria-label", "Recent conversations");
     panel2.addEventListener("click", (e3) => e3.stopPropagation());
-    panel2.append(node("div", cl18("list")));
+    panel2.append(node("div", cl17("list")));
     root2.append(panel2);
     return root2;
   }
@@ -26345,17 +26304,17 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
   }
   function renderList(items) {
     if (!host3) return;
-    const panel2 = host3.querySelector(`.${cl18("panel")}`);
+    const panel2 = host3.querySelector(`.${cl17("panel")}`);
     if (!panel2) return;
-    let list2 = panel2.querySelector(`.${cl18("list")}`);
+    let list2 = panel2.querySelector(`.${cl17("list")}`);
     if (!list2) {
       panel2.replaceChildren();
-      list2 = node("div", cl18("list"));
+      list2 = node("div", cl17("list"));
       panel2.append(list2);
     }
     list2.replaceChildren();
     items.forEach((topic, i3) => {
-      const btn = node("button", cl18("card"));
+      const btn = node("button", cl17("card"));
       btn.type = "button";
       btn.tabIndex = -1;
       btn.setAttribute("role", "option");
@@ -26364,14 +26323,14 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
       btn.addEventListener("pointerenter", () => selectCard(i3));
       btn.addEventListener("focus", () => selectCard(i3));
       btn.addEventListener("click", () => pick(i3));
-      const shot = node("span", cl18("thumb"));
+      const shot = node("span", cl17("thumb"));
       shot.setAttribute("aria-hidden", "true");
       fillShot(shot, topic.id);
-      const meta = node("span", cl18("meta"));
-      meta.append(node("span", cl18("name"), topic.title));
+      const meta = node("span", cl17("meta"));
+      meta.append(node("span", cl17("name"), topic.title));
       if (topic.project) {
-        const proj = node("span", cl18("host"));
-        proj.append(projectIconOf(topic.ws), node("span", cl18("host-name"), topic.project));
+        const proj = node("span", cl17("host"));
+        proj.append(projectIconOf(topic.ws), node("span", cl17("host-name"), topic.project));
         meta.append(proj);
       }
       btn.append(shot, meta);
@@ -26380,7 +26339,7 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
   }
   function patchList(items) {
     if (!host3) return;
-    const cards = [...host3.querySelectorAll(`.${cl18("card")}`)];
+    const cards = [...host3.querySelectorAll(`.${cl17("card")}`)];
     if (cards.length !== items.length) {
       renderList(items);
       return;
@@ -26389,22 +26348,22 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
       const card = cards[i3];
       card.setAttribute("aria-label", topic.project ? `${topic.title}, ${topic.project}` : topic.title);
       card.style.setProperty("--void-rt-card-accent", accentOf(topic.id));
-      const name = card.querySelector(`.${cl18("name")}`);
+      const name = card.querySelector(`.${cl17("name")}`);
       if (name) name.textContent = topic.title;
-      const meta = card.querySelector(`.${cl18("meta")}`);
+      const meta = card.querySelector(`.${cl17("meta")}`);
       if (!meta) return;
-      let row = meta.querySelector(`.${cl18("host")}`);
+      let row = meta.querySelector(`.${cl17("host")}`);
       if (!topic.project) {
         row?.remove();
         return;
       }
       if (!row) {
-        row = node("span", cl18("host"));
-        row.append(projectIconOf(topic.ws), node("span", cl18("host-name"), topic.project));
+        row = node("span", cl17("host"));
+        row.append(projectIconOf(topic.ws), node("span", cl17("host-name"), topic.project));
         meta.append(row);
         return;
       }
-      const label = row.querySelector(`.${cl18("host-name")}`);
+      const label = row.querySelector(`.${cl17("host-name")}`);
       if (label) label.textContent = topic.project;
       const next = projectIconOf(topic.ws);
       const prev = row.querySelector("svg");
@@ -26414,7 +26373,7 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
   }
   function syncActive() {
     if (!host3) return;
-    const cards = host3.querySelectorAll(`.${cl18("card")}`);
+    const cards = host3.querySelectorAll(`.${cl17("card")}`);
     cards.forEach((card, i3) => {
       const on2 = i3 === selected;
       card.setAttribute("data-active", on2 ? "true" : "false");
@@ -26439,21 +26398,21 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
       host3 = buildHost();
       mountOverlay(host3);
     }
-    const panel2 = host3.querySelector(`.${cl18("panel")}`);
+    const panel2 = host3.querySelector(`.${cl17("panel")}`);
     if (!panel2) return;
     applyTheme(panel2);
     panel2.style.setProperty("--void-rt-count", String(Math.max(1, items.length)));
     if (!items.length) {
       if (paintedIds !== "__empty__") {
-        panel2.replaceChildren(node("div", cl18("empty"), "Open a few chats, then hold Ctrl+` to switch."));
+        panel2.replaceChildren(node("div", cl17("empty"), "Open a few chats, then hold Ctrl+` to switch."));
         paintedIds = "__empty__";
         paintedMeta = "";
       }
       requestAnimationFrame(() => panel2.setAttribute("data-visible", "true"));
       return;
     }
-    if (paintedIds === "__empty__" || !panel2.querySelector(`.${cl18("list")}`)) {
-      panel2.replaceChildren(node("div", cl18("list")));
+    if (paintedIds === "__empty__" || !panel2.querySelector(`.${cl17("list")}`)) {
+      panel2.replaceChildren(node("div", cl17("list")));
       paintedIds = "";
       paintedMeta = "";
     }
@@ -26936,7 +26895,7 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
   );
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/settingsFlyout/index.tsx
-  var cl19 = classNameFactory("void-sf-");
+  var cl18 = classNameFactory("void-sf-");
   var settings29 = definePluginSettings({
     showOpenSettings: {
       type: OptionType.BOOLEAN,
@@ -27040,12 +26999,12 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
     const { Item, desktop } = menu2;
     return tabs.map((t3) => {
       const Icon = t3.icon;
-      return /* @__PURE__ */ h(Item, { key: t3.id, ...accountMenuSelect2(desktop, () => openTab(t3.id)) }, /* @__PURE__ */ h(MenuGlyphIcon, { icon: Icon, className: cl19("menu-icon"), desktop }), t3.name);
+      return /* @__PURE__ */ h(Item, { key: t3.id, ...accountMenuSelect2(desktop, () => openTab(t3.id)) }, /* @__PURE__ */ h(MenuGlyphIcon, { icon: Icon, className: cl18("menu-icon"), desktop }), t3.name);
     });
   }
   function VoidPPSection({ tabs, menu: menu2 }) {
     if (tabs.length === 0) return null;
-    return /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h(Text2, { size: "xs", color: "secondary", className: cl19("group") }, "Void++"), tabItems(tabs, menu2));
+    return /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h(Text2, { size: "xs", color: "secondary", className: cl18("group") }, "Void++"), tabItems(tabs, menu2));
   }
   function SettingsMenu({ onOpen }) {
     const cfg2 = settings29.use([
@@ -27069,7 +27028,7 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
     const showOpen = cfg2.showOpenSettings || grokTabs.length === 0 && voidppTabs.length === 0;
     const voidppFirst = cfg2.voidppPosition !== "below";
     const hasBoth = grokTabs.length > 0 && voidppTabs.length > 0;
-    return /* @__PURE__ */ h(Sub, null, /* @__PURE__ */ h(Trigger, null, /* @__PURE__ */ h(MenuGlyphIcon, { icon: CogIcon, className: cl19("menu-icon"), desktop }), "Settings"), /* @__PURE__ */ h(Content, { ...desktop ? {} : { maxHeight: "lg" } }, showOpen && /* @__PURE__ */ h(Item, { ...accountMenuSelect2(desktop, (event) => openTab(void 0, onOpen, event)) }, /* @__PURE__ */ h(MenuGlyphIcon, { icon: CogIcon, className: cl19("menu-icon"), desktop }), "Open Settings"), showOpen && (voidppTabs.length > 0 || grokTabs.length > 0) && /* @__PURE__ */ h(Separator, null), voidppFirst && /* @__PURE__ */ h(VoidPPSection, { tabs: voidppTabs, menu: menu2 }), voidppFirst && hasBoth && /* @__PURE__ */ h(Separator, null), tabItems(grokTabs, menu2), !voidppFirst && hasBoth && /* @__PURE__ */ h(Separator, null), !voidppFirst && /* @__PURE__ */ h(VoidPPSection, { tabs: voidppTabs, menu: menu2 })));
+    return /* @__PURE__ */ h(Sub, null, /* @__PURE__ */ h(Trigger, null, /* @__PURE__ */ h(MenuGlyphIcon, { icon: CogIcon, className: cl18("menu-icon"), desktop }), "Settings"), /* @__PURE__ */ h(Content, { ...desktop ? {} : { maxHeight: "lg" } }, showOpen && /* @__PURE__ */ h(Item, { ...accountMenuSelect2(desktop, (event) => openTab(void 0, onOpen, event)) }, /* @__PURE__ */ h(MenuGlyphIcon, { icon: CogIcon, className: cl18("menu-icon"), desktop }), "Open Settings"), showOpen && (voidppTabs.length > 0 || grokTabs.length > 0) && /* @__PURE__ */ h(Separator, null), voidppFirst && /* @__PURE__ */ h(VoidPPSection, { tabs: voidppTabs, menu: menu2 }), voidppFirst && hasBoth && /* @__PURE__ */ h(Separator, null), tabItems(grokTabs, menu2), !voidppFirst && hasBoth && /* @__PURE__ */ h(Separator, null), !voidppFirst && /* @__PURE__ */ h(VoidPPSection, { tabs: voidppTabs, menu: menu2 })));
   }
   var WrappedSettingsMenu = ErrorBoundary3.wrap(SettingsMenu);
   var settingsFlyout_default = definePlugin({
@@ -28269,7 +28228,7 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/usageDisplay/index.tsx
   var logger37 = new Logger2("UsageDisplay");
-  var cl20 = classNameFactory("void-ud-");
+  var cl19 = classNameFactory("void-ud-");
   var settings33 = definePluginSettings({
     usageStats: {
       type: OptionType.BOOLEAN,
@@ -28467,13 +28426,13 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
   }
   function ProgressRing({ percent, tone }) {
     const fraction = percent === null ? 0 : clamp(percent, 0, 100) / 100;
-    return /* @__PURE__ */ h("svg", { width: RING_SIZE, height: RING_SIZE, viewBox: `0 0 ${RING_SIZE} ${RING_SIZE}`, className: classes(cl20("ring"), cl20(`ring-${tone}`)) }, /* @__PURE__ */ h("circle", { cx: RING_CENTER, cy: RING_CENTER, r: RING_RADIUS, className: cl20("ring-track") }), /* @__PURE__ */ h(
+    return /* @__PURE__ */ h("svg", { width: RING_SIZE, height: RING_SIZE, viewBox: `0 0 ${RING_SIZE} ${RING_SIZE}`, className: classes(cl19("ring"), cl19(`ring-${tone}`)) }, /* @__PURE__ */ h("circle", { cx: RING_CENTER, cy: RING_CENTER, r: RING_RADIUS, className: cl19("ring-track") }), /* @__PURE__ */ h(
       "circle",
       {
         cx: RING_CENTER,
         cy: RING_CENTER,
         r: RING_RADIUS,
-        className: cl20("ring-fill"),
+        className: cl19("ring-fill"),
         strokeDasharray: RING_CIRCUMFERENCE,
         strokeDashoffset: RING_CIRCUMFERENCE * (1 - fraction),
         transform: `rotate(-90 ${RING_CENTER} ${RING_CENTER})`
@@ -28499,7 +28458,7 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
         document.removeEventListener("visibilitychange", onVisibility2);
       };
     }, []);
-    return /* @__PURE__ */ h("span", { className: classes(cl20("trigger"), label == null && cl20("icon-only")) }, /* @__PURE__ */ h(ProgressRing, { percent: isFree ? null : percent, tone: isFree ? "waiting" : tone }), label != null && /* @__PURE__ */ h("span", { className: cl20("label") }, label));
+    return /* @__PURE__ */ h("span", { className: classes(cl19("trigger"), label == null && cl19("icon-only")) }, /* @__PURE__ */ h(ProgressRing, { percent: isFree ? null : percent, tone: isFree ? "waiting" : tone }), label != null && /* @__PURE__ */ h("span", { className: cl19("label") }, label));
   }
   function WeekBlock({ isFree, percent, resetAt, loading, labeled }) {
     const [now2, setNow] = useState3(Date.now);
@@ -28509,12 +28468,12 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
       return () => window.clearInterval(id);
     }, [resetAt]);
     const left = resetAt == null ? 0 : Math.max(0, Math.ceil((resetAt - now2) / 1e3));
-    return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: 2, className: cl20("week") }, labeled && /* @__PURE__ */ h(Text2, { size: "xs", color: "muted" }, isBotPage() ? "Grok Bot" : "Week"), /* @__PURE__ */ h(Text2, { size: "sm", weight: "semibold", className: cl20("used") }, usedLabel(isFree, percent, loading)), resetAt != null && /* @__PURE__ */ h(Text2, { size: "xs", color: "muted" }, "Resets in ", formatResetCountdown(left)));
+    return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: 2, className: cl19("week") }, labeled && /* @__PURE__ */ h(Text2, { size: "xs", color: "muted" }, isBotPage() ? "Grok Bot" : "Week"), /* @__PURE__ */ h(Text2, { size: "sm", weight: "semibold", className: cl19("used") }, usedLabel(isFree, percent, loading)), resetAt != null && /* @__PURE__ */ h(Text2, { size: "xs", color: "muted" }, "Resets in ", formatResetCountdown(left)));
   }
   function TodayBlock({ isFree, percent }) {
     const today = state.userId ? readToday(state.userId) : null;
     const delta = today ? dayDelta(today) : null;
-    return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: 2, className: cl20("today") }, /* @__PURE__ */ h(Text2, { size: "xs", color: "muted" }, "Today"), !isFree && /* @__PURE__ */ h(Text2, { size: "sm", weight: "semibold", className: cl20("used") }, formatDelta(delta ?? (percent != null ? 0 : null)), " of weekly quota"));
+    return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: 2, className: cl19("today") }, /* @__PURE__ */ h(Text2, { size: "xs", color: "muted" }, "Today"), !isFree && /* @__PURE__ */ h(Text2, { size: "sm", weight: "semibold", className: cl19("used") }, formatDelta(delta ?? (percent != null ? 0 : null)), " of weekly quota"));
   }
   function UsagePanel() {
     useExternalStore(store2);
@@ -28543,11 +28502,11 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
       snapshotToday();
       store2.notify();
     }, [showToday, percent]);
-    return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: 8, className: cl20("panel") }, showToday && /* @__PURE__ */ h(TodayBlock, { isFree, percent }), /* @__PURE__ */ h(WeekBlock, { isFree, percent, resetAt, loading: state.loading, labeled: showToday }));
+    return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: 8, className: cl19("panel") }, showToday && /* @__PURE__ */ h(TodayBlock, { isFree, percent }), /* @__PURE__ */ h(WeekBlock, { isFree, percent, resetAt, loading: state.loading, labeled: showToday }));
   }
   function StatsToggle() {
     const { usageStats } = settings33.use(["usageStats"]);
-    return /* @__PURE__ */ h(Flex, { alignItems: "center", justifyContent: "space-between", gap: "0.75rem", className: cl20("toggle") }, /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0" }, /* @__PURE__ */ h(Text2, { size: "sm", weight: "medium" }, "Daily usage stats"), /* @__PURE__ */ h(Text2, { size: "xs", color: "muted" }, "Record local daily usage on this device.")), /* @__PURE__ */ h(
+    return /* @__PURE__ */ h(Flex, { alignItems: "center", justifyContent: "space-between", gap: "0.75rem", className: cl19("toggle") }, /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0" }, /* @__PURE__ */ h(Text2, { size: "sm", weight: "medium" }, "Daily usage stats"), /* @__PURE__ */ h(Text2, { size: "xs", color: "muted" }, "Record local daily usage on this device.")), /* @__PURE__ */ h(
       Switch,
       {
         checked: !!usageStats,
@@ -28563,7 +28522,7 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
     terms,
     ops
   }) {
-    return /* @__PURE__ */ h(Flex, { alignItems: "flex-start", gap: "0.5rem", className: cl20("formula") }, terms.map((term, i3) => /* @__PURE__ */ h(React.Fragment, { key: term.label }, i3 > 0 && /* @__PURE__ */ h(Flex, { flexDirection: "column", alignItems: "center", className: cl20("formula-op-col") }, /* @__PURE__ */ h("span", { className: cl20("formula-op") }, ops[i3 - 1]), /* @__PURE__ */ h("span", { className: cl20("formula-op") }, ops[i3 - 1])), /* @__PURE__ */ h(Flex, { flexDirection: "column", alignItems: "center", className: cl20("formula-term") }, /* @__PURE__ */ h("span", { className: cl20("formula-label") }, term.label), /* @__PURE__ */ h("span", { className: cl20("formula-value") }, term.value)))));
+    return /* @__PURE__ */ h(Flex, { alignItems: "flex-start", gap: "0.5rem", className: cl19("formula") }, terms.map((term, i3) => /* @__PURE__ */ h(React.Fragment, { key: term.label }, i3 > 0 && /* @__PURE__ */ h(Flex, { flexDirection: "column", alignItems: "center", className: cl19("formula-op-col") }, /* @__PURE__ */ h("span", { className: cl19("formula-op") }, ops[i3 - 1]), /* @__PURE__ */ h("span", { className: cl19("formula-op") }, ops[i3 - 1])), /* @__PURE__ */ h(Flex, { flexDirection: "column", alignItems: "center", className: cl19("formula-term") }, /* @__PURE__ */ h("span", { className: cl19("formula-label") }, term.label), /* @__PURE__ */ h("span", { className: cl19("formula-value") }, term.value)))));
   }
   function DayFormula({ rec, today }) {
     const used = dayDelta(rec);
@@ -28587,7 +28546,7 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
           ],
           ops: ["+", "="]
         }
-      ), caption != null && /* @__PURE__ */ h(Text2, { size: "xs", color: "muted", className: cl20("formula-caption") }, caption));
+      ), caption != null && /* @__PURE__ */ h(Text2, { size: "xs", color: "muted", className: cl19("formula-caption") }, caption));
     }
     return /* @__PURE__ */ h(
       Formula,
@@ -28610,7 +28569,7 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
     if (!isWipedReset(rec, prev)) return null;
     const pre = finiteNumber(draft2);
     const dayStart = hint ?? 0;
-    return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.35rem", className: cl20("repair") }, /* @__PURE__ */ h(Text2, { size: "xs", color: "muted" }, "Week reset overwrote this day with 0%. Enter weekly usage just before the reset."), /* @__PURE__ */ h(Flex, { alignItems: "center", gap: "0.5rem" }, /* @__PURE__ */ h(
+    return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.35rem", className: cl19("repair") }, /* @__PURE__ */ h(Text2, { size: "xs", color: "muted" }, "Week reset overwrote this day with 0%. Enter weekly usage just before the reset."), /* @__PURE__ */ h(Flex, { alignItems: "center", gap: "0.5rem" }, /* @__PURE__ */ h(
       Input,
       {
         type: "number",
@@ -28619,7 +28578,7 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
         step: 0.1,
         value: draft2,
         onChange: (e3) => setDraft(e3.target.value),
-        className: cl20("repair-input"),
+        className: cl19("repair-input"),
         "aria-label": "Weekly percent before reset"
       }
     ), /* @__PURE__ */ h(
@@ -28648,7 +28607,7 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
       if (max > 1 && node2.scrollLeft < max - 1) node2.scrollLeft = node2.scrollWidth;
       return;
     }
-    const bar = node2.querySelector(`.${cl20("bar-on")}`);
+    const bar = node2.querySelector(`.${cl19("bar-on")}`);
     if (!bar) return;
     const host5 = node2.getBoundingClientRect();
     const rect = bar.getBoundingClientRect();
@@ -28675,7 +28634,7 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
       let user = false;
       const wantsEnd = () => {
         const options = node2.querySelectorAll("[role=option]");
-        const marked = node2.querySelector(`.${cl20("bar-on")}`);
+        const marked = node2.querySelector(`.${cl19("bar-on")}`);
         return !marked || marked === options[options.length - 1];
       };
       const place = () => {
@@ -28708,14 +28667,14 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
       const node2 = chartRef.current;
       if (!node2) return;
       const options = node2.querySelectorAll("[role=option]");
-      const marked = node2.querySelector(`.${cl20("bar-on")}`);
+      const marked = node2.querySelector(`.${cl19("bar-on")}`);
       scrollUsageChart(node2, !marked || marked === options[options.length - 1]);
     }, [selected2]);
-    return /* @__PURE__ */ h(VoidPPDialogShell, { title: "Usage by date", subtitle: "Stored on this device.", onClose, size: "sm" }, /* @__PURE__ */ h(StatsToggle, null), !usageStats ? /* @__PURE__ */ h(Paragraph, null, "Turn on daily usage stats to keep a per-day log. Hover shows today after a delay.") : days.length === 0 ? /* @__PURE__ */ h(Paragraph, null, "No days recorded yet. Stats start from the moment you enable tracking.") : /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.75rem", className: cl20("history") }, /* @__PURE__ */ h(
+    return /* @__PURE__ */ h(VoidPPDialogShell, { title: "Usage by date", subtitle: "Stored on this device.", onClose, size: "sm" }, /* @__PURE__ */ h(StatsToggle, null), !usageStats ? /* @__PURE__ */ h(Paragraph, null, "Turn on daily usage stats to keep a per-day log. Hover shows today after a delay.") : days.length === 0 ? /* @__PURE__ */ h(Paragraph, null, "No days recorded yet. Stats start from the moment you enable tracking.") : /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.75rem", className: cl19("history") }, /* @__PURE__ */ h(
       "div",
       {
         ref: bindChart,
-        className: cl20("chart"),
+        className: cl19("chart"),
         tabIndex: 0,
         role: "listbox",
         "aria-label": "Daily usage",
@@ -28740,15 +28699,15 @@ div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"])
             role: "option",
             "aria-selected": on2,
             "aria-label": `${rec.date === todayKey ? "Today" : formatDayLabel(rec.date)}, ${formatDelta(delta)}`,
-            className: classes(cl20("bar"), on2 && cl20("bar-on"), empty && cl20("bar-empty")),
+            className: classes(cl19("bar"), on2 && cl19("bar-on"), empty && cl19("bar-empty")),
             onClick: () => setSelected(rec.date)
           },
-          /* @__PURE__ */ h("span", { className: cl20("bar-value") }, empty ? " " : formatPercent(delta)),
-          /* @__PURE__ */ h("span", { className: cl20("bar-track") }, /* @__PURE__ */ h("span", { className: cl20("bar-fill"), style: { height: `${pct}%` } })),
-          /* @__PURE__ */ h("span", { className: cl20("bar-label") }, rec.date === todayKey ? "Today" : formatDayNumber(rec.date))
+          /* @__PURE__ */ h("span", { className: cl19("bar-value") }, empty ? " " : formatPercent(delta)),
+          /* @__PURE__ */ h("span", { className: cl19("bar-track") }, /* @__PURE__ */ h("span", { className: cl19("bar-fill"), style: { height: `${pct}%` } })),
+          /* @__PURE__ */ h("span", { className: cl19("bar-label") }, rec.date === todayKey ? "Today" : formatDayNumber(rec.date))
         );
       })
-    ), active3 != null && /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.35rem", className: cl20("detail") }, /* @__PURE__ */ h(Text2, { size: "sm", weight: "semibold" }, active3.date === todayKey ? "Today" : formatDayLabel(active3.date)), /* @__PURE__ */ h(DayFormula, { rec: active3, today: active3.date === todayKey }), state.userId && /* @__PURE__ */ h(
+    ), active3 != null && /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.35rem", className: cl19("detail") }, /* @__PURE__ */ h(Text2, { size: "sm", weight: "semibold" }, active3.date === todayKey ? "Today" : formatDayLabel(active3.date)), /* @__PURE__ */ h(DayFormula, { rec: active3, today: active3.date === todayKey }), state.userId && /* @__PURE__ */ h(
       RepairReset,
       {
         rec: active3,
@@ -35755,7 +35714,7 @@ ${orphaned.join("\n")}`);
   var kit_exports = {};
   __export(kit_exports, {
     ColorSettingRow: () => ColorSettingRow2,
-    ErrorCard: () => ErrorCard2,
+    ErrorCard: () => ErrorCard,
     Flex: () => Flex2,
     Grid: () => Grid2,
     InfoHint: () => InfoHint2,
@@ -35814,7 +35773,7 @@ ${orphaned.join("\n")}`);
       children && h("div", null, children)
     );
   }
-  function ErrorCard2({ title = "Something went wrong", error, onRetry, className }) {
+  function ErrorCard({ title = "Something went wrong", error, onRetry, className }) {
     const [open4, setOpen2] = useState(false);
     const detail = error == null ? "" : error instanceof Error ? error.stack || String(error) : String(error);
     return h(
@@ -39509,5 +39468,3 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
     console.error(`[${SCRIPT_NAME}] 启动失败`, e3);
   }
 })();
-
-} catch (__voidppE) { try { (typeof unsafeWindow !== "undefined" && unsafeWindow ? unsafeWindow : window).__VOIDPP_ERR = String(__voidppE && __voidppE.stack || __voidppE); } catch (e2) {} throw __voidppE; }

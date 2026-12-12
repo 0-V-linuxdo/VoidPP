@@ -2,10 +2,10 @@ name: Test Patches
 
 on:
   push:
-    branches: [voidpp]
+    branches: [dev, voidpp-beta, voidpp-stable]
     paths: [src/plugins/**, scripts/test-patches.mjs]
   pull_request:
-    branches: [voidpp]
+    branches: [dev, voidpp-beta, voidpp-stable]
     paths: [src/plugins/**, scripts/test-patches.mjs]
 
 concurrency:

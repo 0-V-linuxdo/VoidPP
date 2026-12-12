@@ -25,12 +25,6 @@ if (!existsSync(join(USPP_DIR, "scripts/build.mjs"))) {
 const SITE = join(root, "sites/grok");
 const PLUGIN_SRC = join(root, "src/plugins");
 const PLUGIN_DST = join(SITE, "plugins");
-const SKIP = new Set([
-    "settings",           // USPP Settings + settings-host
-    "chatBarButtons",     // GrokChatBar
-    "contextMenu",        // GrokMenus
-    "pluginsFlyout",      // settings-host avatar menu
-]);
 
 function git(cmd) {
     try {
@@ -76,13 +70,12 @@ function stagePlugins() {
         if (!existsSync(base)) return;
         for (const entry of readdirSync(base, { withFileTypes: true })) {
             if (!entry.isDirectory() || entry.name.startsWith("_") && !nested) {
-                if (entry.isDirectory() && (entry.name === "_core" || entry.name === "_api")) {
+                if (entry.isDirectory() && entry.name === "_core") {
                     visit(join(base, entry.name), true);
                 }
                 continue;
             }
-            if (entry.name.startsWith(".") || SKIP.has(entry.name)) continue;
-            if (entry.name.endsWith(".extension")) continue;
+            if (entry.name.startsWith(".")) continue;
             if (entry.name.endsWith(".dev") && !isDev) continue;
 
             let dirName = entry.name;

@@ -10,7 +10,7 @@ import { canonicalizeMatch } from "../../../utils/patches";
 
 const STUB = canonicalizeMatch(/(let \i=new TextEncoder;var )(\i)=e\.i\(\d+\)/);
 const LAZY = /e\.i\((?:5156912|3551093|6785890|2735394|3427294|8289378|1254211|127418|2274141)\)/g;
-const LAZY_STUB = "({K:()=>({}),g(){},V:()=>()=>{},default:{track(){},people:{set(){}},get_config:()=>\"\"},o:e=>e,f(){},X(){},y(){},logXaiEvent(){},trackLegacy(){},B(){}})";
+const LAZY_STUB = "({K:()=>({}),g(){},V:()=>()=>{},W(){},R(){},default:{track(){},people:{set(){}},get_config:()=>\"\"},o:e=>e,f(){},X(){},y(){},logXaiEvent(){},trackLegacy(){},B(){}})";
 const EL_IDENT = canonicalizeMatch(/\i\("\/api\/log_metric",\i\)/g);
 const EL_JSON = canonicalizeMatch(/\i\("\/api\/log_metric",JSON\.stringify\([\s\S]{0,180}?\)\)/g);
 const BEACON = canonicalizeMatch(/navigator\.sendBeacon\("\/api\/log_metric",new Blob\([^)]*\)\)/g);
@@ -25,7 +25,7 @@ function patchFactory(src: string) {
     EL_IDENT.lastIndex = 0;
     EL_JSON.lastIndex = 0;
     return src
-        .replace(STUB, "$1$2={K:()=>({}),g(){},V:()=>()=>{}}")
+        .replace(STUB, "$1$2={K:()=>({}),g(){},V:()=>()=>{},W(){},R(){}}")
         .replace(LAZY, LAZY_STUB)
         .replace(EL_IDENT, "false")
         .replace(EL_JSON, "false");
@@ -33,8 +33,8 @@ function patchFactory(src: string) {
 
 describe("NoTelemetry log_metric factory", () => {
     test("stubs the helper import after TextEncoder", () => {
-        const next = LIVE_FACTORY.replace(STUB, "$1$2={K:()=>({}),g(){},V:()=>()=>{}}");
-        expect(next).toContain("var s={K:()=>({}),g(){},V:()=>()=>{}}");
+        const next = LIVE_FACTORY.replace(STUB, "$1$2={K:()=>({}),g(){},V:()=>()=>{},W(){},R(){}}");
+        expect(next).toContain("var s={K:()=>({}),g(){},V:()=>()=>{},W(){},R(){}}");
         expect(next).not.toContain("e.i(5156912)");
     });
 

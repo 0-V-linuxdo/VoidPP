@@ -9,14 +9,9 @@ export function voidppPlugins(srcRoot) {
         "@api/Settings": join(site, "shims/api/Settings.ts"),
         "@api/PluginManager": join(site, "shims/api/PluginManager.ts"),
         "@api/Events": join(site, "shims/api/Events.ts"),
-        "@api/Themes": join(site, "shims/api/Themes.ts"),
-        "@api/ChatBarButtons": join(site, "shims/api/ChatBarButtons.ts"),
         "@api/ContextMenus": join(site, "shims/api/ContextMenus.ts"),
         "@api/Notifications": join(site, "shims/api/Notifications.ts"),
-        "@api/Notices": join(site, "shims/api/Notices.ts"),
         "@api/Modals": join(site, "shims/api/Modals.ts"),
-        "@api/StreamEvents": join(site, "shims/api/StreamEvents.ts"),
-        "@api/BuildHealth": join(site, "shims/api/BuildHealth.ts"),
         react: join(site, "shims/react.ts"),
     };
     const aliasFilter = new RegExp(`^(${Object.keys(ALIASES).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})$`);
