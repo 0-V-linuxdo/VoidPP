@@ -41,13 +41,15 @@ html.void-streamer-account-name [role="dialog"] .p-1.min-w-0.text-sm:hover>.text
     filter: none;
 }
 
-/* Account tab email */
-html.void-streamer-account-email [role="dialog"] .p-1.min-w-0.text-sm>.text-secondary.truncate {
+/* Account tab email & Base UI account menu email */
+html.void-streamer-account-email [role="dialog"] .p-1.min-w-0.text-sm>.text-secondary.truncate,
+html.void-streamer-account-email [role="menu"] [role="group"]:first-child:not(:has([role="menuitem"],button,a,input)) span + span {
     filter: blur(6px);
     transition: filter 0.2s ease;
 }
 
-html.void-streamer-account-email [role="dialog"] .p-1.min-w-0.text-sm:hover>.text-secondary.truncate {
+html.void-streamer-account-email [role="dialog"] .p-1.min-w-0.text-sm:hover>.text-secondary.truncate,
+html.void-streamer-account-email [role="menu"] [role="group"]:first-child:not(:has([role="menuitem"],button,a,input)):hover span + span {
     filter: none;
 }
 

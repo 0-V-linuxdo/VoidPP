@@ -22,7 +22,7 @@ const MENU_EMAIL = '[role="menu"] [class*="max-w-[400px]"].truncate';
 // The label (and the group that only wraps it) keeps pt-2/pb-1 after the span is display:none.
 export const MENU_EMAIL_LABEL = '[role="menu"] :has(> [class*="max-w-[400px]"].truncate:only-child):not(:has([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"]))';
 export const MENU_EMAIL_ROW = '[role="menu"] > :has(> [class*="max-w-[400px]"].truncate:only-child, > :only-child > [class*="max-w-[400px]"].truncate:only-child):not(:has([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"]))';
-export const MENU_IDENTITY_GROUP = '[role="menu"] > [role="group"]:first-child:not(:has([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],button,a,input,[role="switch"],[role="slider"],[role="tab"],[role="option"]))';
+export const MENU_IDENTITY_GROUP = '[role="menu"] [role="group"]:first-child:not(:has([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],button,a,input,[role="switch"],[role="slider"],[role="tab"],[role="option"]))';
 // Desktop Base UI menu: identity is a [role=group] with no menuitems. Email is the
 // second span (name + email). That header has no max-w-[400px] truncate class.
 const MENU_EMAIL_DESKTOP = `${MENU_IDENTITY_GROUP} span + span`;
