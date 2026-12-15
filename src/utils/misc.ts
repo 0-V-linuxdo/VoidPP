@@ -65,11 +65,7 @@ export function mutationsAreEditorOnly(list: MutationRecord[]): boolean {
     for (const m of list) {
         if (!nodeInEditor(m.target)) return false;
         for (const n of m.addedNodes) {
-            if (n instanceof Text) continue;
-            if (!nodeInEditor(n)) return false;
-        }
-        for (const n of m.removedNodes) {
-            if (n instanceof Text) continue;
+            if (n instanceof Text || !n.isConnected) continue;
             if (!nodeInEditor(n)) return false;
         }
     }
@@ -121,11 +117,7 @@ export function mutationsAreComposerChrome(list: MutationRecord[]): boolean {
     for (const m of list) {
         if (!nodeInComposerChrome(m.target)) return false;
         for (const n of m.addedNodes) {
-            if (n instanceof Text) continue;
-            if (!nodeInComposerChrome(n)) return false;
-        }
-        for (const n of m.removedNodes) {
-            if (n instanceof Text) continue;
+            if (n instanceof Text || !n.isConnected) continue;
             if (!nodeInComposerChrome(n)) return false;
         }
     }

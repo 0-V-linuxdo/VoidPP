@@ -421,12 +421,14 @@ form[data-composer]:not(:has(.void-cms-hide-native)) #model-select-trigger {
 }
 
 /* Dictate is Shift+Space (aria-label "Dictate"). Voice chat is Shift+O or data-composer-action="voice". */
-button[aria-keyshortcuts$="+Shift+Space"],
-button[aria-keyshortcuts$="+Shift+O"],
-button[aria-label="Dictate"],
-button[aria-label="Voice mode"],
-[data-composer-action="voice"],
-[data-testid="bot-voice-call-start"] {
+:is(form[data-composer], .query-bar) :is(
+    button[aria-keyshortcuts$="+Shift+Space"],
+    button[aria-keyshortcuts$="+Shift+O"],
+    button[aria-label="Dictate"],
+    button[aria-label="Voice mode"],
+    [data-composer-action="voice"],
+    [data-testid="bot-voice-call-start"]
+):not([role="dialog"] *) {
     display: none !important;
 }
 

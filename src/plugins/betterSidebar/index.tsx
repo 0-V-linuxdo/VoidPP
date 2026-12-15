@@ -25,7 +25,7 @@ import { findByProps } from "@turbopack/turbopack";
 import { Devs } from "@utils/constants";
 import { classNameFactory, disableStyle, enableStyle } from "@utils/css";
 import { Logger } from "@utils/Logger";
-import { createSelectionStore, mutationsAreEditorOnly } from "@utils/misc";
+import { createSelectionStore, isComposerInteractionBusy, shouldIgnoreComposerMutations } from "@utils/misc";
 import definePlugin, { OptionType } from "@utils/types";
 import type { ComponentType, MouseEvent as ReactMouseEvent, ReactNode } from "react";
 
@@ -195,6 +195,7 @@ function onBotsPointerDown(event: PointerEvent) {
 
 function collapseBotsSection() {
     if (botsUserOverride || !wantBotsCollapsed()) return true;
+    if (isComposerInteractionBusy()) return false;
     const header = botsHeader();
     if (!header) return false;
     if (header.getAttribute("aria-expanded") !== "true") return false;
@@ -241,7 +242,7 @@ function startBotsCollapse() {
     collapseBotsSection();
 
     botsCollapseObserver = new MutationObserver(list => {
-        if (mutationsAreEditorOnly(list)) return;
+        if (shouldIgnoreComposerMutations(list)) return;
         scheduleBotsCollapse();
     });
     botsCollapseObserver.observe(document.documentElement, { childList: true, subtree: true });
@@ -281,6 +282,7 @@ function chatsGroup() {
 }
 
 function expandChatsSection() {
+    if (isComposerInteractionBusy()) return false;
     const group = chatsGroup();
     if (!group) return false;
     const collapsed = group.querySelector<HTMLElement>("button[aria-expanded=false]");
@@ -316,7 +318,7 @@ function startChatsExpand() {
     if (done) return;
 
     chatsExpandObserver = new MutationObserver(list => {
-        if (mutationsAreEditorOnly(list)) return;
+        if (shouldIgnoreComposerMutations(list)) return;
         tick();
     });
     chatsExpandObserver.observe(document.documentElement, { childList: true, subtree: true });
@@ -347,6 +349,7 @@ function projectsGroup() {
 }
 
 function collapseProjectsSection() {
+    if (isComposerInteractionBusy()) return false;
     const group = projectsGroup();
     if (!group) return false;
     const expanded = group.querySelector<HTMLElement>("button[aria-expanded=true]");
@@ -382,7 +385,7 @@ function startProjectsCollapse() {
     if (done) return;
 
     projectsCollapseObserver = new MutationObserver(list => {
-        if (mutationsAreEditorOnly(list)) return;
+        if (shouldIgnoreComposerMutations(list)) return;
         tick();
     });
     projectsCollapseObserver.observe(document.documentElement, { childList: true, subtree: true });

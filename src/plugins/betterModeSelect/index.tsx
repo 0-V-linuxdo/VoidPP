@@ -367,15 +367,17 @@ function isModeMenu(items: HTMLElement[]) {
     return items.filter(el => MODES.some(m => matchItem(el, m.id))).length >= 2;
 }
 
+const UNSAFE_GHOST_SEL = 'form, [data-composer], .query-bar, [contenteditable="true"], main, nav, #grok-content-area';
+
 function ghostHost(el: HTMLElement): HTMLElement {
     const wrap = el.closest("[data-radix-popper-content-wrapper]");
     if (wrap instanceof HTMLElement) return wrap;
-    let host = el;
     for (let n: HTMLElement | null = el; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+        if (n.matches(UNSAFE_GHOST_SEL) || n.querySelector(UNSAFE_GHOST_SEL)) break;
         const pos = getComputedStyle(n).position;
-        if (pos === "fixed" || pos === "absolute") host = n;
+        if (pos === "fixed" || pos === "absolute") return n;
     }
-    return host;
+    return el;
 }
 
 function cloak(menu: { root: HTMLElement; items: HTMLElement[] }) {

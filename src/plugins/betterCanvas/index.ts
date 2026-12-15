@@ -319,9 +319,18 @@ function onParentMessage(event: MessageEvent) {
     replyFrame(src, { type: MSG, dark: isDark() });
 }
 
+let lastThemeDark: boolean | null = null;
+
 function refreshScrollbar() {
+    lastThemeDark = isDark();
     registerStyle(STYLE_NAME, parentCss());
     scanIframes();
+}
+
+function onThemeMutate() {
+    const dark = isDark();
+    if (dark === lastThemeDark) return;
+    refreshScrollbar();
 }
 
 function startScrollbar() {
@@ -332,7 +341,7 @@ function startScrollbar() {
         scanIframes();
     });
     domObs.observe(document.documentElement, { childList: true, subtree: true });
-    themeObs = new MutationObserver(refreshScrollbar);
+    themeObs = new MutationObserver(onThemeMutate);
     themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme", "data-color-scheme", "style"] });
 }
 
@@ -343,6 +352,7 @@ function stopScrollbar() {
     themeObs?.disconnect();
     domObs = null;
     themeObs = null;
+    lastThemeDark = null;
 }
 
 function isRightOpen(s: ChatPageStoreState) {

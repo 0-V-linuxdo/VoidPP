@@ -16,7 +16,7 @@
     [data-sidebar="sidebar"] button[aria-label="Projects options"],
     [data-sidebar="sidebar"] button[aria-label="Add project"],
     [data-sidebar="sidebar"] button[aria-label="All projects"],
-    [data-sidebar="sidebar"] [data-sidebar="group"]:has([aria-expanded]) > :first-child :is(button, [role="button"]):not([aria-expanded]),
+    [data-sidebar="sidebar"] [data-sidebar="group"] > :first-child:has([aria-expanded]) :is(button, [role="button"]):not([aria-expanded]),
     #app-sidebar div:has(> button[aria-expanded]) > button[aria-expanded] + span :is(
         button[aria-label="New bot"],
         button[aria-label="Group by section"],
@@ -40,7 +40,7 @@
     [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="Projects options"],
     [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="Add project"],
     [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="All projects"],
-    [data-sidebar="sidebar"] [data-sidebar="group"]:has([aria-expanded]):is(:hover, :focus-within) > :first-child :is(button, [role="button"]):not([aria-expanded]),
+    [data-sidebar="sidebar"] [data-sidebar="group"]:has(> :first-child [aria-expanded]):is(:hover, :focus-within) > :first-child :is(button, [role="button"]):not([aria-expanded]),
     [data-sidebar="sidebar"] :has(> :is([data-void-bots-plus], [data-void-chats-plus], .void-bots-plus, .void-chats-plus)):is(:hover, :focus-within) > :is([data-void-bots-plus], [data-void-chats-plus], .void-bots-plus, .void-chats-plus),
     [data-sidebar="sidebar"] [data-void-bots-plus]:is(:hover, :focus-visible, [data-state="open"]),
     [data-sidebar="sidebar"] .void-bots-plus:is(:hover, :focus-visible, [data-state="open"]),
@@ -85,7 +85,7 @@
     [data-sidebar="sidebar"] button[aria-label="Projects options"],
     [data-sidebar="sidebar"] button[aria-label="Add project"],
     [data-sidebar="sidebar"] button[aria-label="All projects"],
-    [data-sidebar="sidebar"] [data-sidebar="group"]:has([aria-expanded]) > :first-child :is(button, [role="button"]):not([aria-expanded]),
+    [data-sidebar="sidebar"] [data-sidebar="group"] > :first-child:has([aria-expanded]) :is(button, [role="button"]):not([aria-expanded]),
     #app-sidebar div:has(> button[aria-expanded]) > button[aria-expanded] + span :is(
         button[aria-label="New bot"],
         button[aria-label="Group by section"],

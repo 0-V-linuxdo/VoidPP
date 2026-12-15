@@ -1,3 +1,12 @@
+## 20261215.3
+
+- Stability & Selector Audit: Parallel full-codebase audit fixes:
+  - `misc.ts`: Ignore detached `removedNodes`/`addedNodes` in `mutationsAreEditorOnly` and `mutationsAreComposerChrome` when `m.target` is already inside the editor/composer, preventing ProseMirror `<br>`/`<p>` removals during typing and IME from bypassing observer guards.
+  - `BetterSidebar`: Guard programmatic `.click()` in `collapseBotsSection`/`expandChatsSection`/`collapseProjectsSection` with `isComposerInteractionBusy()` and upgrade observers to `shouldIgnoreComposerMutations()`; exclude composer/dialog/menu/main from `compactLibrary.css` floating Search selectors; bind `headerHover.css` `:has([aria-expanded])` to `> :first-child`.
+  - `BetterModeSelect`: Stop `ghostHost()` at the innermost safe positioned wrapper (never climbing into composer/layout shells) and scope voice/dictate hide selectors to `:is(form[data-composer], .query-bar):not([role="dialog"] *)`.
+  - `BetterCanvas`: Skip `themeObs` scrollbar/iframe refreshes when `<html>` class toggles (e.g. `void-ph-hide` on composer focus/blur) do not change dark/light state.
+  - `NoSidebarIdentity` / `NoGrokBot` / `NoShareLink` / `BetterNavigator` / `ComposerOpacity` / `SkillBlocker` / `CustomGreeting`: Guard `MENU_EMAIL_ROW` & `MENU_IDENTITY_GROUP`, scope `#promo-portal span:has(> [aria-label*="Grok Bot"]:only-child)`, keep one divider in `NoShareLink`, narrow `BetterNavigator` open-state tooltip hiding to direct trigger parents, restore `pointer-events` on non-first form children in `ComposerOpacity`, restore hidden nodes on `SkillBlocker` `stop()`/`onSettingsChange()`, and guard `CustomGreeting` `syncPlaceholderHide()` when stopped.
+
 ## 20261215.2
 
 - Declutter & Safety: Follow-up full-codebase audit for unguarded ancestor-hiding/collapsing rules. Guard `NoSidebarIdentity` `MENU_EMAIL_LABEL` with `:only-child` and `:not(:has([role="menuitem"],...))`, guard `BetterSidebar` `compactNewChat` parent `height: 0` and `CustomSidebarIdentity` avatar wrapper `:has(> img)` rules with `:only-child`, and stop `SkillBlocker` `hideCard()` from climbing into shared list, tablist, dialog, or composer containers.

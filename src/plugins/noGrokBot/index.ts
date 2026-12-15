@@ -30,7 +30,7 @@ span:has(> a[aria-label="Download Grok Bot"]:only-child),
 span:has(> button[aria-label="Open Grok Bot"]:only-child),
 span:has(> button[aria-label="Download Grok Bot"]:only-child),
 span:has(> button[aria-label^="Get Grok Bot"]:only-child),
-span:has(> [aria-label*="Grok Bot"]:only-child) {
+#promo-portal span:has(> [aria-label*="Grok Bot"]:only-child) {
     display: none !important;
 }
 `;

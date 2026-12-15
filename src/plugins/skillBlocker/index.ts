@@ -364,6 +364,15 @@ function start() {
     arm();
 }
 
+function restoreHiddenSkills() {
+    const doc = pageWindow.document;
+    if (!doc) return;
+    for (const el of doc.querySelectorAll<HTMLElement>('[data-void-skill-hidden="1"]')) {
+        el.style.removeProperty("display");
+        el.removeAttribute("data-void-skill-hidden");
+    }
+}
+
 function stop() {
     active = false;
     if (timer != null) {
@@ -371,6 +380,7 @@ function stop() {
         timer = null;
     }
     unwatchDom();
+    restoreHiddenSkills();
     unhookXhr();
     if (origFetch && pageWindow.fetch === skillBlockerFetch) {
         pageWindow.fetch = origFetch;
@@ -391,6 +401,7 @@ export default definePlugin({
     stop,
     onSettingsChange() {
         if (!active) return;
+        restoreHiddenSkills();
         arm();
         scheduleScrub();
     },

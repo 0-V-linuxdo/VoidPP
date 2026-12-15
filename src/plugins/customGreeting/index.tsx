@@ -499,6 +499,7 @@ function composerHideTarget(node: EventTarget | null): boolean {
 }
 
 function syncPlaceholderHide(e?: Event) {
+    if (!started) return;
     const on = e?.type === "pointerdown"
         ? composerHideTarget(e.target)
         : composerHideTarget(document.activeElement);

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Void++
 // @namespace    https://github.com/0-V-linuxdo/VoidPP/dev
-// @version      20261215.2
+// @version      20261215.3
 // @description  A modification for grok.com
 // @author       Prism & Void++ Contributors
 // @license      GPL-3.0-or-later
@@ -43,7 +43,7 @@
   };
 
   // <define:__USPP_CHANGELOG__>
-  var define_USPP_CHANGELOG_default = [{ version: "20261215.2", date: null, notes: ['Declutter & Safety: Follow-up full-codebase audit for unguarded ancestor-hiding/collapsing rules. Guard `NoSidebarIdentity` `MENU_EMAIL_LABEL` with `:only-child` and `:not(:has([role="menuitem"],...))`, guard `BetterSidebar` `compactNewChat` parent `height: 0` and `CustomSidebarIdentity` avatar wrapper `:has(> img)` rules with `:only-child`, and stop `SkillBlocker` `hideCard()` from climbing into shared list, tablist, dialog, or composer containers.'] }, { version: "20261215.1", date: null, notes: ['Typing: Typing on the New Chat page caused the composer to flash hidden (`0×0`), lose focus to `<body>`, and drop/scramble characters every ~60ms. `NoComposerSuggestions` used an unguarded `div:has(> [data-slot="composer-suggestions"])` rule that matched the composer\'s own parent `<div>` as soon as Grok mounted autocomplete suggestions alongside `<form data-composer>`. Restrict parent-wrapper hiding to `:only-child` and exclude composer containers (`:not(:has(form, [data-composer], [contenteditable="true"]))`), and apply the same `:only-child` / container guard to `NoDictation`, `NoGrokBot`, and `NoMergeSubscription`.'] }, { version: "20261202.15", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.14`. Hide CSS lost to Grok stylex `p.is-empty` `::before`, `placeholderFocus` enable could run before the sheet existed, and CustomGreeting had no `managedStyle` so the plugin sheet was never synced. Give hide selectors `:not(#void-ph-x)`, enable `customGreeting` from the plugin manager, and queue `enableStyle` through `whenApi`. Same-family: usage chip `::before/::after` also gets an ID-level hide, and `usageDisplay` is a managed sheet. Do not restore INPUT_LAYOUT, restyle plus/send, or restore clip `4px`."] }, { version: "20261202.14", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.13`. Hide CSS was in the `customGreeting` sheet, but Grok's focused editor is not `:focus-within` / `.ProseMirror-focused`, so native `Ask, create images…` stayed under the caret. Toggle `html.void-ph-hide` on composer pointerdown/focus and hide `p::before` from that class. Do not restore INPUT_LAYOUT, restyle plus/send, or restore clip `4px`."] }, { version: "20261202.13", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.12`. Persistent hide lived in `placeholderFocus`, a non-plugin sheet that never landed in the live CSSOM, so Grok's native `Ask, create images…` `p::before` stayed under the caret. Put that hide in the `customGreeting` sheet, enable the extra sheet from `start()`, and cover native `p::before` / `p[data-placeholder]::before` plus compact-input clip-margin twins. Do not restore INPUT_LAYOUT, restyle plus/send, or restore clip `4px`."] }, { version: "20261202.12", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.11`. Overlay hide only covered `.tiptap:focus-within` and lived in `placeholderInput`, so home/cycling `clearInputOverlay()` dropped it and Grok's `p.is-empty::before` stayed under the caret. Keep a persistent focus-hide sheet, restore overlay nowrap/clip, and pin clip-margin `0` on the editor twins."] }, { version: "20261202.11", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.10`. CustomGreeting overlay `::before` stayed visible on focus, busy only covered `.tiptap` / `[data-composer-field]`, and mixed body observers still ran. Hide the overlay while the editor is `:focus-within`, treat the whole composer form as busy, ignore all mutations while busy, pin clip-margin `0` on the field / `.query-bar`, and dirty-flush navigator IO/RO."] }, { version: "20261202.10", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.9`. Pin `overflow-clip-margin:0` on `:focus-within`, skip mixed composer-chrome observer paints and navigator rail layout while pointer-busy or focused, and do not inject greeting overlay CSS on first focus."] }, { version: "20261202.9", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.8`. `overflow-clip-margin` jumped `0` to `4px` on `:focus-within`, BetterNavigator still laid out `composerTop` from IntersectionObserver, and ChatStateFavicons still evaluated mixed body mutations. Keep clip-margin at `0`, skip those layout reads while pointer-busy or focused, and do not measure overlay CSS on focus."] }, { version: "20261202.8", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.7`. CustomGreeting still scheduled paint on empty-class flips and could clear the overlay when the empty `p` blinked, BetterNavigator laid out the rail on composer resize, and `overflow-clip-margin:0` clipped Grok's focus ring. Skip those paints while pointer-busy or focused, keep an existing overlay, treat `/project/` as a project even when RoutingStore is missing, and allow a 4px clip-margin only while focused."] }, { version: "20261202.7", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.6`. CustomGreeting still painted on `data-placeholder` / cycling overlay hide, ChatStateFavicons still laid out send, and `height:auto` on the inline pill amplified Grok's placeholder. Skip composer-chrome mutations while the field is pointer-busy or focused, keep overlay CSS content-only, and keep only the min-height floor."] }, { version: "20261202.6", date: null, notes: ["Typing: Focusing the composer still jittered after Chinese IME landed. CustomGreeting remeasured `::before` on send/toolbar class flips, ChatStateFavicons called `getClientRects` on the editor, and always-on empty-p CSS restyled Grok's placeholder when `data-placeholder` appeared. Skip those layout reads while the field is focused, inject placeholder layout only while replacing, and do not force `backdrop-filter:none` at opacity 100."] }, { version: "20261202.5", date: null, notes: ["Typing: Chromium often ends composition while pinyin candidates are still open, so a 300ms quiet window was not enough and ArrowUp still stole the syllable (`zhe s`). Keep InputHistory locked for 2s after IME, while trailing latin preedit remains, and on `compositionupdate`/`beforeinput`. Do not put `overflow-y:hidden` or `clip-path` on the home composer; those layers cancel Helium IME."] }, { version: "20261202.4", date: null, notes: ['Typing: Chromium pinyin candidate ArrowUp/Down often has `isComposing` false, so InputHistory treated those keys as shell history, `execCommand("delete")` cancelled the syllable, and the field kept latin scraps like `zhe s`. Lock history while composing, during a short compositionend quiet window, and while TipTap `view.composing` is set. Skip `insertCompositionText` as a user edit. ChatStateFavicons no longer writes `data-void-csf-bound` on the contenteditable root.'] }, { version: "20261202.3", date: null, notes: ["Typing: CompleteToast and ModeSync still called `.getState()` when ChatPage/Response were missing, so each key logged TypeError and flickered the page. Find those zustand hooks by surviving field names and `getAllStores()` values, stop requiring `createOptimisticResponse` on the same module, and skip editor-only mutations in QuoteJump, ConnectorsFlyout, and the leftover document observers."] }, { version: "20261202.2", date: null, notes: ["Plus menu: Grok Base UI `onOpenChange` reads `event.target`. Closing with only `{ reason }` threw. Pass the pointer event, or the plus node.", 'Typing: MessageStars, BetterNavigator, ModeSync, quotes, and SkillBlocker still painted on TipTap `childList`, and `findByProps("useChatPageStore")` could bind a hook with no `getState`, so the console flooded. Skip editor-only mutations, require a zustand ChatPage hook, and log a store miss once.'] }, { version: "20261202.1", date: null, notes: ["Composer typing: `_deps` treated a new mention object as a new editor, so TipTap destroyed the field on each key. Cache by name/shape, ignore editor-only mutations, and skip ChatPage draft subscriptions. Plus `onOpenChange` now passes `reason` so Grok does not throw."] }, { version: "20261122.17", date: null, notes: ["Composer plus: `.16` stopped the field from *opening* Files / Skills / Connectors, but a field/editor click still could not *close* it. Grok's form `onPointerDown` swallows bubbling, so native outside-press never runs. Capture pointerdown that is not on the plus and not in the menu now calls `onOpenChange(false)`."] }, { version: "20261122.16", date: null, notes: ['Composer plus: `.14` still treated any click whose target *contains* the plus as "open Files / Skills / Connectors", so the field opened the menu and an outside click could not keep it closed. Only `closest(attach-button)` on a still-collapsed plus may force-open; a later pointerdown elsewhere cancels a pending open. Leading/actions no longer set `pointer-events:auto` on every direct child. Inline field children (and `role=textbox`) keep the editor clickable.'] }, { version: "20261122.15", date: null, notes: ['Composer plus: pointerup treated any click on a container that contains the plus as "open the menu", so the field opened Files / Skills / Connectors and outside clicks could not keep it closed. Only a real plus hit on a still-collapsed button opens; skip wide wrappers.'] }, { version: "20261122.14", date: null, notes: ["Composer send: empty Heavy unmounted the trailing Voice/Send slot, so switching Heavy/Build made Send appear and disappear. Coerce Voice and Voice-call to inactive Send so that slot stays."] }, { version: "20261122.13", date: null, notes: ["Model pins: leftover tooltip wrappers still boxed the well on query-bar and labeled chips; host padding sat outside the inner fill. Flatten those wrappers, move labeled padding onto the inner button, and lock unlabeled composer hosts to 32px min/max. Kill leftover `::before/::after` paint via `[data-icon-button]` too.", "Usage chip: xl/`2.5rem` sat next to 32px plus/send as a bigger disc. Use lg 32px like plus; keep the percent pill `width:auto`. Kill leftover `::before/::after` paint on the usage button.", "Fallback chat-bar button is 32px, same as plus.", "Plus/send: keep the 8px hit slop, but lock `::after` paint so it cannot become a second disc."] }, { version: "20261122.12", date: null, notes: ["Model pins: selected fill was still on the 32px host while the glyph lived on a nested IconButton (and tooltip wrappers). Chromium clipped the inner 36px box to the start, so the well sat off-center. Paint `--grok-bg-secondary` on the inner button, drop host fill/`overflow:hidden`, force the unlabeled host to 32px, unwrap tooltip boxes with `display:contents`, and kill pin `::before/::after` so they cannot draw a second disc."] }, { version: "20261122.11", date: null, notes: ["Model pins: DesktopButton mapped `circle` → `round` before IconButton. Grok 2777665 maps `circle`→round and any other shape (including `round`)→square, so the selected well sat off the glyph. Pass `circle` through, and map `round`→`circle`. Inner pin button fills the 32px host with no leftover padding.", "Composer plus/send: keep hit slop, but do not force `position: relative` on every descendant — that uncenters Grok's own well."] }, { version: "20261122.10", date: null, notes: ["Composer plus: `.9` pointerup walked into Grok's inner tooltip Root (`open`/`onOpenChange` without `delayDuration`) and called tooltip open instead of Files / Skills / Connectors. Skip `disableHoverablePopup` / `actionsRef` too, and still find attach-button when a tooltip `<button>` wraps it.", 'Native Model chip: `shape:"circle"` → `"round"` on `#model-select-trigger` squares the 2777665 IconButton (`circle`→round, anything else→square). Leave Grok\'s `circle`; kit-level circle-as-round stays.', "Model pins: selected well was xl 36px `--grok-bg-secondary` next to 32px plus/send, so Heavy looked like a muddy disc. Composer pins are lg 32px; selected fill is `--button-ghost-hover` like plus; clip inner square paint. Hide-native clip also matches `html:has(.void-cms-hide-native)` so the compact trigger cannot flash a square well before the html class lands."] }, { version: "20261122.9", date: null, notes: ["Composer plus: Grok opens Files / Skills / Connectors on mousedown. If that event is swallowed after pointerdown (focus, no menu), open on pointerup when the plus is still collapsed. Skip the tooltip fiber. Same 32px paint; 8px hit slop on plus and send so the field editor under the leading cell cannot steal the click."] }, { version: "20261122.8", date: null, notes: ["Model pins shrank to the 18px glyph: Grok IconButton treats Void++ className as a stylex replacement and drops the 36px round chip. Keep factory size; paint the selected well on the pin host (orange glyph, muted fill).", "Hide-native clip must not target flattened pin hosts once the host is a real 36px box. Clip `#model-select-trigger` via `html.void-cms-hide-native` as well, and never hide the native trigger when no pins are shown.", "Labeled pins: the 36px host rule beat `width: auto`. Keep labeled chips as pills.", "Composer plus: raise any surface that contains attach-button, not only a direct child, so Files / Skills / Connectors still receive the click. Same raise for send/actions; do not lift the field overlay itself."] }, { version: "20261122.7", date: null, notes: ["`.6` rendered the project-start `Popover.Trigger` without its Root when the guide was off. That is Base UI #74 / React #130 and blanks the chat. Keep AttachDropdown (`trigger.props.render`) so Files / Skills / Connectors still open; never emit the naked Trigger."] }, { version: "20261122.6", date: null, notes: ["Plus stayed a mute circle after `.3`: guide-off unwrapped AttachDropdown all the way to `props.render`, which is only the IconButton. Keep AttachDropdown so Files / Skills / Connectors still open; skip only the closed project-start Root."] }, { version: "20261122.5", date: null, notes: ["Selected Heavy/Build pin used an 18% orange wash on the dark composer, so the well looked muddy brown. Keep the orange glyph; fill with Grok muted `--grok-bg-secondary` like plus.", "Harvest (`html.void-cms-picking`) unclipped the native Model trigger, which flashed as a compact square over the pins. Keep hide-native clipped; programmatic click does not need paint.", "Labeled pins and usage labeled chips: `width: auto` lost to Grok xl 36px. Force auto width and round clip so they stay pills."] }];
+  var define_USPP_CHANGELOG_default = [{ version: "20261215.3", date: null, notes: ["Stability & Selector Audit: Parallel full-codebase audit fixes:", "`misc.ts`: Ignore detached `removedNodes`/`addedNodes` in `mutationsAreEditorOnly` and `mutationsAreComposerChrome` when `m.target` is already inside the editor/composer, preventing ProseMirror `<br>`/`<p>` removals during typing and IME from bypassing observer guards.", "`BetterSidebar`: Guard programmatic `.click()` in `collapseBotsSection`/`expandChatsSection`/`collapseProjectsSection` with `isComposerInteractionBusy()` and upgrade observers to `shouldIgnoreComposerMutations()`; exclude composer/dialog/menu/main from `compactLibrary.css` floating Search selectors; bind `headerHover.css` `:has([aria-expanded])` to `> :first-child`.", '`BetterModeSelect`: Stop `ghostHost()` at the innermost safe positioned wrapper (never climbing into composer/layout shells) and scope voice/dictate hide selectors to `:is(form[data-composer], .query-bar):not([role="dialog"] *)`.', "`BetterCanvas`: Skip `themeObs` scrollbar/iframe refreshes when `<html>` class toggles (e.g. `void-ph-hide` on composer focus/blur) do not change dark/light state.", '`NoSidebarIdentity` / `NoGrokBot` / `NoShareLink` / `BetterNavigator` / `ComposerOpacity` / `SkillBlocker` / `CustomGreeting`: Guard `MENU_EMAIL_ROW` & `MENU_IDENTITY_GROUP`, scope `#promo-portal span:has(> [aria-label*="Grok Bot"]:only-child)`, keep one divider in `NoShareLink`, narrow `BetterNavigator` open-state tooltip hiding to direct trigger parents, restore `pointer-events` on non-first form children in `ComposerOpacity`, restore hidden nodes on `SkillBlocker` `stop()`/`onSettingsChange()`, and guard `CustomGreeting` `syncPlaceholderHide()` when stopped.'] }, { version: "20261215.2", date: null, notes: ['Declutter & Safety: Follow-up full-codebase audit for unguarded ancestor-hiding/collapsing rules. Guard `NoSidebarIdentity` `MENU_EMAIL_LABEL` with `:only-child` and `:not(:has([role="menuitem"],...))`, guard `BetterSidebar` `compactNewChat` parent `height: 0` and `CustomSidebarIdentity` avatar wrapper `:has(> img)` rules with `:only-child`, and stop `SkillBlocker` `hideCard()` from climbing into shared list, tablist, dialog, or composer containers.'] }, { version: "20261215.1", date: null, notes: ['Typing: Typing on the New Chat page caused the composer to flash hidden (`0×0`), lose focus to `<body>`, and drop/scramble characters every ~60ms. `NoComposerSuggestions` used an unguarded `div:has(> [data-slot="composer-suggestions"])` rule that matched the composer\'s own parent `<div>` as soon as Grok mounted autocomplete suggestions alongside `<form data-composer>`. Restrict parent-wrapper hiding to `:only-child` and exclude composer containers (`:not(:has(form, [data-composer], [contenteditable="true"]))`), and apply the same `:only-child` / container guard to `NoDictation`, `NoGrokBot`, and `NoMergeSubscription`.'] }, { version: "20261202.15", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.14`. Hide CSS lost to Grok stylex `p.is-empty` `::before`, `placeholderFocus` enable could run before the sheet existed, and CustomGreeting had no `managedStyle` so the plugin sheet was never synced. Give hide selectors `:not(#void-ph-x)`, enable `customGreeting` from the plugin manager, and queue `enableStyle` through `whenApi`. Same-family: usage chip `::before/::after` also gets an ID-level hide, and `usageDisplay` is a managed sheet. Do not restore INPUT_LAYOUT, restyle plus/send, or restore clip `4px`."] }, { version: "20261202.14", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.13`. Hide CSS was in the `customGreeting` sheet, but Grok's focused editor is not `:focus-within` / `.ProseMirror-focused`, so native `Ask, create images…` stayed under the caret. Toggle `html.void-ph-hide` on composer pointerdown/focus and hide `p::before` from that class. Do not restore INPUT_LAYOUT, restyle plus/send, or restore clip `4px`."] }, { version: "20261202.13", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.12`. Persistent hide lived in `placeholderFocus`, a non-plugin sheet that never landed in the live CSSOM, so Grok's native `Ask, create images…` `p::before` stayed under the caret. Put that hide in the `customGreeting` sheet, enable the extra sheet from `start()`, and cover native `p::before` / `p[data-placeholder]::before` plus compact-input clip-margin twins. Do not restore INPUT_LAYOUT, restyle plus/send, or restore clip `4px`."] }, { version: "20261202.12", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.11`. Overlay hide only covered `.tiptap:focus-within` and lived in `placeholderInput`, so home/cycling `clearInputOverlay()` dropped it and Grok's `p.is-empty::before` stayed under the caret. Keep a persistent focus-hide sheet, restore overlay nowrap/clip, and pin clip-margin `0` on the editor twins."] }, { version: "20261202.11", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.10`. CustomGreeting overlay `::before` stayed visible on focus, busy only covered `.tiptap` / `[data-composer-field]`, and mixed body observers still ran. Hide the overlay while the editor is `:focus-within`, treat the whole composer form as busy, ignore all mutations while busy, pin clip-margin `0` on the field / `.query-bar`, and dirty-flush navigator IO/RO."] }, { version: "20261202.10", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.9`. Pin `overflow-clip-margin:0` on `:focus-within`, skip mixed composer-chrome observer paints and navigator rail layout while pointer-busy or focused, and do not inject greeting overlay CSS on first focus."] }, { version: "20261202.9", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.8`. `overflow-clip-margin` jumped `0` to `4px` on `:focus-within`, BetterNavigator still laid out `composerTop` from IntersectionObserver, and ChatStateFavicons still evaluated mixed body mutations. Keep clip-margin at `0`, skip those layout reads while pointer-busy or focused, and do not measure overlay CSS on focus."] }, { version: "20261202.8", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.7`. CustomGreeting still scheduled paint on empty-class flips and could clear the overlay when the empty `p` blinked, BetterNavigator laid out the rail on composer resize, and `overflow-clip-margin:0` clipped Grok's focus ring. Skip those paints while pointer-busy or focused, keep an existing overlay, treat `/project/` as a project even when RoutingStore is missing, and allow a 4px clip-margin only while focused."] }, { version: "20261202.7", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.6`. CustomGreeting still painted on `data-placeholder` / cycling overlay hide, ChatStateFavicons still laid out send, and `height:auto` on the inline pill amplified Grok's placeholder. Skip composer-chrome mutations while the field is pointer-busy or focused, keep overlay CSS content-only, and keep only the min-height floor."] }, { version: "20261202.6", date: null, notes: ["Typing: Focusing the composer still jittered after Chinese IME landed. CustomGreeting remeasured `::before` on send/toolbar class flips, ChatStateFavicons called `getClientRects` on the editor, and always-on empty-p CSS restyled Grok's placeholder when `data-placeholder` appeared. Skip those layout reads while the field is focused, inject placeholder layout only while replacing, and do not force `backdrop-filter:none` at opacity 100."] }, { version: "20261202.5", date: null, notes: ["Typing: Chromium often ends composition while pinyin candidates are still open, so a 300ms quiet window was not enough and ArrowUp still stole the syllable (`zhe s`). Keep InputHistory locked for 2s after IME, while trailing latin preedit remains, and on `compositionupdate`/`beforeinput`. Do not put `overflow-y:hidden` or `clip-path` on the home composer; those layers cancel Helium IME."] }, { version: "20261202.4", date: null, notes: ['Typing: Chromium pinyin candidate ArrowUp/Down often has `isComposing` false, so InputHistory treated those keys as shell history, `execCommand("delete")` cancelled the syllable, and the field kept latin scraps like `zhe s`. Lock history while composing, during a short compositionend quiet window, and while TipTap `view.composing` is set. Skip `insertCompositionText` as a user edit. ChatStateFavicons no longer writes `data-void-csf-bound` on the contenteditable root.'] }, { version: "20261202.3", date: null, notes: ["Typing: CompleteToast and ModeSync still called `.getState()` when ChatPage/Response were missing, so each key logged TypeError and flickered the page. Find those zustand hooks by surviving field names and `getAllStores()` values, stop requiring `createOptimisticResponse` on the same module, and skip editor-only mutations in QuoteJump, ConnectorsFlyout, and the leftover document observers."] }, { version: "20261202.2", date: null, notes: ["Plus menu: Grok Base UI `onOpenChange` reads `event.target`. Closing with only `{ reason }` threw. Pass the pointer event, or the plus node.", 'Typing: MessageStars, BetterNavigator, ModeSync, quotes, and SkillBlocker still painted on TipTap `childList`, and `findByProps("useChatPageStore")` could bind a hook with no `getState`, so the console flooded. Skip editor-only mutations, require a zustand ChatPage hook, and log a store miss once.'] }, { version: "20261202.1", date: null, notes: ["Composer typing: `_deps` treated a new mention object as a new editor, so TipTap destroyed the field on each key. Cache by name/shape, ignore editor-only mutations, and skip ChatPage draft subscriptions. Plus `onOpenChange` now passes `reason` so Grok does not throw."] }, { version: "20261122.17", date: null, notes: ["Composer plus: `.16` stopped the field from *opening* Files / Skills / Connectors, but a field/editor click still could not *close* it. Grok's form `onPointerDown` swallows bubbling, so native outside-press never runs. Capture pointerdown that is not on the plus and not in the menu now calls `onOpenChange(false)`."] }, { version: "20261122.16", date: null, notes: ['Composer plus: `.14` still treated any click whose target *contains* the plus as "open Files / Skills / Connectors", so the field opened the menu and an outside click could not keep it closed. Only `closest(attach-button)` on a still-collapsed plus may force-open; a later pointerdown elsewhere cancels a pending open. Leading/actions no longer set `pointer-events:auto` on every direct child. Inline field children (and `role=textbox`) keep the editor clickable.'] }, { version: "20261122.15", date: null, notes: ['Composer plus: pointerup treated any click on a container that contains the plus as "open the menu", so the field opened Files / Skills / Connectors and outside clicks could not keep it closed. Only a real plus hit on a still-collapsed button opens; skip wide wrappers.'] }, { version: "20261122.14", date: null, notes: ["Composer send: empty Heavy unmounted the trailing Voice/Send slot, so switching Heavy/Build made Send appear and disappear. Coerce Voice and Voice-call to inactive Send so that slot stays."] }, { version: "20261122.13", date: null, notes: ["Model pins: leftover tooltip wrappers still boxed the well on query-bar and labeled chips; host padding sat outside the inner fill. Flatten those wrappers, move labeled padding onto the inner button, and lock unlabeled composer hosts to 32px min/max. Kill leftover `::before/::after` paint via `[data-icon-button]` too.", "Usage chip: xl/`2.5rem` sat next to 32px plus/send as a bigger disc. Use lg 32px like plus; keep the percent pill `width:auto`. Kill leftover `::before/::after` paint on the usage button.", "Fallback chat-bar button is 32px, same as plus.", "Plus/send: keep the 8px hit slop, but lock `::after` paint so it cannot become a second disc."] }, { version: "20261122.12", date: null, notes: ["Model pins: selected fill was still on the 32px host while the glyph lived on a nested IconButton (and tooltip wrappers). Chromium clipped the inner 36px box to the start, so the well sat off-center. Paint `--grok-bg-secondary` on the inner button, drop host fill/`overflow:hidden`, force the unlabeled host to 32px, unwrap tooltip boxes with `display:contents`, and kill pin `::before/::after` so they cannot draw a second disc."] }, { version: "20261122.11", date: null, notes: ["Model pins: DesktopButton mapped `circle` → `round` before IconButton. Grok 2777665 maps `circle`→round and any other shape (including `round`)→square, so the selected well sat off the glyph. Pass `circle` through, and map `round`→`circle`. Inner pin button fills the 32px host with no leftover padding.", "Composer plus/send: keep hit slop, but do not force `position: relative` on every descendant — that uncenters Grok's own well."] }, { version: "20261122.10", date: null, notes: ["Composer plus: `.9` pointerup walked into Grok's inner tooltip Root (`open`/`onOpenChange` without `delayDuration`) and called tooltip open instead of Files / Skills / Connectors. Skip `disableHoverablePopup` / `actionsRef` too, and still find attach-button when a tooltip `<button>` wraps it.", 'Native Model chip: `shape:"circle"` → `"round"` on `#model-select-trigger` squares the 2777665 IconButton (`circle`→round, anything else→square). Leave Grok\'s `circle`; kit-level circle-as-round stays.', "Model pins: selected well was xl 36px `--grok-bg-secondary` next to 32px plus/send, so Heavy looked like a muddy disc. Composer pins are lg 32px; selected fill is `--button-ghost-hover` like plus; clip inner square paint. Hide-native clip also matches `html:has(.void-cms-hide-native)` so the compact trigger cannot flash a square well before the html class lands."] }, { version: "20261122.9", date: null, notes: ["Composer plus: Grok opens Files / Skills / Connectors on mousedown. If that event is swallowed after pointerdown (focus, no menu), open on pointerup when the plus is still collapsed. Skip the tooltip fiber. Same 32px paint; 8px hit slop on plus and send so the field editor under the leading cell cannot steal the click."] }, { version: "20261122.8", date: null, notes: ["Model pins shrank to the 18px glyph: Grok IconButton treats Void++ className as a stylex replacement and drops the 36px round chip. Keep factory size; paint the selected well on the pin host (orange glyph, muted fill).", "Hide-native clip must not target flattened pin hosts once the host is a real 36px box. Clip `#model-select-trigger` via `html.void-cms-hide-native` as well, and never hide the native trigger when no pins are shown.", "Labeled pins: the 36px host rule beat `width: auto`. Keep labeled chips as pills.", "Composer plus: raise any surface that contains attach-button, not only a direct child, so Files / Skills / Connectors still receive the click. Same raise for send/actions; do not lift the field overlay itself."] }, { version: "20261122.7", date: null, notes: ["`.6` rendered the project-start `Popover.Trigger` without its Root when the guide was off. That is Base UI #74 / React #130 and blanks the chat. Keep AttachDropdown (`trigger.props.render`) so Files / Skills / Connectors still open; never emit the naked Trigger."] }, { version: "20261122.6", date: null, notes: ["Plus stayed a mute circle after `.3`: guide-off unwrapped AttachDropdown all the way to `props.render`, which is only the IconButton. Keep AttachDropdown so Files / Skills / Connectors still open; skip only the closed project-start Root."] }];
 
   // <define:__USPP_CONNECT__>
   var define_USPP_CONNECT_default = ["*"];
@@ -942,7 +942,7 @@
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "20261215.2" : "0.0.0";
+  var VERSION = true ? "20261215.3" : "0.0.0";
   var IS_DEV2 = true ? false : false;
   var BUILD_TYPE = IS_DEV2 ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -1269,7 +1269,7 @@
     return Wrapped;
   };
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/sites/grok/u.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/u.js
   var U3 = null;
   var queued = [];
   var whenApi = (fn2) => {
@@ -1331,7 +1331,7 @@
   }
   var ErrorBoundary2 = (props) => h4(boundaryClass(), props);
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/sites/grok/common.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/common.js
   var find = (f3) => U3.find(f3);
   var findStore = (n2) => U3.findStore(n2);
   var getReact2 = () => U3.findReact();
@@ -1608,7 +1608,7 @@
     timer5 = setInterval(tryRun, 1e3);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/sites/grok/stream.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/stream.js
   var logger2 = null;
   var IN_FLIGHT = /* @__PURE__ */ new Set(["queued", "sending", "sent", "optimistic", "streaming", "reconnecting", "pending"]);
   var recent2 = /* @__PURE__ */ new Map();
@@ -1733,7 +1733,7 @@
     attach2("Message", watchMessages);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/sites/grok/menu-kit.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/menu-kit.js
   function asMenuFn(v3) {
     if (typeof v3 === "function") return v3;
     if (v3 && typeof v3 === "object" && ("render" in v3 || "$$typeof" in v3)) return v3;
@@ -1802,7 +1802,7 @@
     return desktop ? { onClick: run2 } : { onSelect: run2 };
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/sites/grok/lucide.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/lucide.js
   function svg(props = {}, ...children) {
     return h4("svg", {
       width: props.width ?? props.size ?? "1em",
@@ -1891,7 +1891,7 @@
   RotateCcwIcon.displayName = "RotateCcwIcon";
   VoidPPIcon.displayName = "VoidPPIcon";
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/sites/grok/settings-host.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/settings-host.js
   var GROUP_ID = "voidpp";
   var groupLabel = () => U3.scriptName || "Void++";
   var ENTRY_PATH = "plugins.Settings.showSiteEntry";
@@ -2271,7 +2271,7 @@
     ]
   };
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/sites/grok/plugins/GrokMenus/index.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/plugins/GrokMenus/index.js
   var NAME = "GrokMenus";
   var MENU_SLOTS = { conversation: "conversationMenu", message: "messageMenu", user: "userMenu" };
   var logger4 = null;
@@ -2495,7 +2495,7 @@
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/sites/grok/styles.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/styles.js
   var GROK_CSS = `
 :root, :root[data-uspp-voidpp-theme] { --uspp-voidpp-surface-base:var(--surface-base);--uspp-voidpp-surface-l1:var(--surface-l1);--uspp-voidpp-surface-l2:var(--surface-l2);--uspp-voidpp-surface-l3:var(--surface-l3);--uspp-voidpp-fg-primary:var(--fg-primary);--uspp-voidpp-fg-secondary:var(--fg-secondary);--uspp-voidpp-fg-tertiary:var(--fg-tertiary);--uspp-voidpp-fg-danger:var(--fg-danger);--uspp-voidpp-border-l1:var(--border-l1);--uspp-voidpp-border-l2:var(--border-l2);--uspp-voidpp-ring:var(--ring);--uspp-voidpp-button-ghost-hover:var(--button-ghost-hover); }
 .uspp-voidpp-chatbar { display: inline-flex; align-items: center; gap: 2px; }
@@ -2516,7 +2516,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
 button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data-settings-tab^="uspp_voidpp_"]::before { content: ""; position: absolute; inset-inline: 12px; top: -8px; height: 1px; pointer-events: none; background: var(--border-l1, var(--grok-border-l1, rgb(255 255 255 / 8%))); }
 `;
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/sites/grok/migrate.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/migrate.js
   var OLD_KEY = "VoidPPSettings";
   var LEGACY_KEY = "VoidSettings";
   var FLAG = "voidppValuesBackfill";
@@ -2648,7 +2648,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     });
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/sites/grok/index.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/index.js
   var asList = (v3) => v3 == null ? [] : Array.isArray(v3) ? v3 : [v3];
   function aliasVoid(U4) {
     const w4 = typeof unsafeWindow !== "undefined" && unsafeWindow ? unsafeWindow : window;
@@ -2722,7 +2722,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     });
   };
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/sites/grok/plugins/GrokChatBar/index.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/plugins/GrokChatBar/index.js
   var NAME2 = "GrokChatBar";
   var SLOT = "chatBar";
   var val = (v3) => typeof v3 === "function" ? v3() : v3;
@@ -2891,7 +2891,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/sites/grok/plugins/GrokMessages/index.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/plugins/GrokMessages/index.js
   var NAME3 = "GrokMessages";
   var MESSAGE_SLOTS = { accessory: "messageAccessory", toolbar: "messageToolbar" };
   var RESPONSE_SELECTOR = '[id^="response-"]';
@@ -3002,7 +3002,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/utils/Logger.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/utils/Logger.ts
   var isBrowser = typeof window !== "undefined";
   var CAP_GRADIENT = {
     log: "linear-gradient(135deg,#b4befe,#cba6f7)",
@@ -3062,7 +3062,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     }
   };
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/utils/lazy.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/utils/lazy.ts
   var logger5 = new Logger2("Lazy");
   var cacheVer = () => 0;
   function setLazyCacheVersion(fn2) {
@@ -3140,7 +3140,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     return new Proxy(proxyDummy, handler);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/utils/lazyReact.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/utils/lazyReact.ts
   var _createElement = null;
   function setCreateElement(fn2) {
     _createElement = fn2;
@@ -3163,7 +3163,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     });
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/turbopack/match.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/match.ts
   function matchesPattern(text, pattern) {
     if (typeof pattern === "string") return text.includes(pattern);
     pattern.lastIndex = 0;
@@ -3173,7 +3173,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     return patterns.every((p3) => matchesPattern(text, p3));
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/turbopack/patchTurbopack.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/patchTurbopack.ts
   function api() {
     return U3;
   }
@@ -3214,7 +3214,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     Promise.resolve(u3.onceReady).then(() => _resolveReady());
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/turbopack/searchCache.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/searchCache.ts
   var META = Symbol.for("uspp.voidpp.factory");
   var srcById = /* @__PURE__ */ new Map();
   var hitsByKey = /* @__PURE__ */ new Map();
@@ -3259,7 +3259,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     return state4.out;
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/turbopack/fnSource.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/fnSource.ts
   var fnSourceCache = /* @__PURE__ */ new WeakMap();
   function getFnSource(fn2) {
     let src = fnSourceCache.get(fn2);
@@ -3270,7 +3270,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     return src;
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/turbopack/turbopack.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/turbopack.ts
   setLazyCacheVersion(() => {
     try {
       return typeof U3?.moduleCacheVersion === "function" ? U3.moduleCacheVersion() : 0;
@@ -3340,7 +3340,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
   var findByPropsLazy = (...keys4) => proxyLazy(() => findByProps(...keys4));
   var findExportedComponentLazy = (...names) => proxyLazy(() => findExportedComponent(...names));
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/turbopack/common/react.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/common/react.tsx
   var React;
   var useState3;
   var useEffect3;
@@ -3367,7 +3367,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
   });
   var Fragment3 = Symbol.for("react.fragment");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/components/icons.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/icons.tsx
   var svg2 = (props, ...children) => /* @__PURE__ */ h(
     "svg",
     {
@@ -3806,7 +3806,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     /* @__PURE__ */ h("path", { d: "M21 18H3" })
   );
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/utils/constants.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/utils/constants.ts
   var Devs = Object.freeze({
     Prism: "Prism",
     adryd: "adryd",
@@ -3814,7 +3814,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
   });
   var LEGACY_WRITE_STOPPED = "[20260912]";
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/sites/grok/shims/utils/types.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/shims/utils/types.ts
   var StartAt = Object.freeze({
     Init: "Init",
     DOMContentLoaded: "DOMContentLoaded",
@@ -3835,7 +3835,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     return p3;
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/autoCollapse/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/autoCollapse/index.ts
   var autoCollapse_default = definePlugin({
     name: "AutoCollapse",
     icon: ChevronsDownUpIcon,
@@ -3855,7 +3855,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/sites/grok/shims/api/Notifications.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/shims/api/Notifications.ts
   var ToastType = Object.freeze({
     MESSAGE: 0,
     SUCCESS: 1,
@@ -3870,7 +3870,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     return U3.showToast(message, name, options);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/sites/grok/shims/api/Settings.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/shims/api/Settings.ts
   function api3() {
     return U3;
   }
@@ -3977,7 +3977,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     api3().SettingsStore.markAsChanged?.(`plugins.${name}`);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/turbopack/common/stores.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/common/stores.ts
   var hookHit = /* @__PURE__ */ new Map();
   var didLegacy = /* @__PURE__ */ new Set();
   var inspected = /* @__PURE__ */ new Set();
@@ -4235,7 +4235,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     return hook3 ? { useMessageStore: hook3 } : null;
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/autoRetry/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/autoRetry/index.ts
   var logger6 = new Logger2("AutoRetry");
   var CONTENT_MODERATED = "grok:content-moderated";
   var USER_INTERRUPT = /interrupted by the user|user[- ]interrupt|aborted by the user|cancelled by the user|canceled by the user|请求被用户中断|被用户打断/i;
@@ -4350,7 +4350,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/utils/css.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/utils/css.ts
   var logger7 = new Logger2("Styles", "#a6d189");
   var classNameFactory = (prefix = "") => (...args) => {
     if (args.length === 1 && typeof args[0] === "string") return prefix + args[0];
@@ -4371,7 +4371,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     return names.filter(Boolean).join(" ");
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/sites/grok/shims/utils/css.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/shims/utils/css.ts
   function registerStyle(name, css) {
     whenApi((u3) => u3.registerStyle(name, css));
   }
@@ -4389,7 +4389,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     return false;
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/utils/misc.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/utils/misc.ts
   var pageWindow = typeof unsafeWindow !== "undefined" ? unsafeWindow : globalThis;
   function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -4420,11 +4420,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     for (const m3 of list2) {
       if (!nodeInEditor(m3.target)) return false;
       for (const n2 of m3.addedNodes) {
-        if (n2 instanceof Text) continue;
-        if (!nodeInEditor(n2)) return false;
-      }
-      for (const n2 of m3.removedNodes) {
-        if (n2 instanceof Text) continue;
+        if (n2 instanceof Text || !n2.isConnected) continue;
         if (!nodeInEditor(n2)) return false;
       }
     }
@@ -4612,7 +4608,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     }
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterCanvas/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterCanvas/index.ts
   var logger8 = new Logger2("BetterCanvas");
   var STYLE_NAME = "betterCanvas";
   var FRAME_STYLE_ID = "void-better-canvas";
@@ -4784,9 +4780,16 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     }
     replyFrame(src, { type: MSG, dark: isDark() });
   }
+  var lastThemeDark = null;
   function refreshScrollbar() {
+    lastThemeDark = isDark();
     registerStyle(STYLE_NAME, parentCss());
     scanIframes();
+  }
+  function onThemeMutate() {
+    const dark = isDark();
+    if (dark === lastThemeDark) return;
+    refreshScrollbar();
   }
   function startScrollbar() {
     refreshScrollbar();
@@ -4796,7 +4799,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
       scanIframes();
     });
     domObs.observe(document.documentElement, { childList: true, subtree: true });
-    themeObs = new MutationObserver(refreshScrollbar);
+    themeObs = new MutationObserver(onThemeMutate);
     themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme", "data-color-scheme", "style"] });
   }
   function stopScrollbar() {
@@ -4806,6 +4809,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     themeObs?.disconnect();
     domObs = null;
     themeObs = null;
+    lastThemeDark = null;
   }
   function isRightOpen(s3) {
     return s3.sidePanelContent?.type === "rightPanel";
@@ -5012,10 +5016,10 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterFiles/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterFiles/styles.css
   registerStyle("betterFiles", "/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n[data-void-file] {\n    position: relative;\n}\n\n[data-void-file]:hover > .void-sel-wrap,\n[data-void-file]:focus-within > .void-sel-wrap {\n    display: inline-flex;\n    position: absolute;\n    inset-inline-start: 0.5rem;\n    top: 0.5rem;\n    z-index: 10;\n    pointer-events: auto;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/components/ChatBarButton.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/ChatBarButton.tsx
   var preventOpenFocus = (e3) => e3.preventDefault();
   var TOOLTIP_PROPS = { delayDuration: 100 };
   var TOOLTIP_CONTENT_PROPS = { side: "top", sideOffset: 8 };
@@ -5072,10 +5076,10 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     );
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/components/ColorSettingRow.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/ColorSettingRow.css
   registerStyle("ColorSettingRow", "/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-color-picker-input {\n    width: 2rem;\n    height: 2rem;\n    border: 1px solid var(--border-l2);\n    border-radius: 0.5rem;\n    cursor: pointer;\n    padding: 0.125rem;\n    background-color: transparent;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/components/ColorSettingRow.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/ColorSettingRow.tsx
   var cl = classNameFactory("void-color-picker-");
   function ColorSettingRow({ value, onChange: onChange2, title, description }) {
     return /* @__PURE__ */ h(SettingsRow, { action: /* @__PURE__ */ h(Flex, { alignItems: "center", gap: "0.5rem" }, /* @__PURE__ */ h(
@@ -5089,10 +5093,10 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     ), /* @__PURE__ */ h(Text2, { size: "sm", color: "muted" }, value)) }, /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0" }, /* @__PURE__ */ h(SettingsTitle, null, title), /* @__PURE__ */ h(SettingsDescription, null, description)));
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/components/ConfirmDialog.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/ConfirmDialog.css
   registerStyle("ConfirmDialog", ".void-confirm-dialog {\n    width: 100%;\n    max-width: 28rem;\n    padding: 1.5rem;\n    border-radius: 1rem;\n    border: 1px solid var(--border-l1);\n    background: var(--surface-l1);\n    display: flex;\n    flex-direction: column;\n    gap: 1.5rem;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/turbopack/common/settingsPrimitives.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/common/settingsPrimitives.ts
   var cl2 = classNameFactory("void-settings-");
   var captured = {};
   function FallbackTitle({ children, className }) {
@@ -5124,7 +5128,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
   var SettingsRow = (props) => React.createElement(captured.SettingsRow ?? fallbacks4.SettingsRow, props);
   var SettingsSwitch = (props) => React.createElement(captured.SettingsSwitch ?? fallbacks4.SettingsSwitch, props);
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/turbopack/common/components.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/common/components.ts
   function createModuleLazy(...filterProps) {
     let mod = null;
     waitFor(filters.byProps(...filterProps), (m3) => {
@@ -5600,12 +5604,12 @@ ${root2}::-webkit-scrollbar-thumb:hover {
   var SidebarComponents = findByPropsLazy("Sidebar", "SidebarContent", "SidebarProvider");
   var AnimatePresence = lazyExport("AnimatePresence");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/components/ConfirmDialog.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/ConfirmDialog.tsx
   function ConfirmDialog({ open: open4, onOpenChange, title, description, confirmText = "Confirm", cancelText = "Cancel", danger, onConfirm }) {
     return /* @__PURE__ */ h(AlertDialog, { open: open4, onOpenChange }, /* @__PURE__ */ h(AlertDialogContent, { className: "void-confirm-dialog" }, /* @__PURE__ */ h(AlertDialogHeader, null, /* @__PURE__ */ h(AlertDialogTitle, null, title), /* @__PURE__ */ h(AlertDialogDescription, null, description)), /* @__PURE__ */ h(AlertDialogFooter, null, /* @__PURE__ */ h(AlertDialogCancel, { asChild: true }, /* @__PURE__ */ h(Button, { variant: "secondary", size: "sm" }, cancelText)), /* @__PURE__ */ h(AlertDialogAction, { asChild: true }, /* @__PURE__ */ h(Button, { variant: danger ? "danger" : "primary", size: "sm", onClick: onConfirm }, confirmText)))));
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/components/ErrorBoundary.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/ErrorBoundary.tsx
   var ErrorBoundaryClass = null;
   function getErrorBoundaryClass() {
     if (ErrorBoundaryClass) return ErrorBoundaryClass;
@@ -5641,7 +5645,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     configurable: true
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/components/Flex.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/Flex.tsx
   function Flex({ flexDirection, gap: gap2 = "1em", justifyContent, alignItems, flexWrap, children, style, ref, ...restProps }) {
     return /* @__PURE__ */ h(
       "div",
@@ -5662,10 +5666,10 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     );
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/components/Paragraph.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/Paragraph.css
   registerStyle("Paragraph", "/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-info-hint {\n    display: inline-flex;\n    align-items: center;\n    color: var(--fg-secondary);\n    cursor: default;\n    flex-shrink: 0;\n}\n\n.void-info-hint svg {\n    width: 1rem;\n    height: 1rem;\n}\n\n.void-info-hint-content {\n    z-index: 1000 !important;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/turbopack/common/utils.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/common/utils.ts
   var ApiClients = findByPropsLazy("chatApi", "modelsApi");
   var Toaster = findByPropsLazy("Toaster", "toast");
   function cn2(...inputs) {
@@ -5698,7 +5702,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
   var ClassNames = { cn: cn2, middleTruncate };
   var FileUtils = findByPropsLazy("downloadBlob");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/components/Text.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/Text.tsx
   var sizeClasses = {
     xs: "text-xs",
     sm: "text-sm",
@@ -5725,7 +5729,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     });
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/components/Paragraph.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/Paragraph.tsx
   function Paragraph({ color = "secondary", className, children, ...props }) {
     return /* @__PURE__ */ h(Text2, { as: "p", size: "xs", color, className: ClassNames.cn("text-pretty", className), ...props }, children);
   }
@@ -5733,10 +5737,10 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0", className: ClassNames.cn("max-w-sm min-w-0", className) }, /* @__PURE__ */ h(Text2, { size: "sm", weight: "medium" }, title), description && /* @__PURE__ */ h(Paragraph, null, description));
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/components/SelectionUI.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/SelectionUI.css
   registerStyle("SelectionUI", '/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-sel-wrap {\n    display: none;\n    align-items: center;\n}\n\n.void-sel-wrap:has([data-state="checked"]) {\n    display: inline-flex;\n}\n\n.void-sel-checkbox {\n    border-color: var(--border-l2) !important;\n}\n\n.void-sel-action-bar {\n    display: flex;\n    flex-direction: column;\n    gap: 0.5rem;\n    padding: 0.75rem;\n}\n\n.void-sel-count {\n    font-size: 0.75rem;\n    font-weight: 600;\n    color: var(--fg-tertiary);\n}\n\n.void-sel-buttons {\n    display: flex;\n    gap: 0.75rem;\n}\n\n.void-sel-buttons > button {\n    flex: 1;\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/utils/react.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/utils/react.ts
   function findFiberKey(el) {
     for (const k4 in el) {
       if (k4.startsWith("__reactFiber$")) return k4;
@@ -5788,7 +5792,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     return [busy3, execute];
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/utils/text.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/utils/text.ts
   var CAMEL_BOUNDARY = /([a-z])([A-Z])/g;
   var WORD_SEPARATOR = /[-_]/g;
   var WORD_START = /\b\w/g;
@@ -5813,7 +5817,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     return quotes ? base.replaceAll('"', "&quot;") : base;
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/components/SelectionUI.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/SelectionUI.tsx
   var cl3 = classNameFactory("void-sel-");
   function SelectionCheckbox({ selection: selection3, id }) {
     const checked = useSelectionHas(selection3, id);
@@ -5852,7 +5856,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     ));
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterFiles/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterFiles/index.tsx
   var logger9 = new Logger2("BetterFiles");
   var selection = createSelectionStore();
   var assetsById = /* @__PURE__ */ new Map();
@@ -5951,10 +5955,10 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterImagine/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterImagine/styles.css
   registerStyle("betterImagine", "/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-imagine-chip {\n    background: var(--surface-l1);\n}\n\n.void-imagine-chip:hover {\n    background: var(--surface-l2);\n}\n\n.void-imagine-search {\n    width: 10rem;\n    flex-shrink: 0;\n    border-radius: 9999px;\n}\n\n.void-imagine-date-select,\n.void-imagine-sort-select {\n    flex-shrink: 0;\n    border-radius: 9999px;\n    font-size: 0.875rem;\n    background: var(--surface-l1);\n    color: var(--fg-secondary);\n    border: none;\n}\n\n.void-imagine-sort-active {\n    color: var(--fg-primary);\n    background: var(--surface-l2);\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterImagine/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterImagine/index.tsx
   var logger10 = new Logger2("BetterImagine");
   var cl4 = classNameFactory("void-imagine-");
   var settings3 = definePluginSettings({
@@ -6564,7 +6568,7 @@ ${p3.originalPrompt ?? ""}`.toLowerCase();
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterLinks/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterLinks/index.tsx
   var DEFAULT_LINK = "#4a9eff";
   var DEFAULT_VISITED = "#9b59b6";
   var STYLE_NAME2 = "better-links-dynamic";
@@ -6704,7 +6708,7 @@ ${p3.originalPrompt ?? ""}`.toLowerCase();
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterModeSelect/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterModeSelect/styles.css
   registerStyle("betterModeSelect", `/*
  * Void++, a modification for grok.com
  * Copyright (c) 2026 Void++ Contributors
@@ -7128,12 +7132,14 @@ form[data-composer]:not(:has(.void-cms-hide-native)) #model-select-trigger {
 }
 
 /* Dictate is Shift+Space (aria-label "Dictate"). Voice chat is Shift+O or data-composer-action="voice". */
-button[aria-keyshortcuts$="+Shift+Space"],
-button[aria-keyshortcuts$="+Shift+O"],
-button[aria-label="Dictate"],
-button[aria-label="Voice mode"],
-[data-composer-action="voice"],
-[data-testid="bot-voice-call-start"] {
+:is(form[data-composer], .query-bar) :is(
+    button[aria-keyshortcuts$="+Shift+Space"],
+    button[aria-keyshortcuts$="+Shift+O"],
+    button[aria-label="Dictate"],
+    button[aria-label="Voice mode"],
+    [data-composer-action="voice"],
+    [data-testid="bot-voice-call-start"]
+):not([role="dialog"] *) {
     display: none !important;
 }
 
@@ -7299,7 +7305,7 @@ html.void-cms-picked .void-cms-ghost {
 }
 `);
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterModeSelect/attachOpen.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterModeSelect/attachOpen.ts
   var ATTACH_SEL = '[data-testid="attach-button"]';
   var MENU_SEL = '[role="menu"], [role="listbox"], [data-base-ui-popup], [data-radix-menu-content]';
   var collapsedPlusAtPointerDown = null;
@@ -7393,7 +7399,7 @@ html.void-cms-picked .void-cms-ghost {
     document.addEventListener("pointercancel", onAttachPointerCancel, opt);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterModeSelect/glyphs.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterModeSelect/glyphs.ts
   var HEAVY = "heavy";
   var CONNECTORS_MARKS = ["M12 12H19V16", "17.7236"];
   function isConnectorsGlyph(markup) {
@@ -7404,7 +7410,7 @@ html.void-cms-picked .void-cms-ghost {
     return !isConnectorsGlyph(markup);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterModeSelect/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterModeSelect/index.tsx
   var logger11 = new Logger2("BetterModeSelect");
   var cl5 = classNameFactory("void-cms-");
   var MODES = [
@@ -7710,15 +7716,16 @@ html.void-cms-picked .void-cms-ghost {
   function isModeMenu(items) {
     return items.filter((el) => MODES.some((m3) => matchItem(el, m3.id))).length >= 2;
   }
+  var UNSAFE_GHOST_SEL = 'form, [data-composer], .query-bar, [contenteditable="true"], main, nav, #grok-content-area';
   function ghostHost(el) {
     const wrap2 = el.closest("[data-radix-popper-content-wrapper]");
     if (wrap2 instanceof HTMLElement) return wrap2;
-    let host5 = el;
     for (let n2 = el; n2 && n2 !== document.body && n2 !== document.documentElement; n2 = n2.parentElement) {
+      if (n2.matches(UNSAFE_GHOST_SEL) || n2.querySelector(UNSAFE_GHOST_SEL)) break;
       const pos = getComputedStyle(n2).position;
-      if (pos === "fixed" || pos === "absolute") host5 = n2;
+      if (pos === "fixed" || pos === "absolute") return n2;
     }
-    return host5;
+    return el;
   }
   function cloak(menu2) {
     const host5 = ghostHost(menu2.root);
@@ -8231,10 +8238,10 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterNavigator/styles.css
-  registerStyle("betterNavigator", '.void-bn-host {\n    pointer-events: none;\n    position: fixed;\n    z-index: 60;\n}\n\n.void-bn-self {\n    top: 0;\n    right: 0.75rem;\n    display: flex;\n    flex-direction: column;\n    align-items: flex-end;\n    justify-content: center;\n    height: 100%;\n    transform: none;\n}\n\n.void-bn-native {\n    position: absolute;\n    top: 0;\n    right: 100%;\n    height: 100%;\n    pointer-events: none;\n}\n\n.void-bn-fill {\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    align-items: flex-end;\n}\n\n.void-bn-ticks {\n    display: flex;\n    flex-direction: column;\n    align-items: flex-end;\n    gap: 0;\n    flex: 0 0 auto;\n    height: auto;\n    max-height: 100%;\n    overflow: hidden;\n    pointer-events: auto;\n    scrollbar-width: none;\n}\n\n.void-bn-ticks::-webkit-scrollbar {\n    display: none;\n}\n\n.void-bn-tick {\n    box-sizing: border-box;\n    display: flex;\n    align-items: center;\n    justify-content: flex-end;\n    width: 2.5rem;\n    flex: 0 0 auto;\n    height: 0.75rem;\n    padding: 0 0.25rem;\n    border: 0;\n    background: transparent;\n    cursor: pointer;\n}\n\n.void-bn-dense .void-bn-tick {\n    height: 0.45rem;\n}\n\n.void-bn-tick::after {\n    content: "";\n    display: block;\n    height: 1px;\n    width: 0.375rem;\n    border-radius: 9999px;\n    background: hsl(from var(--fg-tertiary) h s l / 50%);\n    transition: width 0.15s ease, background-color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;\n}\n\n.void-bn-tick-asst::after {\n    width: 0.75rem;\n}\n\n.void-bn-tick.void-bn-current::after {\n    width: 1rem;\n    background: var(--fg-primary);\n    opacity: 1;\n}\n\n.void-bn-tick-live::after {\n    height: 0;\n    background: none;\n    border-radius: 0;\n    border-top: 1px dashed hsl(from var(--fg-tertiary) h s l / 50%);\n}\n\n.void-bn-tick-live.void-bn-current::after {\n    background: none;\n    border-top-color: var(--fg-primary);\n}\n\nbutton.void-bn-native-live {\n    position: relative;\n}\n\nbutton.void-bn-native-live > * {\n    opacity: 0;\n}\n\nbutton.void-bn-native-live::before {\n    content: "";\n    position: absolute;\n    left: 50%;\n    top: 50%;\n    width: 0.75rem;\n    border-top: 1px dashed hsl(from var(--fg-tertiary) h s l / 70%);\n    transform: translate(-50%, -50%);\n    pointer-events: none;\n}\n\nbutton.void-bn-native-dim > * {\n    width: 0.375rem !important;\n    max-width: 0.375rem !important;\n    background: hsl(from var(--fg-tertiary) h s l / 50%) !important;\n}\n\nbutton.void-bn-native-edge {\n    position: relative;\n}\n\nbutton.void-bn-native-edge > * {\n    opacity: 0;\n}\n\nbutton.void-bn-native-edge::before {\n    content: "";\n    position: absolute;\n    left: 50%;\n    top: 50%;\n    width: 1rem;\n    height: 1px;\n    background: var(--fg-primary);\n    transform: translate(-50%, -50%);\n    pointer-events: none;\n}\n\n.void-bn-native-dash {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    width: 100%;\n    height: 0.75rem;\n    pointer-events: none;\n}\n\n.void-bn-native-dash::before {\n    content: "";\n    width: 0.75rem;\n    border-top: 1px dashed hsl(from var(--fg-tertiary) h s l / 70%);\n}\n\n.void-bn-menu {\n    pointer-events: auto;\n    position: absolute;\n    top: 50%;\n    right: 0;\n    z-index: 50;\n    box-sizing: border-box;\n    width: min(18rem, 70vw);\n    max-height: none;\n    overflow: auto;\n    padding: 0.375rem;\n    border: 1px solid var(--border-l1);\n    border-radius: 1.25rem;\n    background: var(--surface-l1);\n    color: var(--fg-primary);\n    opacity: 0;\n    visibility: hidden;\n    transform: translate(0.5rem, -50%);\n    transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease;\n    scrollbar-width: thin;\n}\n\n.void-bn-self .void-bn-menu,\n.void-bn-fill .void-bn-menu {\n    right: calc(100% + 0.25rem);\n}\n\n.void-bn-open .void-bn-menu,\n.void-bn-rail.void-bn-open .void-bn-menu,\n.void-bn-rail:hover .void-bn-menu,\n.void-bn-rail:focus-within .void-bn-menu,\n.void-bn-host:hover .void-bn-menu,\n.void-bn-host:focus-within .void-bn-menu {\n    opacity: 1;\n    visibility: visible;\n    transform: translate(0, -50%);\n}\n\n.void-bn-meta {\n    padding: 0.25rem 0.625rem 0.375rem;\n    color: var(--fg-secondary);\n    font-size: 0.75rem;\n    line-height: 1.4;\n    letter-spacing: -0.2px;\n}\n\n.void-bn-list {\n    display: flex;\n    flex-direction: column;\n    gap: 0.125rem;\n    margin: 0;\n    padding: 0;\n    list-style: none;\n}\n\n.void-bn-item {\n    box-sizing: border-box;\n    display: flex;\n    align-items: center;\n    gap: 0.375rem;\n    width: 100%;\n    padding: 0.4rem 0.5rem;\n    border: 1px solid transparent;\n    border-radius: 0.75rem;\n    background: transparent;\n    color: var(--fg-secondary);\n    font: inherit;\n    font-size: 0.875rem;\n    line-height: 1.4;\n    letter-spacing: -0.2px;\n    text-align: start;\n    cursor: pointer;\n}\n\n.void-bn-item:hover,\n.void-bn-item:focus-visible,\n.void-bn-item.void-bn-aim {\n    background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n    color: var(--fg-primary);\n}\n\n.void-bn-item.void-bn-active {\n    background: transparent;\n    color: var(--fg-primary);\n    border-color: var(--border-l1);\n}\n\n.void-bn-item.void-bn-active:hover,\n.void-bn-item.void-bn-active:focus-visible,\n.void-bn-item.void-bn-active.void-bn-aim {\n    background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n    color: var(--fg-primary);\n    border-color: var(--border-l1);\n}\n\n.void-bn-emoji {\n    flex: none;\n    font-size: 1rem;\n    line-height: 1;\n}\n\n.void-bn-label {\n    overflow: hidden;\n    min-width: 0;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.void-bn-flash {\n    outline: 2px solid var(--fg-primary);\n    outline-offset: 4px;\n    border-radius: 0.75rem;\n}\n\nhtml.void-bn-hidetip:has(button[aria-label^="Go to response "][data-state]:not([data-state="closed"])) [data-radix-popper-content-wrapper]:is(:has([data-radix-hover-card-content]), :has([role="tooltip"])),\nhtml.void-bn-hidetip:has([data-state]:not([data-state="closed"]) button[aria-label^="Go to response "]) [data-radix-popper-content-wrapper]:is(:has([data-radix-hover-card-content]), :has([role="tooltip"])),\nhtml.void-bn-hidetip:has(button[aria-label^="Go to message "]:not(.void-bn-tick)[data-state]:not([data-state="closed"])) [data-radix-popper-content-wrapper]:is(:has([data-radix-hover-card-content]), :has([role="tooltip"])),\nhtml.void-bn-hidetip:has([data-state]:not([data-state="closed"]) button[aria-label^="Go to message "]:not(.void-bn-tick)) [data-radix-popper-content-wrapper]:is(:has([data-radix-hover-card-content]), :has([role="tooltip"])) {\n    display: none !important;\n}\n\nhtml.void-bn-fullticks button[aria-label^="Go to response "],\nhtml.void-bn-fullticks button[aria-label^="Go to message "]:not(.void-bn-tick) {\n    position: absolute !important;\n    width: 0 !important;\n    height: 0 !important;\n    margin: 0 !important;\n    padding: 0 !important;\n    overflow: hidden !important;\n    opacity: 0 !important;\n    pointer-events: none !important;\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .void-bn-menu,\n    .void-bn-tick::after {\n        transition: none;\n    }\n\n    .void-bn-flash {\n        outline: none;\n        background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n    }\n}\n');
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterNavigator/styles.css
+  registerStyle("betterNavigator", '.void-bn-host {\n    pointer-events: none;\n    position: fixed;\n    z-index: 60;\n}\n\n.void-bn-self {\n    top: 0;\n    right: 0.75rem;\n    display: flex;\n    flex-direction: column;\n    align-items: flex-end;\n    justify-content: center;\n    height: 100%;\n    transform: none;\n}\n\n.void-bn-native {\n    position: absolute;\n    top: 0;\n    right: 100%;\n    height: 100%;\n    pointer-events: none;\n}\n\n.void-bn-fill {\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    align-items: flex-end;\n}\n\n.void-bn-ticks {\n    display: flex;\n    flex-direction: column;\n    align-items: flex-end;\n    gap: 0;\n    flex: 0 0 auto;\n    height: auto;\n    max-height: 100%;\n    overflow: hidden;\n    pointer-events: auto;\n    scrollbar-width: none;\n}\n\n.void-bn-ticks::-webkit-scrollbar {\n    display: none;\n}\n\n.void-bn-tick {\n    box-sizing: border-box;\n    display: flex;\n    align-items: center;\n    justify-content: flex-end;\n    width: 2.5rem;\n    flex: 0 0 auto;\n    height: 0.75rem;\n    padding: 0 0.25rem;\n    border: 0;\n    background: transparent;\n    cursor: pointer;\n}\n\n.void-bn-dense .void-bn-tick {\n    height: 0.45rem;\n}\n\n.void-bn-tick::after {\n    content: "";\n    display: block;\n    height: 1px;\n    width: 0.375rem;\n    border-radius: 9999px;\n    background: hsl(from var(--fg-tertiary) h s l / 50%);\n    transition: width 0.15s ease, background-color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;\n}\n\n.void-bn-tick-asst::after {\n    width: 0.75rem;\n}\n\n.void-bn-tick.void-bn-current::after {\n    width: 1rem;\n    background: var(--fg-primary);\n    opacity: 1;\n}\n\n.void-bn-tick-live::after {\n    height: 0;\n    background: none;\n    border-radius: 0;\n    border-top: 1px dashed hsl(from var(--fg-tertiary) h s l / 50%);\n}\n\n.void-bn-tick-live.void-bn-current::after {\n    background: none;\n    border-top-color: var(--fg-primary);\n}\n\nbutton.void-bn-native-live {\n    position: relative;\n}\n\nbutton.void-bn-native-live > * {\n    opacity: 0;\n}\n\nbutton.void-bn-native-live::before {\n    content: "";\n    position: absolute;\n    left: 50%;\n    top: 50%;\n    width: 0.75rem;\n    border-top: 1px dashed hsl(from var(--fg-tertiary) h s l / 70%);\n    transform: translate(-50%, -50%);\n    pointer-events: none;\n}\n\nbutton.void-bn-native-dim > * {\n    width: 0.375rem !important;\n    max-width: 0.375rem !important;\n    background: hsl(from var(--fg-tertiary) h s l / 50%) !important;\n}\n\nbutton.void-bn-native-edge {\n    position: relative;\n}\n\nbutton.void-bn-native-edge > * {\n    opacity: 0;\n}\n\nbutton.void-bn-native-edge::before {\n    content: "";\n    position: absolute;\n    left: 50%;\n    top: 50%;\n    width: 1rem;\n    height: 1px;\n    background: var(--fg-primary);\n    transform: translate(-50%, -50%);\n    pointer-events: none;\n}\n\n.void-bn-native-dash {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    width: 100%;\n    height: 0.75rem;\n    pointer-events: none;\n}\n\n.void-bn-native-dash::before {\n    content: "";\n    width: 0.75rem;\n    border-top: 1px dashed hsl(from var(--fg-tertiary) h s l / 70%);\n}\n\n.void-bn-menu {\n    pointer-events: auto;\n    position: absolute;\n    top: 50%;\n    right: 0;\n    z-index: 50;\n    box-sizing: border-box;\n    width: min(18rem, 70vw);\n    max-height: none;\n    overflow: auto;\n    padding: 0.375rem;\n    border: 1px solid var(--border-l1);\n    border-radius: 1.25rem;\n    background: var(--surface-l1);\n    color: var(--fg-primary);\n    opacity: 0;\n    visibility: hidden;\n    transform: translate(0.5rem, -50%);\n    transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease;\n    scrollbar-width: thin;\n}\n\n.void-bn-self .void-bn-menu,\n.void-bn-fill .void-bn-menu {\n    right: calc(100% + 0.25rem);\n}\n\n.void-bn-open .void-bn-menu,\n.void-bn-rail.void-bn-open .void-bn-menu,\n.void-bn-rail:hover .void-bn-menu,\n.void-bn-rail:focus-within .void-bn-menu,\n.void-bn-host:hover .void-bn-menu,\n.void-bn-host:focus-within .void-bn-menu {\n    opacity: 1;\n    visibility: visible;\n    transform: translate(0, -50%);\n}\n\n.void-bn-meta {\n    padding: 0.25rem 0.625rem 0.375rem;\n    color: var(--fg-secondary);\n    font-size: 0.75rem;\n    line-height: 1.4;\n    letter-spacing: -0.2px;\n}\n\n.void-bn-list {\n    display: flex;\n    flex-direction: column;\n    gap: 0.125rem;\n    margin: 0;\n    padding: 0;\n    list-style: none;\n}\n\n.void-bn-item {\n    box-sizing: border-box;\n    display: flex;\n    align-items: center;\n    gap: 0.375rem;\n    width: 100%;\n    padding: 0.4rem 0.5rem;\n    border: 1px solid transparent;\n    border-radius: 0.75rem;\n    background: transparent;\n    color: var(--fg-secondary);\n    font: inherit;\n    font-size: 0.875rem;\n    line-height: 1.4;\n    letter-spacing: -0.2px;\n    text-align: start;\n    cursor: pointer;\n}\n\n.void-bn-item:hover,\n.void-bn-item:focus-visible,\n.void-bn-item.void-bn-aim {\n    background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n    color: var(--fg-primary);\n}\n\n.void-bn-item.void-bn-active {\n    background: transparent;\n    color: var(--fg-primary);\n    border-color: var(--border-l1);\n}\n\n.void-bn-item.void-bn-active:hover,\n.void-bn-item.void-bn-active:focus-visible,\n.void-bn-item.void-bn-active.void-bn-aim {\n    background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n    color: var(--fg-primary);\n    border-color: var(--border-l1);\n}\n\n.void-bn-emoji {\n    flex: none;\n    font-size: 1rem;\n    line-height: 1;\n}\n\n.void-bn-label {\n    overflow: hidden;\n    min-width: 0;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.void-bn-flash {\n    outline: 2px solid var(--fg-primary);\n    outline-offset: 4px;\n    border-radius: 0.75rem;\n}\n\nhtml.void-bn-hidetip:has(button[aria-label^="Go to response "][data-state]:not([data-state="closed"])) [data-radix-popper-content-wrapper]:is(:has([data-radix-hover-card-content]), :has([role="tooltip"])),\nhtml.void-bn-hidetip:has(:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) > button[aria-label^="Go to response "]) [data-radix-popper-content-wrapper]:is(:has([data-radix-hover-card-content]), :has([role="tooltip"])),\nhtml.void-bn-hidetip:has(button[aria-label^="Go to message "]:not(.void-bn-tick)[data-state]:not([data-state="closed"])) [data-radix-popper-content-wrapper]:is(:has([data-radix-hover-card-content]), :has([role="tooltip"])),\nhtml.void-bn-hidetip:has(:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) > button[aria-label^="Go to message "]:not(.void-bn-tick)) [data-radix-popper-content-wrapper]:is(:has([data-radix-hover-card-content]), :has([role="tooltip"])) {\n    display: none !important;\n}\n\nhtml.void-bn-fullticks button[aria-label^="Go to response "],\nhtml.void-bn-fullticks button[aria-label^="Go to message "]:not(.void-bn-tick) {\n    position: absolute !important;\n    width: 0 !important;\n    height: 0 !important;\n    margin: 0 !important;\n    padding: 0 !important;\n    overflow: hidden !important;\n    opacity: 0 !important;\n    pointer-events: none !important;\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .void-bn-menu,\n    .void-bn-tick::after {\n        transition: none;\n    }\n\n    .void-bn-flash {\n        outline: none;\n        background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n    }\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterNavigator/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterNavigator/index.ts
   var logger12 = new Logger2("BetterNavigator");
   var cl6 = classNameFactory("void-bn-");
   var MSG_SEL = "[data-testid='user-message'], [data-testid='assistant-message']";
@@ -10000,10 +10007,10 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterQueue/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQueue/styles.css
   registerStyle("betterQueue", '.void-ms-qchip {\n    display: grid;\n    flex-shrink: 0;\n    place-items: center;\n    width: 1.5rem;\n    height: 1.5rem;\n    margin-block-start: 0.125rem;\n    padding: 0;\n    border: 0;\n    border-radius: 999px;\n    background: transparent;\n    color: var(--fg-secondary);\n    cursor: pointer;\n}\n\n.void-ms-qchip:is(:hover, :focus-visible) {\n    background: var(--button-ghost-hover);\n    color: var(--fg-primary);\n}\n\n.void-ms-qchip:focus-visible {\n    outline: none;\n    box-shadow: 0 0 0 1px var(--fg-accent);\n}\n\n.void-ms-qchip svg {\n    display: block;\n    width: 0.875rem;\n    height: 0.875rem;\n}\n\n.void-ms-qmenu {\n    position: fixed;\n    z-index: 90;\n    min-width: 8.75rem;\n    padding: 0.25rem;\n    border-radius: 0.75rem;\n    background: var(--surface-l2);\n    box-shadow:\n        inset 0 0 0 1px var(--border-l2),\n        0 0.5rem 1.25rem rgb(0 0 0 / 24%);\n    color: var(--fg-primary);\n}\n\n.void-ms-qopt {\n    display: flex;\n    width: 100%;\n    align-items: center;\n    gap: 0.5rem;\n    height: 2rem;\n    padding: 0 0.5rem;\n    border: 0;\n    border-radius: 0.5rem;\n    background: transparent;\n    color: inherit;\n    font-size: 0.875rem;\n    line-height: 1;\n    cursor: pointer;\n}\n\n.void-ms-qopt:is(:hover, :focus-visible) {\n    background: var(--button-ghost-hover);\n}\n\n.void-ms-qopt[aria-selected="true"],\n.void-ms-qopt.void-ms-qopt-on {\n    background: rgb(255 255 255 / 14%);\n    color: #fff;\n}\n\n.void-ms-qopt > span:first-of-type {\n    flex: 1;\n    text-align: start;\n}\n\n.void-ms-qcheck {\n    display: grid;\n    margin-inline-start: auto;\n    place-items: center;\n    width: 0.875rem;\n    height: 0.875rem;\n    color: #fff;\n}\n\n.void-ms-qcheck svg,\n.void-ms-qopt svg {\n    display: block;\n    width: 1rem;\n    height: 1rem;\n    flex-shrink: 0;\n}\n\n.void-ms-qcheck svg {\n    width: 0.875rem;\n    height: 0.875rem;\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/utils/idb.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/utils/idb.ts
   var logger13 = new Logger2("IDB");
   var DB_NAME = "VoidPP";
   var LEGACY_DB_NAME = "Void";
@@ -10123,7 +10130,7 @@ html.void-cms-picked .void-cms-ghost {
     });
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterQueue/sync.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQueue/sync.ts
   var TTL_MS = 24 * 60 * 60 * 1e3;
   var MAX_ITEMS = 30;
   var PENDING_MS = 2e3;
@@ -10250,7 +10257,7 @@ html.void-cms-picked .void-cms-ghost {
     return clipText(value, QUOTE_MAX);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterQueue/persist.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQueue/persist.ts
   var logger14 = new Logger2("QueuePersist");
   var ENQUEUE_FORCE = Symbol.for("voidpp.modeSync.enqueueIntent");
   var DB_KEY = "queue-persist:v1";
@@ -10869,7 +10876,7 @@ html.void-cms-picked .void-cms-ghost {
     onPersistPage();
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterQueue/modeSend.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQueue/modeSend.ts
   function modeSlug(s3) {
     return s3.replace(/^MODEL_MODE_/, "").replaceAll("_", "-").toLowerCase();
   }
@@ -10906,7 +10913,7 @@ html.void-cms-picked .void-cms-ghost {
     return !sessionModelMatches(acked, chip);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterQueue/settings.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQueue/settings.ts
   var settings7 = definePluginSettings({
     showQueueMode: {
       type: OptionType.BOOLEAN,
@@ -10925,7 +10932,7 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterQueue/mode.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQueue/mode.ts
   var logger15 = new Logger2("ModeSync");
   var CHAT_POST = /\/rest\/app-chat\/conversations/;
   var STOP_URL = /stop|abort|cancel/i;
@@ -12819,7 +12826,7 @@ html.void-cms-picked .void-cms-ghost {
     fightHydrate();
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterQueue/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQueue/index.ts
   var logger16 = new Logger2("BetterQueue");
   function dropName(list2) {
     if (!Array.isArray(list2)) return void 0;
@@ -12933,10 +12940,10 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterQuotes/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQuotes/styles.css
   registerStyle("betterQuotes", ".void-qj-hit {\n    border-radius: 0.25rem;\n    outline: 2px solid var(--fg-primary);\n    outline-offset: 2px;\n    background: hsl(from var(--fg-primary) h s l / 12%);\n}\n\n::highlight(void-qj) {\n    background-color: hsl(from var(--fg-primary) h s l / 18%);\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .void-qj-hit {\n        outline: none;\n        background: var(--button-ghost-hover);\n    }\n}\n\n.void-qs-chip {\n    position: fixed;\n    z-index: 40;\n    display: flex;\n    align-items: center;\n    gap: 0.5rem;\n    box-sizing: border-box;\n    max-width: calc(100vw - 24px);\n    min-height: 2rem;\n    margin: 0;\n    padding: 0.25rem 0.25rem 0.25rem 0.5rem;\n    border-radius: 0.75rem;\n    background: var(--surface-base, hsl(0 0% 8%));\n    color: var(--fg-secondary);\n    cursor: pointer;\n    pointer-events: auto;\n}\n\n.void-qs-mark {\n    flex: none;\n    display: block;\n    width: 0.875rem;\n    height: 0.875rem;\n    align-self: center;\n    color: inherit;\n}\n\n.void-qs-mark svg {\n    display: block;\n    width: 0.875rem;\n    height: 0.875rem;\n}\n\n.void-qs-text {\n    flex: 1;\n    min-width: 0;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    line-height: 1.25;\n}\n\n.void-qs-x {\n    display: grid;\n    flex: none;\n    place-items: center;\n    width: 1.5rem;\n    height: 1.5rem;\n    padding: 0;\n    border: 0;\n    border-radius: 999px;\n    background: transparent;\n    color: inherit;\n    cursor: pointer;\n}\n\n.void-qs-x:is(:hover, :focus-visible) {\n    background: var(--button-ghost-hover);\n    color: var(--fg-primary);\n}\n\n.void-qs-x:focus-visible {\n    outline: none;\n    box-shadow: 0 0 0 1px var(--fg-accent);\n}\n\n.void-qs-x svg {\n    display: block;\n    width: 0.875rem;\n    height: 0.875rem;\n}\n\n[data-void-qj-preview],\n[data-void-qj-preview] * {\n    cursor: pointer;\n}\n\n.void-qj-back {\n    position: absolute;\n    z-index: 30;\n    display: grid;\n    place-items: center;\n    width: 1.5rem;\n    height: 1.5rem;\n    padding: 0;\n    border: 0;\n    border-radius: 999px;\n    background: transparent;\n    color: var(--fg-secondary);\n    cursor: pointer;\n}\n\n.void-qj-back:is(:hover, :focus-visible) {\n    background: var(--button-ghost-hover);\n    color: var(--fg-primary);\n}\n\n.void-qj-back:focus-visible {\n    outline: none;\n    box-shadow: 0 0 0 1px var(--fg-accent);\n}\n\n.void-qj-mark,\n.void-qj-mark svg {\n    display: block;\n    width: 0.875rem;\n    height: 0.875rem;\n    pointer-events: none;\n}\n\n.void-qj-count {\n    position: absolute;\n    top: -0.1875rem;\n    right: -0.1875rem;\n    min-width: 0.75rem;\n    height: 0.75rem;\n    padding: 0 0.125rem;\n    border-radius: 999px;\n    background: var(--fg-primary);\n    color: var(--surface-l1);\n    font-size: 0.5625rem;\n    font-weight: 650;\n    line-height: 0.75rem;\n    text-align: center;\n    pointer-events: none;\n}\n\n.void-qj-menu {\n    position: fixed;\n    z-index: 31;\n    display: flex;\n    flex-direction: column;\n    gap: 0.125rem;\n    width: max-content;\n    max-width: 16rem;\n    padding: 0.25rem;\n    border-radius: 0.75rem;\n    background: var(--surface-l2);\n    color: var(--fg-primary);\n    box-shadow:\n        inset 0 0 0 1px var(--border-l2),\n        0 0.5rem 1.25rem rgb(0 0 0 / 24%);\n}\n\n.void-qj-item {\n    max-width: 16rem;\n    padding: 0.35rem 0.5rem;\n    border: 0;\n    border-radius: 0.5rem;\n    background: transparent;\n    color: inherit;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    text-align: start;\n    font-size: 0.75rem;\n    line-height: 1.3;\n    cursor: pointer;\n}\n\n.void-qj-item:is(:hover, :focus-visible) {\n    background: var(--button-ghost-hover);\n    color: var(--fg-primary);\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterQuotes/shared.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQuotes/shared.ts
   var QUERY = ":is(.query-bar, form[data-composer])";
   var DISMISS = /close|remove|dismiss|clear|delete|取消|关闭|删除/i;
   var KEEP = /submit|send|attach|dictat|mode|file|stop|abort|cancel|暂停|停止/i;
@@ -12976,7 +12983,7 @@ html.void-cms-picked .void-cms-ghost {
     }
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterQuotes/icon.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQuotes/icon.ts
   var MARK = "data-void-bq-glyph";
   var ORIG = "data-void-bq-orig";
   var VB = "data-void-bq-vb";
@@ -13200,7 +13207,7 @@ html.void-cms-picked .void-cms-ghost {
     clearPaint();
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterQuotes/jump.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQuotes/jump.ts
   var logger17 = new Logger2("QuoteJump");
   var cl7 = classNameFactory("void-qj-");
   var HL = "void-qj";
@@ -14562,7 +14569,7 @@ html.void-cms-picked .void-cms-ghost {
     clearBadges();
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterQuotes/sticky.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQuotes/sticky.ts
   var logger18 = new Logger2("QuoteSticky");
   var cl8 = classNameFactory("void-qs-");
   var KEEP2 = 40;
@@ -15511,7 +15518,7 @@ html.void-cms-picked .void-cms-ghost {
     toolbarLive = false;
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterQuotes/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQuotes/index.ts
   var logger19 = new Logger2("BetterQuotes");
   var settings8 = definePluginSettings({
     jumpToPassage: {
@@ -15613,10 +15620,10 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterSidebar/compactLibrary.css
-  registerStyle("compactLibrary", '/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n/* stylelint-disable number-max-precision, property-no-deprecated, no-descending-specificity */\n\nhtml.void-sb-clib #app-sidebar {\n    position: relative;\n}\n\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])) {\n    position: fixed !important;\n    top: 12px !important;\n    left: 48px !important;\n    right: auto !important;\n    inset-inline-start: 48px !important;\n    z-index: 6;\n    box-sizing: border-box;\n    width: 32px;\n    height: 32px;\n    min-width: 32px;\n    min-height: 32px;\n    max-width: 32px;\n    padding: 0 !important;\n    margin: 0 !important;\n    justify-content: center !important;\n    gap: 0 !important;\n    overflow: hidden;\n    border-radius: 8px;\n    color: var(--grok-text-secondary, var(--fg-secondary)) !important;\n    box-shadow: none !important;\n    transition: background-color 0.12s cubic-bezier(0.2, 0, 0, 1), color 0.12s cubic-bezier(0.2, 0, 0, 1);\n}\n\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])):is(:hover, :focus-visible) {\n    background: var(--button-ghost-hover, var(--grok-bg-hover, rgb(255 255 255 / 8%))) !important;\n    color: var(--grok-text-primary, var(--fg-primary)) !important;\n}\n\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])):focus-visible {\n    box-shadow: 0 0 0 1px var(--fg-accent, color(srgb 0.0615042 0.517638 0.996113 / 80%)) !important;\n}\n\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])):active {\n    background: var(--button-ghost-active, var(--button-ghost-hover, rgb(255 255 255 / 10%))) !important;\n}\n\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])) svg {\n    width: 20px !important;\n    height: 20px !important;\n}\n\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])) [data-sidebar-item-label],\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])) [data-slot="sidebar-item-shortcut"] {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    padding: 0;\n    margin: -1px;\n    overflow: hidden;\n    clip: rect(0, 0, 0, 0);\n    white-space: nowrap;\n    border: 0;\n}\n\nhtml.void-sb-clib :is(\n    button[aria-label="Search"]:not(#app-sidebar *),\n    #app-sidebar button[aria-label="Search"],\n    button[aria-label="搜索"]:not(#app-sidebar *),\n    #app-sidebar button:has(use[href="#icon-xs-search"]),\n    #app-sidebar button:has(use[href="#icon-sm-search"])\n) {\n    box-sizing: border-box;\n    display: inline-flex !important;\n    align-items: center;\n    justify-content: center !important;\n    width: 32px;\n    height: 32px;\n    min-width: 32px;\n    min-height: 32px;\n    max-width: 32px;\n    padding: 0 !important;\n    margin: 0 !important;\n    gap: 0 !important;\n    overflow: hidden;\n    border-radius: 8px;\n    color: var(--grok-text-secondary, var(--fg-secondary)) !important;\n    background: transparent !important;\n    box-shadow: none !important;\n    transition: background-color 0.12s cubic-bezier(0.2, 0, 0, 1), color 0.12s cubic-bezier(0.2, 0, 0, 1);\n}\n\nhtml.void-sb-clib button[aria-label="Search"]:not(#app-sidebar *),\nhtml.void-sb-clib button[aria-label="搜索"]:not(#app-sidebar *) {\n    position: fixed !important;\n    top: 12px !important;\n    left: 176px !important;\n    right: auto !important;\n    z-index: 6;\n    width: 32px !important;\n    height: 32px !important;\n    min-width: 32px !important;\n    min-height: 32px !important;\n    max-width: 32px !important;\n    max-height: 32px !important;\n    overflow: hidden !important;\n}\n\nhtml.void-sb-clib #app-sidebar :is(button[aria-label="Search"], button:has(use[href="#icon-xs-search"]), button:has(use[href="#icon-sm-search"])) {\n    position: absolute;\n    top: 12px;\n    inset-inline-end: 48px;\n    z-index: 4;\n}\n\nhtml.void-sb-clib :is(\n    button[aria-label="Search"]:not(#app-sidebar *),\n    #app-sidebar button[aria-label="Search"],\n    button[aria-label="搜索"]:not(#app-sidebar *),\n    #app-sidebar button:has(use[href="#icon-xs-search"]),\n    #app-sidebar button:has(use[href="#icon-sm-search"])\n):is(:hover, :focus-visible) {\n    background: var(--button-ghost-hover, var(--grok-bg-hover, rgb(255 255 255 / 8%))) !important;\n    color: var(--grok-text-primary, var(--fg-primary)) !important;\n}\n\nhtml.void-sb-clib :is(\n    button[aria-label="Search"]:not(#app-sidebar *),\n    #app-sidebar button[aria-label="Search"],\n    button[aria-label="搜索"]:not(#app-sidebar *),\n    #app-sidebar button:has(use[href="#icon-xs-search"]),\n    #app-sidebar button:has(use[href="#icon-sm-search"])\n):focus-visible {\n    box-shadow: 0 0 0 1px var(--fg-accent, color(srgb 0.0615042 0.517638 0.996113 / 80%)) !important;\n}\n\nhtml.void-sb-clib :is(\n    button[aria-label="Search"]:not(#app-sidebar *),\n    #app-sidebar button[aria-label="Search"],\n    button[aria-label="搜索"]:not(#app-sidebar *),\n    #app-sidebar button:has(use[href="#icon-xs-search"]),\n    #app-sidebar button:has(use[href="#icon-sm-search"])\n):active {\n    background: var(--button-ghost-active, var(--button-ghost-hover, rgb(255 255 255 / 10%))) !important;\n}\n\nhtml.void-sb-clib :is(\n    button[aria-label="Search"]:not(#app-sidebar *),\n    #app-sidebar button[aria-label="Search"],\n    button[aria-label="搜索"]:not(#app-sidebar *),\n    #app-sidebar button:has(use[href="#icon-xs-search"]),\n    #app-sidebar button:has(use[href="#icon-sm-search"])\n) svg {\n    width: 20px !important;\n    height: 20px !important;\n}\n\nhtml.void-sb-clib :is(\n    button[aria-label="Search"]:not(#app-sidebar *),\n    #app-sidebar button[aria-label="Search"],\n    button[aria-label="搜索"]:not(#app-sidebar *),\n    #app-sidebar button:has(use[href="#icon-xs-search"]),\n    #app-sidebar button:has(use[href="#icon-sm-search"])\n) :is([data-sidebar-item-label], [data-slot="sidebar-item-shortcut"]) {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    padding: 0;\n    margin: -1px;\n    overflow: hidden;\n    clip: rect(0, 0, 0, 0);\n    white-space: nowrap;\n    border: 0;\n}\n\nhtml.void-sb-clib.void-sb-cnc button[aria-label="Search"]:not(#app-sidebar *),\nhtml.void-sb-clib.void-sb-cnc button[aria-label="搜索"]:not(#app-sidebar *) {\n    left: 176px !important;\n}\n');
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterSidebar/compactLibrary.css
+  registerStyle("compactLibrary", '/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n/* stylelint-disable number-max-precision, property-no-deprecated, no-descending-specificity */\n\nhtml.void-sb-clib #app-sidebar {\n    position: relative;\n}\n\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])) {\n    position: fixed !important;\n    top: 12px !important;\n    left: 48px !important;\n    right: auto !important;\n    inset-inline-start: 48px !important;\n    z-index: 6;\n    box-sizing: border-box;\n    width: 32px;\n    height: 32px;\n    min-width: 32px;\n    min-height: 32px;\n    max-width: 32px;\n    padding: 0 !important;\n    margin: 0 !important;\n    justify-content: center !important;\n    gap: 0 !important;\n    overflow: hidden;\n    border-radius: 8px;\n    color: var(--grok-text-secondary, var(--fg-secondary)) !important;\n    box-shadow: none !important;\n    transition: background-color 0.12s cubic-bezier(0.2, 0, 0, 1), color 0.12s cubic-bezier(0.2, 0, 0, 1);\n}\n\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])):is(:hover, :focus-visible) {\n    background: var(--button-ghost-hover, var(--grok-bg-hover, rgb(255 255 255 / 8%))) !important;\n    color: var(--grok-text-primary, var(--fg-primary)) !important;\n}\n\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])):focus-visible {\n    box-shadow: 0 0 0 1px var(--fg-accent, color(srgb 0.0615042 0.517638 0.996113 / 80%)) !important;\n}\n\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])):active {\n    background: var(--button-ghost-active, var(--button-ghost-hover, rgb(255 255 255 / 10%))) !important;\n}\n\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])) svg {\n    width: 20px !important;\n    height: 20px !important;\n}\n\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])) [data-sidebar-item-label],\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])) [data-slot="sidebar-item-shortcut"] {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    padding: 0;\n    margin: -1px;\n    overflow: hidden;\n    clip: rect(0, 0, 0, 0);\n    white-space: nowrap;\n    border: 0;\n}\n\nhtml.void-sb-clib :is(\n    button[aria-label="Search"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button[aria-label="Search"],\n    button[aria-label="搜索"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button:has(use[href="#icon-xs-search"]),\n    #app-sidebar button:has(use[href="#icon-sm-search"])\n) {\n    box-sizing: border-box;\n    display: inline-flex !important;\n    align-items: center;\n    justify-content: center !important;\n    width: 32px;\n    height: 32px;\n    min-width: 32px;\n    min-height: 32px;\n    max-width: 32px;\n    padding: 0 !important;\n    margin: 0 !important;\n    gap: 0 !important;\n    overflow: hidden;\n    border-radius: 8px;\n    color: var(--grok-text-secondary, var(--fg-secondary)) !important;\n    background: transparent !important;\n    box-shadow: none !important;\n    transition: background-color 0.12s cubic-bezier(0.2, 0, 0, 1), color 0.12s cubic-bezier(0.2, 0, 0, 1);\n}\n\nhtml.void-sb-clib button[aria-label="Search"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\nhtml.void-sb-clib button[aria-label="搜索"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *) {\n    position: fixed !important;\n    top: 12px !important;\n    left: 176px !important;\n    right: auto !important;\n    z-index: 6;\n    width: 32px !important;\n    height: 32px !important;\n    min-width: 32px !important;\n    min-height: 32px !important;\n    max-width: 32px !important;\n    max-height: 32px !important;\n    overflow: hidden !important;\n}\n\nhtml.void-sb-clib #app-sidebar :is(button[aria-label="Search"], button:has(use[href="#icon-xs-search"]), button:has(use[href="#icon-sm-search"])) {\n    position: absolute;\n    top: 12px;\n    inset-inline-end: 48px;\n    z-index: 4;\n}\n\nhtml.void-sb-clib :is(\n    button[aria-label="Search"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button[aria-label="Search"],\n    button[aria-label="搜索"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button:has(use[href="#icon-xs-search"]),\n    #app-sidebar button:has(use[href="#icon-sm-search"])\n):is(:hover, :focus-visible) {\n    background: var(--button-ghost-hover, var(--grok-bg-hover, rgb(255 255 255 / 8%))) !important;\n    color: var(--grok-text-primary, var(--fg-primary)) !important;\n}\n\nhtml.void-sb-clib :is(\n    button[aria-label="Search"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button[aria-label="Search"],\n    button[aria-label="搜索"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button:has(use[href="#icon-xs-search"]),\n    #app-sidebar button:has(use[href="#icon-sm-search"])\n):focus-visible {\n    box-shadow: 0 0 0 1px var(--fg-accent, color(srgb 0.0615042 0.517638 0.996113 / 80%)) !important;\n}\n\nhtml.void-sb-clib :is(\n    button[aria-label="Search"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button[aria-label="Search"],\n    button[aria-label="搜索"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button:has(use[href="#icon-xs-search"]),\n    #app-sidebar button:has(use[href="#icon-sm-search"])\n):active {\n    background: var(--button-ghost-active, var(--button-ghost-hover, rgb(255 255 255 / 10%))) !important;\n}\n\nhtml.void-sb-clib :is(\n    button[aria-label="Search"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button[aria-label="Search"],\n    button[aria-label="搜索"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button:has(use[href="#icon-xs-search"]),\n    #app-sidebar button:has(use[href="#icon-sm-search"])\n) svg {\n    width: 20px !important;\n    height: 20px !important;\n}\n\nhtml.void-sb-clib :is(\n    button[aria-label="Search"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button[aria-label="Search"],\n    button[aria-label="搜索"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button:has(use[href="#icon-xs-search"]),\n    #app-sidebar button:has(use[href="#icon-sm-search"])\n) :is([data-sidebar-item-label], [data-slot="sidebar-item-shortcut"]) {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    padding: 0;\n    margin: -1px;\n    overflow: hidden;\n    clip: rect(0, 0, 0, 0);\n    white-space: nowrap;\n    border: 0;\n}\n\nhtml.void-sb-clib.void-sb-cnc button[aria-label="Search"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\nhtml.void-sb-clib.void-sb-cnc button[aria-label="搜索"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *) {\n    left: 176px !important;\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterSidebar/compactNewChat.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterSidebar/compactNewChat.css
   registerStyle("compactNewChat", `/*
  * Void++, a modification for grok.com
  * Copyright (c) 2026 Void++ Contributors
@@ -15702,13 +15709,13 @@ html.void-cms-picked .void-cms-ghost {
 }
 `);
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterSidebar/headerHover.css
-  registerStyle("headerHover", '/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n/* stylelint-disable no-descending-specificity */\n\n@media (width >= 48rem) {\n    [data-sidebar="sidebar"] [data-void-bots-plus],\n    [data-sidebar="sidebar"] .void-bots-plus,\n    [data-sidebar="sidebar"] button[aria-label="New bot"],\n    [data-sidebar="sidebar"] [data-void-chats-plus],\n    [data-sidebar="sidebar"] .void-chats-plus,\n    [data-sidebar="sidebar"] button[aria-label="New project"],\n    [data-sidebar="sidebar"] button[aria-label="Projects options"],\n    [data-sidebar="sidebar"] button[aria-label="Add project"],\n    [data-sidebar="sidebar"] button[aria-label="All projects"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:has([aria-expanded]) > :first-child :is(button, [role="button"]):not([aria-expanded]),\n    #app-sidebar div:has(> button[aria-expanded]) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="New project"],\n        button[aria-label="Projects options"],\n        button[aria-label="Add project"],\n        button[aria-label="All projects"],\n        button[aria-label="Chats options"],\n        button[aria-label="New chat"]\n    ) {\n        opacity: 0 !important;\n        transition: opacity 0.15s ease;\n    }\n\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) [data-void-bots-plus],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) .void-bots-plus,\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="New bot"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) [data-void-chats-plus],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) .void-chats-plus,\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="New project"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="Projects options"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="Add project"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="All projects"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:has([aria-expanded]):is(:hover, :focus-within) > :first-child :is(button, [role="button"]):not([aria-expanded]),\n    [data-sidebar="sidebar"] :has(> :is([data-void-bots-plus], [data-void-chats-plus], .void-bots-plus, .void-chats-plus)):is(:hover, :focus-within) > :is([data-void-bots-plus], [data-void-chats-plus], .void-bots-plus, .void-chats-plus),\n    [data-sidebar="sidebar"] [data-void-bots-plus]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] .void-bots-plus:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="New bot"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] [data-void-chats-plus]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] .void-chats-plus:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="New project"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="Projects options"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="Add project"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="All projects"]:is(:hover, :focus-visible, [data-state="open"]),\n    #app-sidebar div:has(> button[aria-expanded]):is(:hover, :focus-within) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="New project"],\n        button[aria-label="Projects options"],\n        button[aria-label="Add project"],\n        button[aria-label="All projects"],\n        button[aria-label="Chats options"],\n        button[aria-label="New chat"]\n    ),\n    #app-sidebar div:has(> button[aria-expanded]) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="New project"],\n        button[aria-label="Projects options"],\n        button[aria-label="Add project"],\n        button[aria-label="All projects"],\n        button[aria-label="Chats options"],\n        button[aria-label="New chat"]\n    ):is(:hover, :focus-visible, [data-state="open"]) {\n        opacity: 1 !important;\n    }\n}\n\n@media (width >= 48rem) and (prefers-reduced-motion: reduce) {\n    [data-sidebar="sidebar"] [data-void-bots-plus],\n    [data-sidebar="sidebar"] .void-bots-plus,\n    [data-sidebar="sidebar"] button[aria-label="New bot"],\n    [data-sidebar="sidebar"] [data-void-chats-plus],\n    [data-sidebar="sidebar"] .void-chats-plus,\n    [data-sidebar="sidebar"] button[aria-label="New project"],\n    [data-sidebar="sidebar"] button[aria-label="Projects options"],\n    [data-sidebar="sidebar"] button[aria-label="Add project"],\n    [data-sidebar="sidebar"] button[aria-label="All projects"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:has([aria-expanded]) > :first-child :is(button, [role="button"]):not([aria-expanded]),\n    #app-sidebar div:has(> button[aria-expanded]) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="New project"],\n        button[aria-label="Projects options"],\n        button[aria-label="Add project"],\n        button[aria-label="All projects"],\n        button[aria-label="Chats options"],\n        button[aria-label="New chat"]\n    ) {\n        transition: none;\n    }\n}\n');
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterSidebar/headerHover.css
+  registerStyle("headerHover", '/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n/* stylelint-disable no-descending-specificity */\n\n@media (width >= 48rem) {\n    [data-sidebar="sidebar"] [data-void-bots-plus],\n    [data-sidebar="sidebar"] .void-bots-plus,\n    [data-sidebar="sidebar"] button[aria-label="New bot"],\n    [data-sidebar="sidebar"] [data-void-chats-plus],\n    [data-sidebar="sidebar"] .void-chats-plus,\n    [data-sidebar="sidebar"] button[aria-label="New project"],\n    [data-sidebar="sidebar"] button[aria-label="Projects options"],\n    [data-sidebar="sidebar"] button[aria-label="Add project"],\n    [data-sidebar="sidebar"] button[aria-label="All projects"],\n    [data-sidebar="sidebar"] [data-sidebar="group"] > :first-child:has([aria-expanded]) :is(button, [role="button"]):not([aria-expanded]),\n    #app-sidebar div:has(> button[aria-expanded]) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="New project"],\n        button[aria-label="Projects options"],\n        button[aria-label="Add project"],\n        button[aria-label="All projects"],\n        button[aria-label="Chats options"],\n        button[aria-label="New chat"]\n    ) {\n        opacity: 0 !important;\n        transition: opacity 0.15s ease;\n    }\n\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) [data-void-bots-plus],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) .void-bots-plus,\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="New bot"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) [data-void-chats-plus],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) .void-chats-plus,\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="New project"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="Projects options"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="Add project"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="All projects"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:has(> :first-child [aria-expanded]):is(:hover, :focus-within) > :first-child :is(button, [role="button"]):not([aria-expanded]),\n    [data-sidebar="sidebar"] :has(> :is([data-void-bots-plus], [data-void-chats-plus], .void-bots-plus, .void-chats-plus)):is(:hover, :focus-within) > :is([data-void-bots-plus], [data-void-chats-plus], .void-bots-plus, .void-chats-plus),\n    [data-sidebar="sidebar"] [data-void-bots-plus]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] .void-bots-plus:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="New bot"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] [data-void-chats-plus]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] .void-chats-plus:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="New project"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="Projects options"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="Add project"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="All projects"]:is(:hover, :focus-visible, [data-state="open"]),\n    #app-sidebar div:has(> button[aria-expanded]):is(:hover, :focus-within) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="New project"],\n        button[aria-label="Projects options"],\n        button[aria-label="Add project"],\n        button[aria-label="All projects"],\n        button[aria-label="Chats options"],\n        button[aria-label="New chat"]\n    ),\n    #app-sidebar div:has(> button[aria-expanded]) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="New project"],\n        button[aria-label="Projects options"],\n        button[aria-label="Add project"],\n        button[aria-label="All projects"],\n        button[aria-label="Chats options"],\n        button[aria-label="New chat"]\n    ):is(:hover, :focus-visible, [data-state="open"]) {\n        opacity: 1 !important;\n    }\n}\n\n@media (width >= 48rem) and (prefers-reduced-motion: reduce) {\n    [data-sidebar="sidebar"] [data-void-bots-plus],\n    [data-sidebar="sidebar"] .void-bots-plus,\n    [data-sidebar="sidebar"] button[aria-label="New bot"],\n    [data-sidebar="sidebar"] [data-void-chats-plus],\n    [data-sidebar="sidebar"] .void-chats-plus,\n    [data-sidebar="sidebar"] button[aria-label="New project"],\n    [data-sidebar="sidebar"] button[aria-label="Projects options"],\n    [data-sidebar="sidebar"] button[aria-label="Add project"],\n    [data-sidebar="sidebar"] button[aria-label="All projects"],\n    [data-sidebar="sidebar"] [data-sidebar="group"] > :first-child:has([aria-expanded]) :is(button, [role="button"]):not([aria-expanded]),\n    #app-sidebar div:has(> button[aria-expanded]) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="New project"],\n        button[aria-label="Projects options"],\n        button[aria-label="Add project"],\n        button[aria-label="All projects"],\n        button[aria-label="Chats options"],\n        button[aria-label="New chat"]\n    ) {\n        transition: none;\n    }\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterSidebar/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterSidebar/styles.css
   registerStyle("betterSidebar", '.group.peer [data-sidebar="sidebar"] + div,\n.group.peer [data-sidebar="content"] > .grow {\n    cursor: default !important;\n}\n\n.group.peer [data-sidebar="sidebar"] + div::after {\n    background-color: transparent !important;\n}\n\n.void-sidebar-card {\n    display: flex;\n    align-items: center;\n    gap: 0.5rem;\n    padding: 0.375rem;\n    border-radius: 0.5rem;\n    cursor: pointer;\n    transition: background-color 0.15s ease;\n    min-width: 0;\n    flex: 1;\n}\n\n.void-sidebar-card:hover {\n    background-color: var(--surface-l2);\n}\n\n.void-sidebar-card button[data-state] {\n    pointer-events: none;\n    background-color: transparent !important;\n    outline: none !important;\n    box-shadow: none !important;\n}\n\n.void-sidebar-info {\n    min-width: 0;\n    overflow: hidden;\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .void-sidebar-card { transition: none; }\n}\n\n.void-sidebar-name,\n.void-sidebar-plan {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    user-select: none;\n}\n\n/* stylelint-disable-next-line selector-class-pattern */\n.group\\/sidebar-menu-item:hover .void-sel-wrap {\n    display: inline-flex;\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/turbopack/common/plan.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/common/plan.ts
   var PLAN_NAMES = {
     SUBSCRIPTION_TIER_X_BASIC: "X Basic",
     SUBSCRIPTION_TIER_X_PREMIUM: "X Premium",
@@ -15737,7 +15744,7 @@ html.void-cms-picked .void-cms-ghost {
     return (bestSubscription ? PLAN_NAMES[bestSubscription] : void 0) ?? (xSubscriptionType ? X_SUB_NAMES[xSubscriptionType] : void 0) ?? "Free";
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/turbopack/common/subscriptions.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/common/subscriptions.ts
   var COMMERCE_BILLING = "BILLING_SYSTEM_COMMERCE";
   var SubscriptionsApi = findByPropsLazy("useSubscriptions", "getSubscriptionTierName");
   var QueryClientApi = findByPropsLazy("getQueryClient");
@@ -15783,7 +15790,7 @@ html.void-cms-picked .void-cms-ghost {
     return !!tier && tier !== "SUBSCRIPTION_TIER_INVALID";
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/betterSidebar/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterSidebar/index.tsx
   var logger20 = new Logger2("BetterSidebar");
   var cl9 = classNameFactory("void-sidebar-");
   var settings9 = definePluginSettings({
@@ -15933,6 +15940,7 @@ html.void-cms-picked .void-cms-ghost {
   }
   function collapseBotsSection() {
     if (botsUserOverride || !wantBotsCollapsed()) return true;
+    if (isComposerInteractionBusy()) return false;
     const header = botsHeader();
     if (!header) return false;
     if (header.getAttribute("aria-expanded") !== "true") return false;
@@ -15974,7 +15982,7 @@ html.void-cms-picked .void-cms-ghost {
     document.addEventListener("pointerdown", onBotsPointerDown, true);
     collapseBotsSection();
     botsCollapseObserver = new MutationObserver((list2) => {
-      if (mutationsAreEditorOnly(list2)) return;
+      if (shouldIgnoreComposerMutations(list2)) return;
       scheduleBotsCollapse();
     });
     botsCollapseObserver.observe(document.documentElement, { childList: true, subtree: true });
@@ -16002,6 +16010,7 @@ html.void-cms-picked .void-cms-ghost {
     return next?.matches("[data-sidebar=group]") ? next : null;
   }
   function expandChatsSection() {
+    if (isComposerInteractionBusy()) return false;
     const group = chatsGroup();
     if (!group) return false;
     const collapsed = group.querySelector("button[aria-expanded=false]");
@@ -16032,7 +16041,7 @@ html.void-cms-picked .void-cms-ghost {
     tick3();
     if (done) return;
     chatsExpandObserver = new MutationObserver((list2) => {
-      if (mutationsAreEditorOnly(list2)) return;
+      if (shouldIgnoreComposerMutations(list2)) return;
       tick3();
     });
     chatsExpandObserver.observe(document.documentElement, { childList: true, subtree: true });
@@ -16060,6 +16069,7 @@ html.void-cms-picked .void-cms-ghost {
     return null;
   }
   function collapseProjectsSection() {
+    if (isComposerInteractionBusy()) return false;
     const group = projectsGroup();
     if (!group) return false;
     const expanded = group.querySelector("button[aria-expanded=true]");
@@ -16090,7 +16100,7 @@ html.void-cms-picked .void-cms-ghost {
     tick3();
     if (done) return;
     projectsCollapseObserver = new MutationObserver((list2) => {
-      if (mutationsAreEditorOnly(list2)) return;
+      if (shouldIgnoreComposerMutations(list2)) return;
       tick3();
     });
     projectsCollapseObserver.observe(document.documentElement, { childList: true, subtree: true });
@@ -16472,7 +16482,7 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/chatStateFavicons/detect.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/chatStateFavicons/detect.ts
   var EDITOR_SEL = '.tiptap.ProseMirror[contenteditable="true"]';
   var STOP_SELECTORS = [
     'button[aria-label="Stop model response"]',
@@ -16603,7 +16613,7 @@ html.void-cms-picked .void-cms-ghost {
     return token ? `${base}|${token}` : `${base}|draft`;
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/chatStateFavicons/icons.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/chatStateFavicons/icons.ts
   var ICON_STYLES = ["original", "badge", "dot", "hole", "bg"];
   var DEFAULT_STYLE = "hole";
   var STYLE_OPTIONS = [
@@ -16714,7 +16724,7 @@ html.void-cms-picked .void-cms-ghost {
     };
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/chatStateFavicons/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/chatStateFavicons/index.ts
   var logger21 = new Logger2("ChatStateFavicons");
   function hookState(hook3, miss) {
     const get = hook3?.getState;
@@ -17259,7 +17269,7 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/cleaner/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/cleaner/index.ts
   var settings11 = definePluginSettings({
     hideUpgradePlan: {
       type: OptionType.BOOLEAN,
@@ -17453,10 +17463,10 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/cloneChats/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/cloneChats/styles.css
   registerStyle("cloneChats", ".void-clone-icon {\n    width: var(--grok-icon-size, 16px);\n    height: var(--grok-icon-size, 16px);\n    color: var(--fg-secondary, var(--grok-text-secondary));\n    flex-shrink: 0;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/api/ContextMenus.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/api/ContextMenus.tsx
   var menuPrimitivesContext = null;
   function getMenuPrimitivesContext() {
     return menuPrimitivesContext ??= React.createContext(null);
@@ -17473,7 +17483,7 @@ html.void-cms-picked .void-cms-ghost {
   var MenuSubTrigger = makeMenuPrimitive("SubTrigger", DropdownMenuSubTrigger);
   var MenuSubContent = makeMenuPrimitive("SubContent", DropdownMenuSubContent);
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/cloneChats/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/cloneChats/index.tsx
   var logger22 = new Logger2("CloneChats");
   async function cloneChat(conversationId3) {
     const lastResponseId = ResponseStore.useResponseStore.getState().nodesByConversationId[conversationId3]?.at(-1)?.responseId;
@@ -17511,7 +17521,7 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/collapseThoughts/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/collapseThoughts/index.ts
   var settings12 = definePluginSettings({
     collapseSingle: {
       type: OptionType.BOOLEAN,
@@ -17547,10 +17557,10 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/completeToast/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/completeToast/styles.css
   registerStyle("completeToast", ".void-ct-host {\n    contain: layout style;\n    position: fixed;\n    top: 3.5rem;\n    right: 1rem;\n    z-index: 80;\n    width: min(22rem, calc(100vw - 1.5rem));\n}\n\n.void-ct-card {\n    display: flex;\n    align-items: stretch;\n    overflow: hidden;\n    border: 1px solid var(--border-l2);\n    border-radius: 0.75rem;\n    background: var(--surface-l1);\n    animation: void-ct-in 0.18s ease;\n}\n\n.void-ct-card:is(:hover, :focus-within) {\n    background: var(--surface-l2);\n}\n\n.void-ct-main {\n    display: flex;\n    flex: 1;\n    min-width: 0;\n    align-items: center;\n    gap: 0.75rem;\n    padding: 0.75rem 0.25rem 0.75rem 0.85rem;\n    border: none;\n    background: none;\n    color: inherit;\n    text-align: start;\n    cursor: pointer;\n}\n\n.void-ct-icon {\n    flex: none;\n    display: flex;\n    color: var(--fg-primary);\n}\n\n.void-ct-body {\n    display: flex;\n    flex: 1;\n    min-width: 0;\n    flex-direction: column;\n    gap: 0.125rem;\n}\n\n.void-ct-title,\n.void-ct-preview {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.void-ct-title {\n    color: var(--fg-primary);\n    font-size: 0.875rem;\n    font-weight: 600;\n    line-height: 1.3;\n}\n\n.void-ct-preview {\n    color: var(--fg-secondary);\n    font-size: 0.75rem;\n    line-height: 1.35;\n}\n\n.void-ct-x {\n    flex: none;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    width: 2rem;\n    margin: 0.35rem 0.35rem 0.35rem 0;\n    border: none;\n    border-radius: 0.5rem;\n    background: none;\n    color: var(--fg-secondary);\n    cursor: pointer;\n    opacity: 0.7;\n}\n\n.void-ct-x:hover {\n    background: var(--button-ghost-hover);\n    color: var(--fg-primary);\n    opacity: 1;\n}\n\n.void-ct-main:focus-visible,\n.void-ct-x:focus-visible {\n    outline: none;\n    box-shadow: inset 0 0 0 2px var(--fg-primary);\n}\n\n@keyframes void-ct-in {\n    from {\n        opacity: 0;\n        transform: translateY(-0.4rem);\n    }\n\n    to {\n        opacity: 1;\n        transform: translateY(0);\n    }\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .void-ct-card {\n        animation: none;\n    }\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/completeToast/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/completeToast/index.ts
   var logger23 = new Logger2("CompleteToast");
   var cl10 = classNameFactory("void-ct-");
   var HOST = "void-ct-host";
@@ -18419,11 +18429,11 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/composerOpacity/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/composerOpacity/index.ts
   var STYLE_NAME3 = "composerOpacity";
   var SHELL = ".query-bar:not(form[data-composer] .query-bar)";
   var FRAME = "form:not([data-composer]):has(.query-bar),form:not([data-composer]):has(.query-bar)>:first-child";
-  var FRAME_KIDS = "form:not([data-composer]):has(.query-bar)>:first-child>*";
+  var FRAME_KIDS = "form:not([data-composer]):has(.query-bar)>:first-child>*,form:not([data-composer]):has(.query-bar)>:not(:first-child)";
   var BACKDROP = ".chat-input-backdrop,.pointer-events-none.absolute.bottom-0.z-0[class*=bg-gradient-to-t]";
   var RADIUS = "var(--border-t-radius,10rem) var(--border-t-radius,10rem) var(--border-b-radius,10rem) var(--border-b-radius,10rem)";
   var settings14 = definePluginSettings({
@@ -18469,7 +18479,7 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/connectorsFlyout/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/connectorsFlyout/index.tsx
   var logger24 = new Logger2("ConnectorsFlyout");
   var settings15 = definePluginSettings({});
   var NEW_NAME2 = "ConnectorsFlyout";
@@ -18770,7 +18780,7 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/consoleJanitor/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/consoleJanitor/index.ts
   var warnNoop = { match: /console\.warn\(\i\)/, replace: "void 0" };
   var consoleJanitor_default = definePlugin({
     name: "ConsoleJanitor",
@@ -18787,13 +18797,13 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/customGreeting/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/customGreeting/styles.css
   registerStyle("customGreeting", '.void-ph-root {\n    contain: layout;\n}\n\n.void-ph-tabrow {\n    display: flex;\n    align-items: center;\n    gap: 0.5rem;\n}\n\n.void-ph-tabs {\n    flex: 1;\n    min-width: 0;\n    display: flex;\n    gap: 0.25rem;\n    padding: 0.25rem;\n    border: 1px solid var(--border-l2);\n    border-radius: 0.75rem;\n    background: var(--surface-l2);\n}\n\n.void-ph-tab {\n    flex: 1;\n    appearance: none;\n    border: 0;\n    background: transparent;\n    color: var(--fg-secondary);\n    font: inherit;\n    font-size: 0.875rem;\n    font-weight: 500;\n    line-height: 1.25rem;\n    padding: 0.375rem 0.75rem;\n    border-radius: 0.5rem;\n    cursor: pointer;\n}\n\n.void-ph-tab-active {\n    background: var(--surface-l1);\n    color: var(--fg-primary);\n    box-shadow: inset 0 0 0 1px var(--border-l2);\n}\n\n.void-ph-tab:focus-visible {\n    outline: none;\n    box-shadow: inset 0 0 0 2px var(--fg-primary);\n}\n\n.void-ph-hint-pop {\n    z-index: 1000 !important;\n    max-width: min(20rem, calc(100vw - 2rem));\n}\n\n.void-ph-textarea-wrap {\n    border: 1px solid var(--border-l2);\n    border-radius: 0.75rem;\n    background: var(--surface-l2);\n}\n\n.void-ph-textarea-wrap:focus-within {\n    border-color: var(--fg-primary);\n    box-shadow: inset 0 0 0 1px var(--fg-primary);\n}\n\n.void-ph-textarea {\n    width: 100%;\n    min-height: 7.5rem;\n    padding: 0.75rem;\n    background: transparent;\n    border: none;\n    border-radius: 0.75rem;\n    color: var(--fg-primary);\n    font-size: 0.875rem;\n    resize: vertical;\n}\n\n.void-ph-textarea:focus,\n.void-ph-textarea:focus-visible {\n    outline: none;\n    box-shadow: none;\n}\n\nform[data-composer]:not(#void-ph-x):focus-within .tiptap::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p.is-empty::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p.is-editor-empty::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p.is-editor-empty:first-child::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p.is-empty:only-child::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p[data-placeholder]::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p::before,\nform[data-composer]:not(#void-ph-x):focus-within [data-composer-field] p.is-empty::before,\nform[data-composer]:not(#void-ph-x):focus-within [data-composer-field] p.is-editor-empty::before,\nform[data-composer]:not(#void-ph-x):focus-within [data-composer-field] p[data-placeholder]::before,\nform[data-composer]:not(#void-ph-x):focus-within [data-composer-field] p::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p.is-empty::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p.is-editor-empty::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p.is-editor-empty:first-child::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p.is-empty:only-child::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p[data-placeholder]::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p::before,\n.query-bar:not(#void-ph-x):focus-within [data-composer-field] p.is-empty::before,\n.query-bar:not(#void-ph-x):focus-within [data-composer-field] p.is-editor-empty::before,\n.query-bar:not(#void-ph-x):focus-within [data-composer-field] p[data-placeholder]::before,\n.query-bar:not(#void-ph-x):focus-within [data-composer-field] p::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x)::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p.is-empty::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p.is-editor-empty::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p.is-editor-empty:first-child::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p.is-empty:only-child::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p[data-placeholder]::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p::before,\nform[data-composer]:not(#void-ph-x) .ProseMirror-focused p::before,\n.query-bar:not(#void-ph-x) .ProseMirror-focused p::before {\n    content: none !important;\n    visibility: hidden !important;\n    color: transparent !important;\n}\n\nform[data-composer]:not(#void-ph-x):focus-within div.absolute.inset-0.pointer-events-none[aria-hidden="true"],\n.query-bar:not(#void-ph-x):focus-within div.absolute.inset-0.pointer-events-none[aria-hidden="true"] {\n    visibility: hidden !important;\n    opacity: 0 !important;\n}\n\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap p::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap p.is-empty::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap p.is-editor-empty::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap p[data-placeholder]::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] [data-composer-field] p::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap p::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap p.is-empty::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap p.is-editor-empty::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap p[data-placeholder]::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar [data-composer-field] p::before,\nform[data-composer]:not(#void-ph-x) .tiptap:focus::before,\nform[data-composer]:not(#void-ph-x) .tiptap:focus p::before,\nform[data-composer]:not(#void-ph-x) .ProseMirror:focus p::before,\nform[data-composer]:not(#void-ph-x) [contenteditable="true"]:focus p::before,\n.query-bar:not(#void-ph-x) .tiptap:focus::before,\n.query-bar:not(#void-ph-x) .tiptap:focus p::before,\n.query-bar:not(#void-ph-x) .ProseMirror:focus p::before,\n.query-bar:not(#void-ph-x) [contenteditable="true"]:focus p::before {\n    content: none !important;\n    visibility: hidden !important;\n    color: transparent !important;\n}\n\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] div.absolute.inset-0.pointer-events-none[aria-hidden="true"],\nhtml.void-ph-hide:not(#void-ph-x) .query-bar div.absolute.inset-0.pointer-events-none[aria-hidden="true"] {\n    visibility: hidden !important;\n    opacity: 0 !important;\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/customGreeting/placeholderFocus.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/customGreeting/placeholderFocus.css
   registerStyle("placeholderFocus", 'form[data-composer]:not(#void-ph-x):focus-within .tiptap::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p.is-empty::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p.is-editor-empty::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p.is-editor-empty:first-child::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p.is-empty:only-child::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p[data-placeholder]::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p::before,\nform[data-composer]:not(#void-ph-x):focus-within [data-composer-field] p.is-empty::before,\nform[data-composer]:not(#void-ph-x):focus-within [data-composer-field] p.is-editor-empty::before,\nform[data-composer]:not(#void-ph-x):focus-within [data-composer-field] p[data-placeholder]::before,\nform[data-composer]:not(#void-ph-x):focus-within [data-composer-field] p::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p.is-empty::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p.is-editor-empty::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p.is-editor-empty:first-child::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p.is-empty:only-child::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p[data-placeholder]::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p::before,\n.query-bar:not(#void-ph-x):focus-within [data-composer-field] p.is-empty::before,\n.query-bar:not(#void-ph-x):focus-within [data-composer-field] p.is-editor-empty::before,\n.query-bar:not(#void-ph-x):focus-within [data-composer-field] p[data-placeholder]::before,\n.query-bar:not(#void-ph-x):focus-within [data-composer-field] p::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x)::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p.is-empty::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p.is-editor-empty::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p.is-editor-empty:first-child::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p.is-empty:only-child::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p[data-placeholder]::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p::before,\nform[data-composer]:not(#void-ph-x) .ProseMirror-focused p::before,\n.query-bar:not(#void-ph-x) .ProseMirror-focused p::before {\n    content: none !important;\n    visibility: hidden !important;\n    color: transparent !important;\n}\n\nform[data-composer]:not(#void-ph-x):focus-within div.absolute.inset-0.pointer-events-none[aria-hidden="true"],\n.query-bar:not(#void-ph-x):focus-within div.absolute.inset-0.pointer-events-none[aria-hidden="true"] {\n    visibility: hidden !important;\n    opacity: 0 !important;\n}\n\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap p::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap p.is-empty::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap p.is-editor-empty::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap p[data-placeholder]::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] [data-composer-field] p::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap p::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap p.is-empty::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap p.is-editor-empty::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap p[data-placeholder]::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar [data-composer-field] p::before,\nform[data-composer]:not(#void-ph-x) .tiptap:focus::before,\nform[data-composer]:not(#void-ph-x) .tiptap:focus p::before,\nform[data-composer]:not(#void-ph-x) .ProseMirror:focus p::before,\nform[data-composer]:not(#void-ph-x) [contenteditable="true"]:focus p::before,\n.query-bar:not(#void-ph-x) .tiptap:focus::before,\n.query-bar:not(#void-ph-x) .tiptap:focus p::before,\n.query-bar:not(#void-ph-x) .ProseMirror:focus p::before,\n.query-bar:not(#void-ph-x) [contenteditable="true"]:focus p::before {\n    content: none !important;\n    visibility: hidden !important;\n    color: transparent !important;\n}\n\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] div.absolute.inset-0.pointer-events-none[aria-hidden="true"],\nhtml.void-ph-hide:not(#void-ph-x) .query-bar div.absolute.inset-0.pointer-events-none[aria-hidden="true"] {\n    visibility: hidden !important;\n    opacity: 0 !important;\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/customGreeting/clamp.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/customGreeting/clamp.ts
   var ELLIPSIS = "…";
   function tokens(text) {
     return text.trim().split(/\s+/).filter(Boolean);
@@ -18808,7 +18818,7 @@ html.void-cms-picked .void-cms-ghost {
     return ELLIPSIS;
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/customGreeting/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/customGreeting/index.tsx
   var logger25 = new Logger2("CustomGreeting");
   var cl11 = classNameFactory("void-ph-");
   var HERO_STYLE = "placeholderHero";
@@ -19224,6 +19234,7 @@ html.void-cms-picked .void-cms-ghost {
     return node2 instanceof Element && !!node2.closest(INPUT_HOST);
   }
   function syncPlaceholderHide(e3) {
+    if (!started4) return;
     const on2 = e3?.type === "pointerdown" ? composerHideTarget(e3.target) : composerHideTarget(document.activeElement);
     document.documentElement.classList.toggle(HIDE_CLASS2, on2);
   }
@@ -19464,10 +19475,10 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/customInstructions/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/customInstructions/styles.css
   registerStyle("customInstructions", ".void-ci-root {\n    display: flex;\n    flex-direction: column;\n    gap: 0.75rem;\n}\n\n.void-ci-grid {\n    display: grid;\n    grid-template-columns: repeat(2, 1fr);\n    gap: 0.5rem;\n}\n\n.void-ci-card {\n    position: relative;\n    display: flex;\n    width: 100%;\n    align-items: center;\n    gap: 0.625rem;\n    border-radius: 1rem;\n    padding: 0.625rem 0.75rem;\n    height: 3.25rem;\n    color: var(--fg-primary);\n    background: var(--surface-l1);\n    box-shadow: inset 0 0 0 1px var(--border-l1);\n    cursor: pointer;\n}\n\n.void-ci-card:hover {\n    background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n}\n\n.void-ci-card-add {\n    justify-content: center;\n    box-shadow: none;\n    border: 1px dashed var(--border-l1);\n}\n\n.void-ci-avatar {\n    position: relative;\n    flex-shrink: 0;\n}\n\n.void-ci-card-name {\n    display: flex;\n    flex-direction: column;\n    align-items: flex-start;\n    min-width: 0;\n    flex: 1;\n    gap: 0.125rem;\n}\n\n.void-ci-card-name>* {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    max-width: 100%;\n}\n\n.void-ci-card-actions {\n    position: absolute;\n    inset-block: 0;\n    inset-inline-end: 0.5rem;\n    display: flex;\n    align-items: center;\n    gap: 0.125rem;\n    opacity: 0;\n    transition: opacity 0.15s;\n}\n\n.void-ci-card:hover .void-ci-card-actions {\n    opacity: 1;\n}\n\n.void-ci-card:focus-visible {\n    outline: none;\n    box-shadow: inset 0 0 0 2px var(--fg-primary);\n}\n\n.void-ci-card-add:focus-visible {\n    box-shadow: none;\n    border-color: var(--fg-primary);\n}\n\n.void-ci-editor {\n    display: flex;\n    flex-direction: column;\n    gap: 0.5rem;\n}\n\n.void-ci-label {\n    padding-inline: 0.75rem;\n    font-size: 0.875rem;\n    font-weight: 600;\n    color: var(--fg-primary);\n}\n\n.void-ci-input {\n    width: 100%;\n}\n\n.void-ci-textarea-wrap {\n    border: 1px solid var(--border-l2);\n    border-radius: 0.75rem;\n    background: var(--surface-l2);\n}\n\n.void-ci-textarea-wrap:focus-within {\n    border-color: var(--fg-primary);\n    box-shadow: inset 0 0 0 1px var(--fg-primary);\n}\n\n.void-ci-textarea-wrap-error {\n    border-color: var(--fg-danger);\n}\n\n.void-ci-textarea-wrap-error:focus-within {\n    border-color: var(--fg-danger);\n    box-shadow: inset 0 0 0 1px var(--fg-danger);\n}\n\n.void-ci-textarea {\n    width: 100%;\n    min-height: 7.5rem;\n    padding: 0.75rem;\n    background: transparent;\n    border: none;\n    border-radius: 0.75rem;\n    color: var(--fg-primary);\n    font-size: 0.875rem;\n    resize: vertical;\n}\n\n.void-ci-textarea:focus,\n.void-ci-textarea:focus-visible {\n    outline: none;\n    box-shadow: none;\n}\n\n.void-ci-editor-footer {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    padding-inline: 0.25rem;\n}\n\n.void-ci-error-text {\n    color: var(--fg-danger);\n}\n\n.void-ci-menu-item {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.5rem;\n    width: 100%;\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .void-ci-card-actions {\n        transition: none;\n    }\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/customInstructions/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/customInstructions/index.tsx
   var cl12 = classNameFactory("void-ci-");
   var PixelAvatarModule = findByPropsLazy("PixelAvatar");
   var CheckIcon = findExportedComponentLazy("CheckIcon");
@@ -19591,10 +19602,10 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/customSidebarIdentity/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/customSidebarIdentity/styles.css
   registerStyle("customSidebarIdentity", '.void-csi-name {\n    min-width: 0;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    font-weight: 500;\n    line-height: 1.25;\n    color: var(--fg-primary);\n    user-select: none;\n}\n\n.void-sidebar-card > .void-csi-name,\n[data-sidebar="footer"] button .void-csi-name {\n    flex: 1;\n}\n\n.void-csi-hide {\n    display: none !important;\n}\n\nhtml.void-streamer-sidebar-name .void-csi-name {\n    filter: blur(6px);\n    transition: filter 0.2s ease;\n}\n\nhtml.void-streamer-sidebar-name .void-sidebar-card:hover .void-csi-name,\nhtml.void-streamer-sidebar-name [data-sidebar="footer"] button[data-state]:hover .void-csi-name {\n    filter: none;\n}\n\n@media (prefers-reduced-motion: reduce) {\n    html.void-streamer-sidebar-name .void-csi-name {\n        transition: none;\n    }\n}\n\n.void-csi-avatar {\n    display: flex;\n    align-items: center;\n    gap: 0.5rem;\n    min-width: 0;\n}\n\n.void-csi-preview {\n    width: var(--void-csi-avatar-size, 2rem);\n    height: var(--void-csi-avatar-size, 2rem);\n    flex-shrink: 0;\n    border-radius: 999px;\n    object-fit: cover;\n    background: var(--surface-l2);\n}\n\n[data-sidebar="footer"] img[alt="pfp"],\n#app-sidebar footer button[data-account-trigger] img {\n    width: var(--void-csi-avatar-size, 2rem) !important;\n    height: var(--void-csi-avatar-size, 2rem) !important;\n    min-width: var(--void-csi-avatar-size, 2rem) !important;\n    min-height: var(--void-csi-avatar-size, 2rem) !important;\n    max-width: var(--void-csi-avatar-size, 2rem) !important;\n    max-height: var(--void-csi-avatar-size, 2rem) !important;\n    object-fit: cover !important;\n    flex-shrink: 0 !important;\n}\n\n[data-sidebar="footer"] :has(> img[alt="pfp"]:only-child):not(button, .void-sidebar-card),\n#app-sidebar footer button[data-account-trigger] :has(> img:only-child) {\n    width: var(--void-csi-avatar-size, 2rem) !important;\n    height: var(--void-csi-avatar-size, 2rem) !important;\n    min-width: var(--void-csi-avatar-size, 2rem) !important;\n    min-height: var(--void-csi-avatar-size, 2rem) !important;\n    max-width: var(--void-csi-avatar-size, 2rem) !important;\n    max-height: var(--void-csi-avatar-size, 2rem) !important;\n    flex-shrink: 0 !important;\n}\n\n[data-collapsible="icon"] [data-sidebar="footer"] img[alt="pfp"],\n[data-collapsible="icon"] [data-sidebar="footer"] :has(> img[alt="pfp"]:only-child):not(button, .void-sidebar-card) {\n    width: 2rem !important;\n    height: 2rem !important;\n    min-width: 2rem !important;\n    min-height: 2rem !important;\n    max-width: 2rem !important;\n    max-height: 2rem !important;\n}\n\n.void-csi-url {\n    flex: 1;\n    min-width: 0;\n    width: 100%;\n}\n\n.void-csi-crop {\n    min-width: 0;\n}\n\n.void-csi-stage {\n    position: relative;\n    width: 10rem;\n    height: 10rem;\n    flex-shrink: 0;\n    align-self: center;\n    overflow: hidden;\n    border-radius: 999px;\n    cursor: grab;\n    touch-action: none;\n    background: var(--surface-l2);\n    user-select: none;\n}\n\n.void-csi-stage:active {\n    cursor: grabbing;\n}\n\n.void-csi-stage::after {\n    content: "";\n    position: absolute;\n    inset: 0;\n    border-radius: inherit;\n    box-shadow: inset 0 0 0 1px hsl(from var(--fg-primary) h s l / 18%);\n    pointer-events: none;\n}\n\n.void-csi-stage-img {\n    position: absolute;\n    max-width: none;\n    pointer-events: none;\n    user-select: none;\n}\n\n.void-csi-zoom-row {\n    min-width: 0;\n}\n\n.void-csi-zoom {\n    flex: 1;\n    min-width: 0;\n    height: 0.375rem;\n    accent-color: var(--fg-primary);\n}\n\n.void-csi-zoom-val {\n    flex-shrink: 0;\n    min-width: 2.75rem;\n    text-align: right;\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/customSidebarIdentity/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/customSidebarIdentity/index.tsx
   var FOOTER = '[data-sidebar="footer"], #app-sidebar footer';
   var MENU = '[role="menu"]';
   var PFP = 'img[alt="pfp"]';
@@ -20211,10 +20222,10 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/downloadTTS/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/downloadTTS/styles.css
   registerStyle("downloadTTS", ".void-download-tts-spinner {\n    pointer-events: none;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/downloadTTS/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/downloadTTS/index.tsx
   var cl14 = classNameFactory("void-download-tts-");
   var logger26 = new Logger2("DownloadTTS");
   async function fetchAndDownload() {
@@ -20266,7 +20277,7 @@ html.void-cms-picked .void-cms-ghost {
     _renderDownloadButton: ErrorBoundary3.wrap(DownloadButton)
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/errorPageRetry/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/errorPageRetry/index.ts
   var logger27 = new Logger2("ErrorPageRetry");
   var STORE = "void-epr";
   var STALE_MS = 5 * 60 * 1e3;
@@ -20402,10 +20413,10 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/experiments/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/experiments/styles.css
   registerStyle("experiments", ".void-experiments-section {\n    padding: 0 1.25rem;\n}\n\n.void-experiments-modified {\n    margin-left: 0.375rem;\n    color: var(--fg-warning);\n}\n\n.void-experiments-warning {\n    margin: 0 1.25rem;\n    padding: 0.625rem 0.75rem;\n    border-radius: 0.5rem;\n    background: hsl(from var(--fg-warning) h s l / 12%);\n    border-color: hsl(from var(--fg-warning) h s l / 40%);\n    color: var(--fg-warning);\n}\n\n.void-experiments-warning-text {\n    color: inherit;\n    line-height: 1.5;\n}\n\n.void-experiments-clear-btn {\n    flex-shrink: 0;\n    border-color: hsl(from var(--fg-warning) h s l / 40%);\n    color: var(--fg-warning);\n}\n\n.void-experiments-search-input {\n    flex: 1;\n}\n\n.void-experiments-filter-select {\n    width: 7rem;\n}\n\n.void-experiments-empty {\n    text-align: center;\n    padding: 2rem;\n}\n\n.void-experiments-badge {\n    margin-left: 0.375rem;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/experiments/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/experiments/index.tsx
   var cl15 = classNameFactory("void-experiments-");
   var NEW_FLAG_TTL = 24 * 60 * 60 * 1e3;
   var settings20 = definePluginSettings({
@@ -20631,10 +20642,10 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/exportChat/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/exportChat/styles.css
   registerStyle("exportChat", ".void-export-icon {\n    width: var(--grok-icon-size, 16px);\n    height: var(--grok-icon-size, 16px);\n    color: var(--fg-secondary, var(--grok-text-secondary));\n    flex-shrink: 0;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/exportChat/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/exportChat/index.tsx
   var logger28 = new Logger2("ExportChat");
   function buildExportMessage(r3) {
     return {
@@ -20799,7 +20810,7 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/_core/fixChrome.chrome/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/_core/fixChrome.chrome/index.ts
   var fixChrome_default = definePlugin({
     name: "FixChrome",
     icon: ChromiumIcon,
@@ -20818,7 +20829,7 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/incognito/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/incognito/index.ts
   var store = () => SettingsStore2.useSettingsStore.getState();
   var unsubscribe = null;
   function enforce2() {
@@ -20842,10 +20853,10 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/inputHistory/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/inputHistory/styles.css
   registerStyle("inputHistory", ".void-ih-hud {\n    contain: content;\n    position: fixed;\n    z-index: 2147483646;\n    display: flex;\n    align-items: center;\n    gap: 0.125rem;\n    padding: 0.25rem 0.5rem;\n    border: 1px solid var(--border-l2);\n    border-radius: 0.5rem;\n    background: var(--surface-l2);\n    color: var(--fg-secondary);\n    font-size: 0.75rem;\n    font-variant-numeric: tabular-nums;\n    line-height: 1.2;\n    pointer-events: none;\n    opacity: 0;\n    transform: translate(-50%, -100%);\n    transition: opacity 0.12s ease;\n}\n\n.void-ih-hud-on {\n    opacity: 1;\n}\n\n.void-ih-hud-on :is(.void-ih-hud-count, .void-ih-hud-x) {\n    pointer-events: auto;\n    cursor: pointer;\n}\n\n.void-ih-hud-count,\n.void-ih-hud-x {\n    margin: 0;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    color: inherit;\n    font: inherit;\n    font-variant-numeric: inherit;\n    line-height: inherit;\n}\n\n.void-ih-hud-x {\n    width: 0.875rem;\n    font-size: 0.875rem;\n    line-height: 1;\n}\n\n.void-ih-hud-count:hover,\n.void-ih-hud-x:hover {\n    color: var(--fg-primary);\n}\n\n.void-ih-hud-count:focus-visible,\n.void-ih-hud-x:focus-visible {\n    outline: 1px solid var(--fg-primary);\n    outline-offset: 1px;\n}\n\n.void-ih-panel {\n    min-width: 0;\n}\n\n.void-ih-toolbar {\n    flex-shrink: 0;\n    min-width: 0;\n}\n\n.void-ih-search {\n    width: 100%;\n    min-width: 0;\n}\n\n.void-ih-meta {\n    min-width: 0;\n}\n\n.void-ih-count {\n    margin: 0;\n    flex: 1;\n    min-width: 0;\n    color: var(--fg-secondary);\n    font-variant-numeric: tabular-nums;\n    white-space: nowrap;\n}\n\n.void-ih-empty {\n    margin: 0;\n    color: var(--fg-tertiary);\n}\n\n.void-ih-list {\n    display: flex;\n    flex-direction: column;\n    gap: 0.25rem;\n    min-width: 0;\n    max-height: min(18rem, 40vh);\n    overflow: auto;\n    overscroll-behavior: contain;\n    scrollbar-width: thin;\n    scrollbar-color: hsl(from var(--border-l2) h s l / 80%) transparent;\n}\n\n.void-ih-list-picker {\n    max-height: min(24rem, 55vh);\n}\n\n.void-ih-item {\n    display: grid;\n    grid-template-columns: 3ch minmax(0, 1fr) auto;\n    align-items: center;\n    gap: 0.375rem;\n    width: 100%;\n    padding: 0.28rem 0.5rem;\n    border: 1px solid transparent;\n    border-radius: 0.5rem;\n}\n\n.void-ih-item:hover {\n    background: var(--surface-l2);\n    border-color: hsl(from var(--border-l2) h s l / 45%);\n}\n\n.void-ih-item-on {\n    align-items: start;\n    background: var(--surface-l2);\n    border-color: hsl(from var(--border-l2) h s l / 60%);\n}\n\n.void-ih-list-picker .void-ih-item {\n    grid-template-columns: max-content minmax(0, 1fr) auto;\n    gap: 0.35rem;\n    padding-inline: 0 0.35rem;\n}\n\n.void-ih-index {\n    min-width: 0;\n    color: var(--fg-tertiary);\n    font-size: 0.75rem;\n    font-variant-numeric: tabular-nums;\n    line-height: 1.45;\n    text-align: right;\n}\n\n.void-ih-list-picker .void-ih-index {\n    min-width: 2ch;\n    text-align: start;\n}\n\n.void-ih-item-live {\n    border-color: hsl(from var(--fg-primary) h s l / 45%);\n}\n\n.void-ih-item-live .void-ih-index {\n    color: var(--fg-primary);\n}\n\n.void-ih-item-on .void-ih-index {\n    padding-top: 0.1rem;\n}\n\n.void-ih-main {\n    min-width: 0;\n    cursor: pointer;\n}\n\n.void-ih-main:focus-visible {\n    outline: none;\n    border-radius: 0.25rem;\n    box-shadow: inset 0 0 0 1px var(--fg-primary);\n}\n\n.void-ih-body {\n    display: block;\n    white-space: pre-wrap;\n    overflow-wrap: anywhere;\n    color: var(--fg-primary);\n    font-size: 0.8125rem;\n    line-height: 1.45;\n}\n\n.void-ih-clamp {\n    display: -webkit-box;\n    -webkit-box-orient: vertical;\n    -webkit-line-clamp: 1;\n    overflow: hidden;\n}\n\n.void-ih-list-picker .void-ih-clamp {\n    display: block;\n    overflow-wrap: normal;\n    word-break: normal;\n    white-space: nowrap;\n    text-overflow: ellipsis;\n}\n\n.void-ih-item-on .void-ih-body {\n    max-height: 8rem;\n    overflow: auto;\n    overscroll-behavior: contain;\n    scrollbar-width: thin;\n}\n\n.void-ih-actions {\n    display: flex;\n    flex-shrink: 0;\n    gap: 0.125rem;\n}\n\n.void-ih-actions :is(button) {\n    width: 1.5rem;\n    height: 1.5rem;\n    min-width: 1.5rem;\n    min-height: 1.5rem;\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .void-ih-hud {\n        transition: none;\n    }\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/sites/grok/shims/api/Modals.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/shims/api/Modals.ts
   function openModal(render, options) {
     return U3.openModal(render, options);
   }
@@ -20853,10 +20864,10 @@ html.void-cms-picked .void-cms-ghost {
     return U3.closeModal(key);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/components/settings/shared.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/settings/shared.css
   registerStyle("shared", "/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-dialog-content {\n    width: 32rem;\n    max-width: calc(100vw - 2rem);\n    max-height: calc(100vh - 2rem);\n    padding: 1.5rem;\n    border-radius: 1rem;\n    border: 1px solid var(--border-l1);\n    background: var(--surface-l1);\n    display: flex;\n    flex-direction: column;\n    gap: 1rem;\n    overflow: hidden;\n}\n\n.void-dialog-content-sm {\n    width: 28rem;\n}\n\n.void-dialog-content-md {\n    width: 32rem;\n}\n\n.void-dialog-content-lg {\n    width: 37.5rem;\n    min-height: 26.25rem;\n}\n\n.void-dialog-overlay-nested {\n    background: transparent;\n}\n\n.void-dialog-close {\n    position: absolute;\n    right: 1rem;\n    top: 1rem;\n    z-index: 10;\n}\n\n.void-dialog-header {\n    text-align: left;\n    padding-right: 2.5rem;\n}\n\n.void-dialog-footer {\n    justify-content: flex-end;\n    gap: 0.5rem;\n    margin-top: auto;\n}\n\n.void-search-bar-input {\n    flex: 1;\n    min-width: 0;\n}\n\n.void-search-bar-select {\n    width: 7.5rem;\n}\n\n.void-tab-root {\n    padding: 0 1.25rem;\n}\n\n.void-tab-empty {\n    text-align: center;\n    padding: 2rem 0;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/components/settings/tabs/VoidPPDialogShell.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/settings/tabs/VoidPPDialogShell.tsx
   function VoidPPDialogShell({ title, subtitle, onClose, children, size = "md", nested }) {
     return /* @__PURE__ */ h(Dialog, { open: true, onOpenChange: (v3) => {
       if (!v3) onClose();
@@ -20873,7 +20884,7 @@ html.void-cms-picked .void-cms-ghost {
     ));
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/inputHistory/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/inputHistory/index.tsx
   var logger29 = new Logger2("InputHistory");
   var cl16 = classNameFactory("void-ih-");
   var COMPOSER = ":is(.query-bar, form[data-composer])";
@@ -21975,10 +21986,10 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/messageStars/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/messageStars/styles.css
   registerStyle("messageStars", '/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-bn-tick.void-bn-tick-star::after {\n    background: #ff7a17;\n}\n\n.void-bn-tick.void-bn-tick-star.void-bn-current::after {\n    width: 1.25rem;\n    background: #ff7a17;\n}\n\n.void-bn-tick.void-bn-tick-live.void-bn-tick-star::after,\n.void-bn-tick.void-bn-tick-live.void-bn-tick-star.void-bn-current::after {\n    background: none;\n    border-top-color: #ff7a17;\n}\n\n.void-bn-item.void-bn-item-star::after {\n    content: "";\n    flex: none;\n    width: 0.4rem;\n    height: 0.4rem;\n    margin-inline-start: auto;\n    border-radius: 999px;\n    background: #ff7a17;\n}\n\n.void-stars-bubble,\n.void-stars-toggle,\n.void-stars-jump,\n.void-stars-unstar {\n    border: 0;\n    background: transparent;\n    color: inherit;\n    font: inherit;\n    cursor: pointer;\n}\n\n.void-stars-bar {\n    position: relative;\n    overflow: visible;\n}\n\n.void-stars-bubble {\n    position: static;\n    display: inline-flex;\n    flex: none;\n    align-items: center;\n    justify-content: center;\n    margin: 0;\n    padding: 0;\n    border-radius: 999px;\n    color: var(--fg-secondary);\n}\n\n.void-stars-toggle {\n    display: inline-flex;\n    flex: none;\n    align-items: center;\n    justify-content: center;\n    width: 1.75rem;\n    height: 1.75rem;\n    margin: 0;\n    padding: 0;\n    border-radius: 999px;\n    color: var(--fg-tertiary);\n    pointer-events: auto;\n}\n\n.void-stars-toggle.void-stars-float {\n    position: fixed;\n    z-index: 70;\n}\n\n.void-stars-toggle.void-stars-docked {\n    position: relative;\n    z-index: 2;\n    align-self: center;\n}\n\n.void-stars-toggle.void-stars-docked::after {\n    content: "";\n    position: absolute;\n    left: -4px;\n    right: -4px;\n    top: 100%;\n    height: 10px;\n}\n\n.void-stars-toggle.void-stars-docked.void-stars-open::before {\n    content: "";\n    position: absolute;\n    left: -4px;\n    right: -4px;\n    bottom: 100%;\n    height: 10px;\n}\n\n.void-stars-toggle.void-stars-open {\n    color: #ff7a17;\n}\n\n.void-stars-bubble.void-stars-on,\n.void-stars-toggle.void-stars-here {\n    color: #ff7a17;\n    background: rgb(255 122 23 / 14%);\n}\n\n.void-stars-bubble:hover,\n.void-stars-bubble:focus-visible,\n.void-stars-toggle:hover,\n.void-stars-toggle:focus-visible {\n    background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n    color: var(--fg-primary);\n}\n\n.void-stars-bubble.void-stars-on:hover,\n.void-stars-bubble.void-stars-on:focus-visible,\n.void-stars-toggle.void-stars-here:hover,\n.void-stars-toggle.void-stars-here:focus-visible {\n    color: #ff7a17;\n    background: rgb(255 122 23 / 22%);\n}\n\n.void-stars-panel {\n    position: fixed;\n    z-index: 80;\n    box-sizing: border-box;\n    width: min(18rem, 70vw);\n    overflow: auto;\n    padding: 0.375rem;\n    border: 1px solid var(--border-l1);\n    border-radius: 0.75rem;\n    background: var(--surface-l1);\n    color: var(--fg-primary);\n    pointer-events: auto;\n    scrollbar-width: thin;\n}\n\n.void-stars-head {\n    display: flex;\n    align-items: center;\n    gap: 0.375rem;\n    padding: 0.3rem 0.5rem 0.15rem;\n    color: var(--fg-secondary);\n    font-size: 0.75rem;\n    line-height: 1.3;\n    letter-spacing: -0.1px;\n}\n\n.void-stars-mark {\n    flex: none;\n    color: #ff7a17;\n}\n\n.void-stars-body {\n    display: flex;\n    flex-direction: column;\n    gap: 0.125rem;\n    overflow: auto;\n}\n\n.void-stars-sub {\n    padding: 0.35rem 0.5rem 0.05rem;\n    overflow: hidden;\n    color: var(--fg-tertiary);\n    font-size: 0.6875rem;\n    line-height: 1.3;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.void-stars-row {\n    display: flex;\n    align-items: center;\n    gap: 0.25rem;\n    min-width: 0;\n    border-radius: 0.5rem;\n}\n\n.void-stars-row:hover,\n.void-stars-row:focus-within {\n    background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n}\n\n.void-stars-jump {\n    display: flex;\n    flex: 1;\n    align-items: center;\n    gap: 0.375rem;\n    min-width: 0;\n    padding: 0.3rem 0.25rem 0.3rem 0.5rem;\n    color: var(--fg-primary);\n    font-size: 0.8125rem;\n    line-height: 1.3;\n    text-align: start;\n}\n\n.void-stars-role {\n    flex: none;\n    color: var(--fg-tertiary);\n    font-size: 0.6875rem;\n    line-height: 1.2;\n}\n\n.void-stars-snip {\n    overflow: hidden;\n    min-width: 0;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.void-stars-unstar {\n    display: flex;\n    flex: none;\n    align-items: center;\n    justify-content: center;\n    width: 1.5rem;\n    height: 1.5rem;\n    margin-inline-end: 0.15rem;\n    padding: 0;\n    border-radius: 0.375rem;\n    color: #ff7a17;\n}\n\n.void-stars-unstar:hover,\n.void-stars-unstar:focus-visible {\n    background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n}\n\n.void-stars-missing .void-stars-jump {\n    color: var(--fg-tertiary);\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .void-bn-tick.void-bn-tick-star::after {\n        transition: none;\n    }\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/messageStars/anchor.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/messageStars/anchor.ts
   var MORE_RE = /^(more|更多|conversation actions|对话操作|会话操作)$/i;
   var SHARE_RE = /^(create share link|share project)$/i;
   var PANEL_RE = /\bright pane(?:l)?\b|\bhide pane\b|右侧(面板|栏)|隐藏(面板|栏|窗格)/i;
@@ -22020,7 +22031,7 @@ html.void-cms-picked .void-cms-ghost {
     return best ? best.index : -1;
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/messageStars/model.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/messageStars/model.ts
   var SNIPPET_MAX = 60;
   function starKey(conversationId3, messageId) {
     return `${conversationId3}:${messageId}`;
@@ -22111,7 +22122,7 @@ html.void-cms-picked .void-cms-ghost {
     return list2.filter((star) => star.conversationId === cid);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/messageStars/store.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/messageStars/store.ts
   var logger30 = new Logger2("MessageStars");
   var DB_KEY2 = "message-stars:v1";
   var LOCAL_ACCOUNT2 = "local";
@@ -22262,7 +22273,7 @@ html.void-cms-picked .void-cms-ghost {
     void readIntoMemory();
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/messageStars/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/messageStars/index.tsx
   var logger31 = new Logger2("MessageStars");
   var JUMP_SYM2 = Symbol.for("voidpp.betterNavigator.jump");
   var PENDING_MS2 = 8e3;
@@ -23135,10 +23146,10 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/messageTimestamps/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/messageTimestamps/styles.css
   registerStyle("messageTimestamps", ".void-timestamp {\n    margin-bottom: 0.125rem;\n}\n\n@media print {\n    .void-timestamp {\n        display: none;\n    }\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/messageTimestamps/time.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/messageTimestamps/time.ts
   var FRESH_MS = 2 * 60 * 1e3;
   var BORROW_MS = 1e3;
   var MIN_MS = Date.UTC(2020, 0, 1);
@@ -23379,7 +23390,7 @@ html.void-cms-picked .void-cms-ghost {
     for (const child of Object.values(rec)) collectRecords(child, depth + 1, out, seen);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/messageTimestamps/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/messageTimestamps/index.tsx
   var logger32 = new Logger2("MessageTimestamps");
   var STAMP_MAX = 5e3;
   var RESPONSE_URL = /\/(?:load-responses|share_links|response-node)(?:\/|\?|$)/i;
@@ -23856,7 +23867,7 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/noBuildStarters/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/noBuildStarters/index.ts
   var noBuildStarters_default = definePlugin({
     name: "NoBuildStarters",
     icon: LightbulbIcon,
@@ -23896,7 +23907,7 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/noComposerSuggestions/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/noComposerSuggestions/index.ts
   var STYLE_NAME4 = "noComposerSuggestions";
   var CSS2 = `
 [data-slot="composer-suggestions"],
@@ -23919,7 +23930,7 @@ div:has(> [data-slot="composer-suggestions"]:only-child):not(:has(form, [data-co
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/noDictation/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/noDictation/index.ts
   var STYLE_NAME5 = "noDictation";
   var REFINEMENT_MARK = "void-no-dictation-refinement";
   var BUTTON_CSS = `
@@ -23983,7 +23994,7 @@ div[style*="filter: blur"]:has(> .h-10.w-10.rounded-full.shrink-0:only-child but
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/noGrokBot/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/noGrokBot/index.ts
   var STYLE_NAME6 = "noGrokBot";
   var CSS3 = `
 #grok-bot-nav-button,
@@ -24004,7 +24015,7 @@ span:has(> a[aria-label="Download Grok Bot"]:only-child),
 span:has(> button[aria-label="Open Grok Bot"]:only-child),
 span:has(> button[aria-label="Download Grok Bot"]:only-child),
 span:has(> button[aria-label^="Get Grok Bot"]:only-child),
-span:has(> [aria-label*="Grok Bot"]:only-child) {
+#promo-portal span:has(> [aria-label*="Grok Bot"]:only-child) {
     display: none !important;
 }
 `;
@@ -24023,7 +24034,7 @@ span:has(> [aria-label*="Grok Bot"]:only-child) {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/noMergeSubscription/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/noMergeSubscription/index.ts
   var STYLE_NAME7 = "noMergeSubscription";
   var CARD = [
     '[role="region"][data-slot="card"][aria-label*="ultimate AI subscription"]',
@@ -24062,7 +24073,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/noShareLink/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/noShareLink/index.ts
   var STYLE_NAME8 = "noShareLink";
   var settings25 = definePluginSettings({
     hideShareProject: {
@@ -24081,8 +24092,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     if (settings25.store.hideShareProject) {
       rules.push('button[aria-label="Share Project"]{display:none!important}');
       rules.push('[role="menuitem"]:has(use[href="#icon-md-share"],use[href="#icon-sm-share"],use[href="#icon-xs-share"]){display:none!important}');
-      rules.push('[role="menuitem"]:has(use[href="#icon-md-share"],use[href="#icon-sm-share"],use[href="#icon-xs-share"]) + [role="separator"]{display:none!important}');
-      rules.push('[role="separator"]:has(+ [role="menuitem"]:has(use[href="#icon-md-share"],use[href="#icon-sm-share"],use[href="#icon-xs-share"])){display:none!important}');
+      rules.push('[role="separator"] + [role="menuitem"]:has(use[href="#icon-md-share"],use[href="#icon-sm-share"],use[href="#icon-xs-share"]) + [role="separator"]{display:none!important}');
     }
     if (settings25.store.hideCreateShareLink) {
       rules.push('button[aria-label="Create share link"]{display:none!important}');
@@ -24104,7 +24114,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/noSidebarIdentity/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/noSidebarIdentity/index.ts
   var STYLE_NAME9 = "noSidebarIdentity";
   var FOOTER2 = '[data-sidebar="footer"], #app-sidebar footer';
   var STACK = `${FOOTER2} button[data-slot="button"] div.flex.flex-col.items-start.min-w-0.text-left`;
@@ -24114,8 +24124,8 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var ACCOUNT_NAME = `${ACCOUNT_BTN2} :has(> img) + span`;
   var MENU_EMAIL = '[role="menu"] [class*="max-w-[400px]"].truncate';
   var MENU_EMAIL_LABEL = '[role="menu"] :has(> [class*="max-w-[400px]"].truncate:only-child):not(:has([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"]))';
-  var MENU_EMAIL_ROW = '[role="menu"] > :has([class*="max-w-[400px]"].truncate):not(:has([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"]))';
-  var MENU_IDENTITY_GROUP = '[role="menu"] [role="group"]:not(:has([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"]))';
+  var MENU_EMAIL_ROW = '[role="menu"] > :has(> [class*="max-w-[400px]"].truncate:only-child, > :only-child > [class*="max-w-[400px]"].truncate:only-child):not(:has([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"]))';
+  var MENU_IDENTITY_GROUP = '[role="menu"] > [role="group"]:first-child:not(:has([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],button,a,input,[role="switch"],[role="slider"],[role="tab"],[role="option"]))';
   var MENU_EMAIL_DESKTOP = `${MENU_IDENTITY_GROUP} span + span`;
   var MENU_NAME_DESKTOP = `${MENU_IDENTITY_GROUP} span > span:first-child`;
   var MENU_CSI_NAME = '[role="menu"] .void-csi-name';
@@ -24187,7 +24197,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/_core/noTelemetry/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/_core/noTelemetry/index.ts
   var METRIC = "/api/log_metric";
   var LAZY_SESSION_STUB = '({K:()=>({}),g(){},V:()=>()=>{},W(){},R(){},default:{track(){},people:{set(){}},get_config:()=>""},o:e=>e,f(){},X(){},y(){},logXaiEvent(){},trackLegacy(){},B(){}})';
   var noTelemetry_default = definePlugin({
@@ -24313,7 +24323,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/oneko/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/oneko/index.ts
   var ONEKO_GIF = "https://raw.githubusercontent.com/adryd325/oneko.js/14bab15a755d0e35cd4ae19c931d96d306f99f42/oneko.gif";
   var ONEKO_SCRIPT = '(function oneko(){const nekoEl=document.createElement("div");let nekoPosX=32,nekoPosY=32,mousePosX=0,mousePosY=0,frameCount=0,idleTime=0,idleAnimation=null,idleAnimationFrame=0;const nekoSpeed=10;const spriteSets={idle:[[-3,-3]],alert:[[-7,-3]],scratchSelf:[[-5,0],[-6,0],[-7,0]],scratchWallN:[[0,0],[0,-1]],scratchWallS:[[-7,-1],[-6,-2]],scratchWallE:[[-2,-2],[-2,-3]],scratchWallW:[[-4,0],[-4,-1]],tired:[[-3,-2]],sleeping:[[-2,0],[-2,-1]],N:[[-1,-2],[-1,-3]],NE:[[0,-2],[0,-3]],E:[[-3,0],[-3,-1]],SE:[[-5,-1],[-5,-2]],S:[[-6,-3],[-7,-2]],SW:[[-5,-3],[-6,-1]],W:[[-4,-2],[-4,-3]],NW:[[-1,0],[-1,-1]]};function init(){nekoEl.id="oneko";nekoEl.ariaHidden=true;nekoEl.style.width="32px";nekoEl.style.height="32px";nekoEl.style.position="fixed";nekoEl.style.pointerEvents="none";nekoEl.style.imageRendering="pixelated";nekoEl.style.left=nekoPosX-16+"px";nekoEl.style.top=nekoPosY-16+"px";nekoEl.style.zIndex=2147483647;nekoEl.style.backgroundImage="url(ONEKO_GIF_URL)";document.body.appendChild(nekoEl);document.addEventListener("mousemove",function(e){mousePosX=e.clientX;mousePosY=e.clientY});window.requestAnimationFrame(onAnimationFrame)}let lastFrameTimestamp;function onAnimationFrame(timestamp){if(!nekoEl.isConnected)return;if(!lastFrameTimestamp)lastFrameTimestamp=timestamp;if(timestamp-lastFrameTimestamp>100){lastFrameTimestamp=timestamp;frame()}window.requestAnimationFrame(onAnimationFrame)}function setSprite(name,frame){const sprite=spriteSets[name][frame%spriteSets[name].length];nekoEl.style.backgroundPosition=sprite[0]*32+"px "+sprite[1]*32+"px"}function resetIdleAnimation(){idleAnimation=null;idleAnimationFrame=0}function idle(){idleTime+=1;if(idleTime>10&&Math.floor(Math.random()*200)==0&&idleAnimation==null){let a=["sleeping","scratchSelf"];if(nekoPosX<32)a.push("scratchWallW");if(nekoPosY<32)a.push("scratchWallN");if(nekoPosX>window.innerWidth-32)a.push("scratchWallE");if(nekoPosY>window.innerHeight-32)a.push("scratchWallS");idleAnimation=a[Math.floor(Math.random()*a.length)]}switch(idleAnimation){case"sleeping":if(idleAnimationFrame<8){setSprite("tired",0);break}setSprite("sleeping",Math.floor(idleAnimationFrame/4));if(idleAnimationFrame>192)resetIdleAnimation();break;case"scratchWallN":case"scratchWallS":case"scratchWallE":case"scratchWallW":case"scratchSelf":setSprite(idleAnimation,idleAnimationFrame);if(idleAnimationFrame>9)resetIdleAnimation();break;default:setSprite("idle",0);return}idleAnimationFrame+=1}function frame(){frameCount+=1;const diffX=nekoPosX-mousePosX;const diffY=nekoPosY-mousePosY;const distance=Math.sqrt(diffX**2+diffY**2);if(distance<nekoSpeed||distance<48){idle();return}idleAnimation=null;idleAnimationFrame=0;if(idleTime>1){setSprite("alert",0);idleTime=Math.min(idleTime,7);idleTime-=1;return}let direction;direction=diffY/distance>0.5?"N":"";direction+=diffY/distance<-0.5?"S":"";direction+=diffX/distance>0.5?"W":"";direction+=diffX/distance<-0.5?"E":"";setSprite(direction,frameCount);nekoPosX-=(diffX/distance)*nekoSpeed;nekoPosY-=(diffY/distance)*nekoSpeed;nekoPosX=Math.min(Math.max(16,nekoPosX),window.innerWidth-16);nekoPosY=Math.min(Math.max(16,nekoPosY),window.innerHeight-16);nekoEl.style.left=nekoPosX-16+"px";nekoEl.style.top=nekoPosY-16+"px"}init()})();';
   var oneko_default = definePlugin({
@@ -24335,7 +24345,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/projectHubRecent/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/projectHubRecent/index.ts
   var projectHubRecent_default = definePlugin({
     name: "ProjectHubRecent",
     icon: HistoryIcon,
@@ -24357,10 +24367,10 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/recentTopics/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/recentTopics/styles.css
   registerStyle("recentTopics", '.void-rt-root,\n.void-rt-root:popover-open {\n    isolation: isolate;\n    position: fixed !important;\n    inset: 0 !important;\n    z-index: 2147483647 !important;\n    display: block !important;\n    width: 100vw !important;\n    height: 100dvh !important;\n    max-width: none !important;\n    max-height: none !important;\n    margin: 0 !important;\n    padding: 0 !important;\n    overflow: hidden !important;\n    border: none !important;\n    background: transparent !important;\n    color: inherit;\n    pointer-events: auto !important;\n}\n\n.void-rt-root::backdrop {\n    background: transparent;\n}\n\nhtml.void-rt-open [data-sidebar="sidebar"],\nhtml.void-rt-open [data-sidebar="gap"] {\n    z-index: 0 !important;\n}\n\n.void-rt-panel,\n.void-rt-card,\n.void-rt-meta,\n.void-rt-name,\n.void-rt-host,\n.void-rt-empty {\n    font-family: inherit;\n    letter-spacing: inherit;\n}\n\n.void-rt-panel,\n.void-rt-panel * {\n    box-sizing: border-box;\n}\n\n.void-rt-panel {\n    --void-rt-accent: var(--fg-primary);\n    --void-rt-card-width: clamp(136px, calc((100vw - 68px) / 5), 204px);\n    --void-rt-gap: 8px;\n    --void-rt-padding-panel: 12px;\n    --void-rt-padding-card: 8px;\n    --void-rt-border-card: 1px;\n    --void-rt-radius-panel: 16px;\n    --void-rt-radius-card: calc(var(--void-rt-radius-panel) - var(--void-rt-padding-panel));\n    --void-rt-radius-thumb: calc(var(--void-rt-radius-card) - var(--void-rt-padding-card) - var(--void-rt-border-card));\n    --void-rt-radius-icon: 8px;\n    --void-rt-radius-title-icon: 8px;\n    --void-rt-meta-inline-padding: 4px;\n    --void-rt-motion-card: 180ms cubic-bezier(0.22, 1, 0.36, 1);\n    --void-rt-motion-cover: 220ms cubic-bezier(0.22, 1, 0.36, 1);\n    --void-rt-thumb-stroke-inset: -0.5px;\n    --void-rt-thumb-stroke-radius-offset: 0.5px;\n    --void-rt-thumb-stroke-color: var(--border-l2);\n    --void-rt-title-icon-size: 16px;\n    --void-rt-title-icon-gap: 4px;\n\n    all: unset;\n    color-scheme: inherit;\n    position: absolute;\n    left: 50%;\n    top: 50%;\n    transform: translate3d(-50%, -50%, 0);\n    transform-origin: center center;\n    z-index: 1;\n    display: block;\n    width: fit-content;\n    max-width: calc(100vw - 24px);\n    overflow: auto hidden;\n    scrollbar-width: none;\n    color: var(--fg-primary);\n    background: var(--surface-l2);\n    border: 1px solid var(--border-l1);\n    border-radius: var(--void-rt-radius-panel);\n    box-shadow: 0 4px 16px hsl(var(--black) / 12%);\n    padding: var(--void-rt-padding-panel);\n    pointer-events: auto;\n    opacity: 0;\n    transition: opacity 90ms ease;\n    will-change: opacity;\n}\n\n.void-rt-panel::-webkit-scrollbar {\n    display: none;\n}\n\n.void-rt-panel[data-visible="true"] {\n    opacity: 1;\n}\n\n.void-rt-list {\n    display: grid;\n    grid-template-columns: repeat(var(--void-rt-count, 5), var(--void-rt-card-width));\n    gap: var(--void-rt-gap);\n    width: max-content;\n    max-width: 100%;\n    padding: 2px;\n}\n\n.void-rt-card {\n    all: unset;\n    box-sizing: border-box;\n    width: var(--void-rt-card-width);\n    min-width: var(--void-rt-card-width);\n    max-width: var(--void-rt-card-width);\n    display: flex;\n    flex-direction: column;\n    gap: 8px;\n    border-radius: var(--void-rt-radius-card);\n    border: var(--void-rt-border-card) solid transparent;\n    outline: 0;\n    background: transparent;\n    padding: var(--void-rt-padding-card);\n    color: var(--fg-primary);\n    cursor: pointer;\n    box-shadow: none;\n    transition:\n        border-color 140ms ease,\n        box-shadow var(--void-rt-motion-card);\n}\n\n.void-rt-card[data-active="true"] {\n    z-index: 1;\n    border-color: color-mix(in srgb, var(--void-rt-card-accent, var(--void-rt-accent)) 82%, var(--border-l2));\n    background: transparent;\n    box-shadow:\n        0 0 0 1px color-mix(in srgb, var(--void-rt-card-accent, var(--void-rt-accent)) 55%, transparent);\n}\n\n.void-rt-card:focus-visible {\n    border-color: color-mix(in srgb, var(--void-rt-card-accent, var(--void-rt-accent)) 88%, var(--border-l2));\n    box-shadow:\n        0 0 0 1px color-mix(in srgb, var(--void-rt-card-accent, var(--void-rt-accent)) 60%, transparent);\n}\n\n.void-rt-thumb {\n    position: relative;\n    width: 100%;\n    aspect-ratio: 16 / 9;\n    overflow: hidden;\n    border-radius: var(--void-rt-radius-thumb);\n    background: color-mix(in srgb, var(--void-rt-card-accent, var(--void-rt-accent)) 14%, var(--surface-l1));\n}\n\n.void-rt-thumb::after {\n    content: "";\n    position: absolute;\n    inset: var(--void-rt-thumb-stroke-inset);\n    z-index: 2;\n    border-radius: calc(var(--void-rt-radius-thumb) + var(--void-rt-thumb-stroke-radius-offset));\n    box-sizing: border-box;\n    border: 1px solid var(--void-rt-thumb-stroke-color);\n    box-shadow: none;\n    pointer-events: none;\n}\n\n.void-rt-shot {\n    position: absolute;\n    inset: 0;\n    z-index: 1;\n    overflow: hidden;\n    pointer-events: none;\n    user-select: none;\n}\n\n.void-rt-shot,\n.void-rt-shot * {\n    pointer-events: none !important;\n    scrollbar-width: none;\n}\n\n.void-rt-thumb:has(.void-rt-shot) .void-rt-fallback {\n    display: none;\n}\n\n.void-rt-cover {\n    position: absolute;\n    inset: 0;\n    z-index: 1;\n    width: 100%;\n    height: 100%;\n    display: block;\n    object-fit: cover;\n    object-position: top center;\n}\n\n.void-rt-mark {\n    display: none !important;\n}\n\n.void-rt-page {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    flex-direction: column;\n    justify-content: flex-start;\n    gap: 8px;\n    overflow: hidden;\n    padding: 8px 12px 12px;\n    background: var(--surface-l1);\n    color: var(--fg-primary);\n    font-family: inherit;\n}\n\n.void-rt-page-line {\n    display: -webkit-box;\n    align-self: flex-start;\n    width: fit-content;\n    max-width: 94%;\n    overflow: hidden;\n    color: var(--fg-secondary);\n    font-size: 11px;\n    font-weight: 400;\n    line-height: 1.35;\n    overflow-wrap: anywhere;\n    /* stylelint-disable-next-line property-no-vendor-prefix */\n    -webkit-box-orient: vertical;\n    -webkit-line-clamp: 4;\n    line-clamp: 4;\n}\n\n.void-rt-page-line-user,\n.void-rt-page-line[data-role="user"] {\n    align-self: flex-end;\n    width: fit-content;\n    max-width: 78%;\n    padding: 6px 8px;\n    border-radius: 12px 12px 4px 12px;\n    background: var(--surface-l2);\n    color: var(--fg-primary);\n    -webkit-line-clamp: 2;\n    line-clamp: 2;\n}\n\n.void-rt-page-line[data-role="assistant"] {\n    align-self: flex-start;\n    padding: 0;\n    border-radius: 0;\n    background: none;\n    color: var(--fg-secondary);\n}\n\n.void-rt-fallback {\n    position: absolute;\n    inset: 0;\n    z-index: 1;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.void-rt-favicon {\n    width: 38px;\n    height: 38px;\n    border-radius: var(--void-rt-radius-icon);\n    object-fit: cover;\n    display: block;\n}\n\n.void-rt-favicon[data-broken="true"],\n.void-rt-title-favicon[data-broken="true"] {\n    visibility: hidden;\n}\n\n.void-rt-meta {\n    min-width: 0;\n    display: grid;\n    gap: 4px;\n    padding: 0 var(--void-rt-meta-inline-padding);\n}\n\n.void-rt-name-row {\n    min-width: 0;\n}\n\n.void-rt-title-favicon {\n    display: none;\n}\n\n.void-rt-name {\n    min-width: 0;\n    display: block;\n    overflow: hidden;\n    color: var(--fg-primary);\n    font-size: 12px;\n    font-weight: 500;\n    line-height: 1.16;\n    letter-spacing: inherit;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.void-rt-host {\n    min-width: 0;\n    display: flex;\n    align-items: center;\n    gap: 4px;\n    overflow: hidden;\n    color: var(--fg-secondary);\n    font-size: 11px;\n    font-weight: 500;\n    line-height: 1.18;\n}\n\n.void-rt-folder {\n    width: 12px;\n    height: 12px;\n    flex: 0 0 12px;\n    display: block;\n}\n\n.void-rt-host-name {\n    min-width: 0;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.void-rt-empty {\n    min-width: min(22rem, calc(100vw - 3rem));\n    padding: 16px 20px;\n    color: var(--fg-primary);\n    font-size: 13px;\n    font-weight: 500;\n    line-height: 1.4;\n}\n\n.void-rt-panel[data-theme="dark"] {\n    color-scheme: dark;\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/recentTopics/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/recentTopics/index.tsx
   var logger33 = new Logger2("RecentTopics");
   var cl17 = classNameFactory("void-rt-");
   var HOME_KEY = "home";
@@ -26588,10 +26598,10 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/responseNotification/done1.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/responseNotification/done1.ts
   var DEFAULT_CHIME = "data:audio/mpeg;base64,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";
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/responseNotification/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/responseNotification/index.ts
   var logger34 = new Logger2("ResponseNotification");
   var LIVE_STATES = /* @__PURE__ */ new Set(["streaming", "optimistic", "reconnecting"]);
   var RETRY_MS3 = 80;
@@ -26871,10 +26881,10 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/settingsFlyout/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/settingsFlyout/styles.css
   registerStyle("settingsFlyout", "/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-sf-menu-icon {\n    width: var(--grok-icon-size, 16px);\n    height: var(--grok-icon-size, 16px);\n    color: var(--fg-secondary);\n    flex-shrink: 0;\n}\n\n.void-sf-group {\n    padding: 0.25rem 0.5rem 0.125rem;\n    pointer-events: none;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/settingsFlyout/icons.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/settingsFlyout/icons.tsx
   function grokSvg(props, ...children) {
     return /* @__PURE__ */ h(
       "svg",
@@ -26895,7 +26905,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     /* @__PURE__ */ h("path", { fill: "currentColor", d: "m13.456 1.75.296.445c.832 1.247 1.198 1.654 1.558 1.818.321.146.82.172 2.242-.157l.54-.124 2.171 2.171-.124.54c-.328 1.423-.302 1.921-.156 2.243.164.36.57.726 1.817 1.557l.446.297v2.92l-.446.297c-1.247.831-1.653 1.198-1.817 1.558-.146.32-.172.82.156 2.242l.124.54-2.17 2.17-.54-.123c-1.423-.329-1.922-.303-2.243-.157-.36.164-.726.57-1.558 1.818l-.296.445h-2.92l-.297-.445c-.832-1.247-1.198-1.654-1.558-1.818-.321-.146-.82-.172-2.242.157l-.54.124-2.171-2.171.124-.54c.328-1.423.303-1.921.156-2.242-.164-.36-.57-.727-1.817-1.558l-.445-.297v-2.92l.445-.297c1.247-.831 1.653-1.198 1.817-1.557.147-.322.172-.82-.156-2.243l-.124-.54 2.17-2.17.541.123c1.422.329 1.92.303 2.242.157.36-.164.727-.57 1.558-1.818l.297-.445zm-1.853 2c-.637.93-1.249 1.699-2.092 2.083-.875.4-1.845.324-2.977.092l-.614.613c.232 1.132.308 2.102-.091 2.978-.385.842-1.153 1.454-2.083 2.09v.787c.93.636 1.698 1.248 2.083 2.091.399.876.323 1.845.091 2.977l.614.613c1.132-.232 2.102-.306 2.977.093.843.384 1.455 1.153 2.092 2.083h.785c.637-.93 1.249-1.699 2.092-2.083.875-.399 1.845-.325 2.976-.093l.614-.613c-.232-1.132-.306-2.101.093-2.977.384-.843 1.152-1.455 2.083-2.091v-.787c-.93-.636-1.7-1.248-2.083-2.09-.4-.876-.325-1.846-.093-2.978l-.614-.613c-1.131.232-2.1.307-2.976-.092-.843-.384-1.455-1.153-2.092-2.083zM14.001 12A2 2 0 1 0 10 12a2 2 0 0 0 4 0m2 0A4 4 0 1 1 8 12a4 4 0 0 1 8 0" })
   );
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/settingsFlyout/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/settingsFlyout/index.tsx
   var cl18 = classNameFactory("void-sf-");
   var settings29 = definePluginSettings({
     showOpenSettings: {
@@ -27070,7 +27080,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/skillBlocker/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/skillBlocker/index.ts
   var SKILLS_PATH = "/rest/user-skills";
   var MIN_POLL_SEC = 5;
   var MENU_ROOTS = '[role="dialog"], [role="menu"], [role="listbox"]';
@@ -27393,6 +27403,14 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     watchDom();
     arm();
   }
+  function restoreHiddenSkills() {
+    const doc3 = pageWindow.document;
+    if (!doc3) return;
+    for (const el of doc3.querySelectorAll('[data-void-skill-hidden="1"]')) {
+      el.style.removeProperty("display");
+      el.removeAttribute("data-void-skill-hidden");
+    }
+  }
   function stop3() {
     active = false;
     if (timer3 != null) {
@@ -27400,6 +27418,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       timer3 = null;
     }
     unwatchDom();
+    restoreHiddenSkills();
     unhookXhr3();
     if (origFetch3 && pageWindow.fetch === skillBlockerFetch) {
       pageWindow.fetch = origFetch3;
@@ -27419,12 +27438,13 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     stop: stop3,
     onSettingsChange() {
       if (!active) return;
+      restoreHiddenSkills();
       arm();
       scheduleScrub();
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/stableComposer/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/stableComposer/index.ts
   var cachedDeps = null;
   var cachedSig = "";
   function sigOf(value) {
@@ -27478,7 +27498,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/starry/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/starry/index.tsx
   var DEFAULT_COLOR = "#ffffff";
   var StarsBackground = findExportedComponentLazy("StarsBackground");
   function hexToRgb(hex) {
@@ -27534,10 +27554,10 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/streamerMode/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/streamerMode/styles.css
   registerStyle("streamerMode", '/* stylelint-disable no-descending-specificity */\n\n/* Sidebar avatar */\nhtml.void-streamer-sidebar-avatar [data-sidebar="footer"] button[data-state]>div {\n    filter: blur(6px);\n    transition: filter 0.2s ease;\n}\n\nhtml.void-streamer-sidebar-avatar [data-sidebar="footer"] button[data-state]:hover>div,\nhtml.void-streamer-sidebar-avatar .void-sidebar-card:hover button[data-state]>div {\n    filter: none;\n}\n\n/* Sidebar username */\nhtml.void-streamer-sidebar-name .void-sidebar-info {\n    filter: blur(6px);\n    transition: filter 0.2s ease;\n}\n\nhtml.void-streamer-sidebar-name .void-sidebar-card:hover .void-sidebar-info {\n    filter: none;\n}\n\n/* Account tab avatar (inside settings dialog) */\nhtml.void-streamer-account-avatar [role="dialog"] .w-12.h-12 img {\n    filter: blur(6px);\n    transition: filter 0.2s ease;\n}\n\nhtml.void-streamer-account-avatar [role="dialog"] .w-12.h-12:hover img {\n    filter: none;\n}\n\n/* Account tab username */\nhtml.void-streamer-account-name [role="dialog"] .p-1.min-w-0.text-sm>.text-sm.font-medium {\n    filter: blur(6px);\n    transition: filter 0.2s ease;\n}\n\nhtml.void-streamer-account-name [role="dialog"] .p-1.min-w-0.text-sm:hover>.text-sm.font-medium {\n    filter: none;\n}\n\n/* Account tab email */\nhtml.void-streamer-account-email [role="dialog"] .p-1.min-w-0.text-sm>.text-secondary.truncate {\n    filter: blur(6px);\n    transition: filter 0.2s ease;\n}\n\nhtml.void-streamer-account-email [role="dialog"] .p-1.min-w-0.text-sm:hover>.text-secondary.truncate {\n    filter: none;\n}\n\n/* Account tab birth year */\nhtml.void-streamer-account-age [role="dialog"] .text-fg-secondary.font-normal {\n    filter: blur(6px);\n    transition: filter 0.2s ease;\n}\n\nhtml.void-streamer-account-age [role="dialog"] .text-fg-secondary.font-normal:hover {\n    filter: none;\n}\n\n/* Conversation titles in sidebar (pinned + recent buckets) */\nhtml.void-streamer-conversations [data-sidebar="content"] a[href*="/c/"]>span {\n    filter: blur(6px);\n    transition: filter 0.2s ease;\n}\n\nhtml.void-streamer-conversations [data-sidebar="content"] a[href*="/c/"]:hover>span {\n    filter: none;\n}\n\n/* Project names in sidebar */\nhtml.void-streamer-projects [data-sidebar="content"] a[href*="/project/"]>span {\n    filter: blur(6px);\n    transition: filter 0.2s ease;\n}\n\nhtml.void-streamer-projects [data-sidebar="content"] a[href*="/project/"]:hover>span {\n    filter: none;\n}\n\n@media (prefers-reduced-motion: reduce) {\n    html.void-streamer-sidebar-avatar [data-sidebar="footer"] button[data-state]>div,\n    html.void-streamer-sidebar-name .void-sidebar-info,\n    html.void-streamer-account-avatar [role="dialog"] .w-12.h-12 img,\n    html.void-streamer-account-name [role="dialog"] .p-1.min-w-0.text-sm>.text-sm.font-medium,\n    html.void-streamer-account-email [role="dialog"] .p-1.min-w-0.text-sm>.text-secondary.truncate,\n    html.void-streamer-account-age [role="dialog"] .text-fg-secondary.font-normal,\n    html.void-streamer-conversations [data-sidebar="content"] a[href*="/c/"]>span,\n    html.void-streamer-projects [data-sidebar="content"] a[href*="/project/"]>span { transition: none; }\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/streamerMode/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/streamerMode/index.ts
   var CSS_CLASSES = {
     sidebarAvatar: "void-streamer-sidebar-avatar",
     sidebarName: "void-streamer-sidebar-name",
@@ -27613,10 +27633,10 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/usageDisplay/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/usageDisplay/styles.css
   registerStyle("usageDisplay", "/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-ud-trigger {\n    display: flex;\n    gap: 0.25rem;\n    align-items: center;\n    justify-content: center;\n    cursor: pointer;\n    user-select: none;\n    white-space: nowrap;\n}\n\n.void-ud-label {\n    font-size: 0.875rem;\n    font-weight: 500;\n    font-variant-numeric: tabular-nums;\n}\n\nbutton:has(.void-ud-trigger) {\n    height: var(--grok-control-height-lg, 32px) !important;\n    min-height: var(--grok-control-height-lg, 32px) !important;\n    max-height: var(--grok-control-height-lg, 32px) !important;\n    border-radius: 999px !important;\n    overflow: visible !important;\n}\n\nbutton:has(.void-ud-icon-only) {\n    width: var(--grok-control-height-lg, 32px) !important;\n    min-width: var(--grok-control-height-lg, 32px) !important;\n    max-width: var(--grok-control-height-lg, 32px) !important;\n    padding-inline: 0 !important;\n}\n\nbutton:has(.void-ud-trigger > .void-ud-label) {\n    width: auto !important;\n    max-width: none !important;\n    border-radius: 999px !important;\n    padding-inline: 0.5rem !important;\n}\n\nbutton:has(.void-ud-trigger):not(#void-ud-x)::before,\nbutton:has(.void-ud-trigger):not(#void-ud-x)::after {\n    content: none !important;\n    background: transparent !important;\n    background-image: none !important;\n    box-shadow: none !important;\n}\n\n.void-ud-ring {\n    display: block;\n    color: inherit;\n}\n\n.void-ud-ring-track {\n    fill: none;\n    stroke: color-mix(in srgb, currentcolor 35%, transparent);\n    stroke-width: 2;\n}\n\n.void-ud-ring-fill {\n    fill: none;\n    stroke: currentcolor;\n    stroke-width: 2;\n    stroke-linecap: round;\n}\n\n.void-ud-ring-warning {\n    color: var(--fg-warning);\n}\n\n.void-ud-ring-danger {\n    color: var(--fg-danger);\n}\n\n.void-ud-panel {\n    min-width: 11rem;\n}\n\n.void-ud-used {\n    font-variant-numeric: tabular-nums;\n    letter-spacing: -0.02em;\n}\n\n.void-ud-today {\n    padding-bottom: 0.5rem;\n    border-bottom: 1px solid color-mix(in srgb, currentcolor 16%, transparent);\n}\n\n.void-ud-history {\n    min-height: 0;\n    min-width: 0;\n    flex: 1;\n}\n\n.void-ud-chart {\n    display: flex;\n    align-items: stretch;\n    gap: 0.35rem;\n    min-height: 0;\n    min-width: 0;\n    width: 100%;\n    overflow-x: auto;\n    overflow-anchor: none;\n    height: 9.25rem;\n    outline: none;\n}\n\n.void-ud-bar {\n    flex: 1 0 2.5rem;\n    min-width: 2.5rem;\n    height: 100%;\n    padding: 0.25rem 0.15rem 0.2rem;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: flex-end;\n    gap: 0.3rem;\n    border: 0;\n    background: transparent;\n    font: inherit;\n    border-radius: 0.5rem;\n    color: inherit;\n    cursor: pointer;\n}\n\n.void-ud-bar:hover,\n.void-ud-bar-on {\n    background: var(--surface-l2);\n}\n\n.void-ud-bar-track {\n    display: flex;\n    flex: 1;\n    align-items: flex-end;\n    justify-content: center;\n    width: 100%;\n    min-height: 0;\n}\n\n.void-ud-bar-fill {\n    width: 1.1rem;\n    min-height: 2px;\n    border-radius: 4px 4px 0 0;\n    background: hsl(from var(--fg-primary) h s l / 45%);\n}\n\n.void-ud-bar-on .void-ud-bar-fill {\n    background: var(--fg-primary);\n}\n\n.void-ud-bar-empty .void-ud-bar-fill {\n    background: var(--border-l1);\n}\n\n.void-ud-bar-value {\n    font-size: 0.6875rem;\n    line-height: 1;\n    font-variant-numeric: tabular-nums;\n    font-weight: 550;\n    min-height: 0.6875rem;\n    white-space: nowrap;\n    opacity: 0.85;\n}\n\n.void-ud-bar-empty .void-ud-bar-value {\n    opacity: 0;\n}\n\n.void-ud-bar-on .void-ud-bar-value {\n    opacity: 1;\n}\n\n.void-ud-bar-label {\n    font-size: 0.6875rem;\n    line-height: 1;\n    font-variant-numeric: tabular-nums;\n    opacity: 0.7;\n    white-space: nowrap;\n}\n\n.void-ud-bar-on .void-ud-bar-label {\n    opacity: 1;\n    font-weight: 550;\n}\n\n.void-ud-detail {\n    padding-top: 0.5rem;\n    border-top: 1px solid color-mix(in srgb, currentcolor 16%, transparent);\n}\n\n.void-ud-formula {\n    width: max-content;\n    max-width: 100%;\n    font-variant-numeric: tabular-nums;\n}\n\n.void-ud-formula-term,\n.void-ud-formula-op-col {\n    min-width: 0;\n}\n\n.void-ud-formula-label,\n.void-ud-formula-value,\n.void-ud-formula-op {\n    display: block;\n    width: 100%;\n    text-align: center;\n    font-size: 0.875rem;\n    line-height: 1.2;\n}\n\n.void-ud-formula-label,\n.void-ud-formula-op {\n    color: var(--fg-secondary);\n}\n\n.void-ud-formula-value {\n    font-weight: 550;\n}\n\n.void-ud-formula-caption {\n    font-variant-numeric: tabular-nums;\n    letter-spacing: -0.02em;\n}\n\n.void-ud-repair {\n    width: 100%;\n}\n\n.void-ud-repair-input {\n    width: 5.5rem;\n}\n\n.void-ud-toggle {\n    width: 100%;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/usageDisplay/credits.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/usageDisplay/credits.ts
   var CREDITS_CONFIG_PATH = "/grok_api_v2.GrokBuildBilling/GetGrokCreditsConfig";
   var REQUEST_TIMEOUT_MS = 12e3;
   var BOT_WEEKLY_LABEL = "Weekly Grok Bot Limit";
@@ -27962,7 +27982,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/usageDisplay/stats.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/usageDisplay/stats.ts
   var STATS_STORAGE_PREFIX = "void-usage-display:stats:v1:";
   var STATS_VERSION = 1;
   var RESET_DROP_PERCENT = 5;
@@ -28237,7 +28257,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return clamp(Math.floor(finiteNumber(value) ?? DELAY_DEFAULT), DELAY_MIN, DELAY_MAX);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/usageDisplay/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/usageDisplay/index.tsx
   var logger37 = new Logger2("UsageDisplay");
   var cl19 = classNameFactory("void-ud-");
   var settings33 = definePluginSettings({
@@ -28800,7 +28820,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/userQuotes/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/userQuotes/index.ts
   var STYLE_NAME10 = "userQuotes";
   var SEL = '[data-testid="user-message"] blockquote:not(.twitter-tweet)';
   var settings34 = definePluginSettings({
@@ -28852,7 +28872,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-has-audit/src/plugins/widerChat/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/widerChat/index.ts
   var STYLE_NAME11 = "widerChat";
   var settings35 = definePluginSettings({
     width: {
