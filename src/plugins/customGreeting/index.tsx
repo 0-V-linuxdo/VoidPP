@@ -324,6 +324,7 @@ let started = false;
 let wasHome = false;
 let timerId: ReturnType<typeof setInterval> | undefined;
 let clicks: AbortController | null = null;
+let offRoute: (() => void) | null = null;
 let treeObs: MutationObserver | null = null;
 let sizeObs: ResizeObserver | null = null;
 let observed: Element | null = null;
@@ -631,6 +632,8 @@ export default definePlugin({
         clicks = new AbortController();
         document.addEventListener("click", onManualClick, { signal: clicks.signal });
         treeObs = new MutationObserver(muts => {
+            const home = isNonProjectHome();
+            if (home !== wasHome && (!home || document.querySelector(HERO_SEL))) syncHero(true);
             if (shouldPaintInput(muts)) scheduleInput();
         });
         treeObs.observe(document.documentElement, {
@@ -640,6 +643,16 @@ export default definePlugin({
             attributeFilter: ["data-placeholder", "class"],
             attributeOldValue: true,
         });
+        const onRoute = () => {
+            syncHero(true);
+            scheduleInput();
+        };
+        const api = (globalThis as { VoidPP?: { onRouteChange?: (fn: () => void) => () => void } }).VoidPP;
+        if (typeof api?.onRouteChange === "function") {
+            offRoute = api.onRouteChange(onRoute);
+        } else {
+            window.addEventListener("popstate", onRoute, { signal: clicks.signal });
+        }
         hideCtl = new AbortController();
         const hideOpts: AddEventListenerOptions = { capture: true, signal: hideCtl.signal };
         document.addEventListener("pointerdown", syncPlaceholderHide, hideOpts);
@@ -655,6 +668,8 @@ export default definePlugin({
         started = false;
         clicks?.abort();
         clicks = null;
+        offRoute?.();
+        offRoute = null;
         treeObs?.disconnect();
         treeObs = null;
         sizeObs?.disconnect();

@@ -38,6 +38,10 @@ describe("clampToWidth", () => {
     test("returns the original when max is not positive", () => {
         expect(clampToWidth("hello world", 0, len)).toBe("hello world");
     });
+
+    test("truncates overflowing CJK phrases by character instead of collapsing to ellipsis", () => {
+        expect(clampToWidth("今天日程安排是什么你想聊点什么", 8, len)).toBe(`今天日程安排是${ELLIPSIS}`);
+    });
 });
 
 describe("input overlay", () => {
@@ -79,6 +83,12 @@ describe("input overlay", () => {
             expect(css).toMatch(/div\.absolute\.inset-0\.pointer-events-none\[aria-hidden="true"\]/);
             expect(css).not.toContain("display: none");
         }
+    });
+
+    test("syncs home hero on SPA route changes even when RoutingStore is unavailable", () => {
+        const src = readFileSync(new URL("./index.tsx", import.meta.url), "utf8");
+        expect(src).toContain("onRouteChange");
+        expect(src).toContain("home !== wasHome");
     });
 });
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Void++
 // @namespace    https://github.com/0-V-linuxdo/VoidPP/dev
-// @version      20261215.14
+// @version      20261215.15
 // @description  A modification for grok.com
 // @author       Prism & Void++ Contributors
 // @environment  Development
@@ -979,7 +979,7 @@ try {
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "20261215.14" : "0.0.0";
+  var VERSION = true ? "20261215.15" : "0.0.0";
   var IS_DEV2 = true ? false : false;
   var BUILD_TYPE = IS_DEV2 ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -19100,15 +19100,24 @@ html.void-cms-picked .void-cms-ghost {
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/customGreeting/clamp.ts
   var ELLIPSIS = "…";
+  var CJK_RE = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af]/;
   function tokens(text) {
     return text.trim().split(/\s+/).filter(Boolean);
   }
   function clampToWidth(text, maxPx, measure) {
     if (!(maxPx > 0) || measure(text) <= maxPx) return text;
-    const words = tokens(text);
+    const trimmed = text.trim();
+    const words = tokens(trimmed);
     for (let n2 = words.length - 1; n2 >= 1; n2--) {
       const candidate = `${words.slice(0, n2).join(" ")} ${ELLIPSIS}`;
       if (measure(candidate) <= maxPx) return candidate;
+    }
+    if (CJK_RE.test(trimmed)) {
+      const chars = Array.from(trimmed);
+      for (let n2 = chars.length - 1; n2 >= 1; n2--) {
+        const candidate = `${chars.slice(0, n2).join("").trimEnd()}${ELLIPSIS}`;
+        if (measure(candidate) <= maxPx) return candidate;
+      }
     }
     return ELLIPSIS;
   }
@@ -19376,6 +19385,7 @@ html.void-cms-picked .void-cms-ghost {
   var wasHome = false;
   var timerId;
   var clicks = null;
+  var offRoute = null;
   var treeObs = null;
   var sizeObs = null;
   var observed = null;
@@ -19648,6 +19658,8 @@ html.void-cms-picked .void-cms-ghost {
       clicks = new AbortController();
       document.addEventListener("click", onManualClick, { signal: clicks.signal });
       treeObs = new MutationObserver((muts) => {
+        const home = isNonProjectHome();
+        if (home !== wasHome && (!home || document.querySelector(HERO_SEL))) syncHero(true);
         if (shouldPaintInput(muts)) scheduleInput();
       });
       treeObs.observe(document.documentElement, {
@@ -19657,6 +19669,16 @@ html.void-cms-picked .void-cms-ghost {
         attributeFilter: ["data-placeholder", "class"],
         attributeOldValue: true
       });
+      const onRoute = () => {
+        syncHero(true);
+        scheduleInput();
+      };
+      const api4 = globalThis.VoidPP;
+      if (typeof api4?.onRouteChange === "function") {
+        offRoute = api4.onRouteChange(onRoute);
+      } else {
+        window.addEventListener("popstate", onRoute, { signal: clicks.signal });
+      }
       hideCtl = new AbortController();
       const hideOpts = { capture: true, signal: hideCtl.signal };
       document.addEventListener("pointerdown", syncPlaceholderHide, hideOpts);
@@ -19671,6 +19693,8 @@ html.void-cms-picked .void-cms-ghost {
       started4 = false;
       clicks?.abort();
       clicks = null;
+      offRoute?.();
+      offRoute = null;
       treeObs?.disconnect();
       treeObs = null;
       sizeObs?.disconnect();
