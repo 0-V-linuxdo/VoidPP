@@ -6,7 +6,6 @@
  */
 import type { DefinedSettings, SettingsChecks, SettingsDefinition } from "@utils/types";
 import { U, whenApi } from "../../u.js";
-import { OptionType } from "../utils/types.ts";
 
 export interface Settings {
     plugins: {
@@ -103,8 +102,6 @@ export const SettingsStore: SettingsStoreHandle<Settings> = new Proxy({} as Sett
     },
 });
 
-export const pluginPath = (name: string, key?: string): string => key ? `plugins.${name}.${key}` : `plugins.${name}`;
-
 export function migratePluginSetting(pluginName: string, newKey: string, oldKey: string): void {
     return api().migratePluginSetting(pluginName, newKey, oldKey);
 }
@@ -130,5 +127,3 @@ export function mergePluginSettings(name: string, patch: Record<string, unknown>
     Object.assign(api().Settings.plugins[name] ??= {}, patch);
     api().SettingsStore.markAsChanged?.(`plugins.${name}`);
 }
-
-export { OptionType };

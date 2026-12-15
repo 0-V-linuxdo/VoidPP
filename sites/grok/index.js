@@ -57,10 +57,7 @@ export default U => {
             { name: "conversationMenu", kind: "menu", patch: true, context: "{ conversationId }" },
             { name: "messageMenu", kind: "menu", context: "{ response }" },
             { name: "userMenu", kind: "menu", context: "{}" },
-            { name: "messageAccessory", kind: "render", context: "{ responseId, element }" },
-            { name: "messageToolbar", kind: "button", context: "{ response }" },
         ],
-        interceptors: ["beforeSend"],
         settingsHost,
         pluginAliases: {
             chatBarButton: v => ({ chatBar: v }),

@@ -4,15 +4,17 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { patchStats } from "@turbopack/patchReport";
-import { getModuleCache, getRuntimeFactoryRegistry } from "@turbopack/patchTurbopack";
-import { type PatchedModuleFactory, SYM_PATCHED_BY, SYM_PATCHED_CODE } from "@turbopack/types";
+import { getModuleCache, getRuntimeFactoryRegistry, patchStats } from "@turbopack/patchTurbopack";
 import { clamp, errorMessage } from "@utils/misc";
 
 import { EVAL, MODULE, SERIALIZE } from "./constants";
 import type { Anchor, AnyFn, SuggestCandidate } from "./types";
 
 export { errorMessage };
+
+export function isObject(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 export function isThenable(value: unknown): value is PromiseLike<unknown> {
     return value != null && typeof (value as PromiseLike<unknown>).then === "function";
@@ -334,9 +336,8 @@ const reverseHolder = createGenerationalCache(() => {
 
 export const findModuleId = (exportValue: unknown): number | null => reverseHolder.get().get(exportValue) ?? null;
 
-const getPatchedFactory = (id: number) => getRuntimeFactoryRegistry()?.get(id) as PatchedModuleFactory | undefined ?? null;
-export const getPatchInfo = (id: number): string[] | null => getPatchedFactory(id)?.[SYM_PATCHED_BY] ?? null;
-export const getPatchedSource = (id: number): string | null => getPatchedFactory(id)?.[SYM_PATCHED_CODE] ?? null;
+export const getPatchInfo = (_id: number): string[] | null => null;
+export const getPatchedSource = (_id: number): string | null => null;
 
 export function isModulePatched(id: number): boolean {
     return patchStats.patchedModules.has(id);

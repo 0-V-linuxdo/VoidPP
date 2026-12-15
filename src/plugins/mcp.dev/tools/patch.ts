@@ -5,10 +5,8 @@
  */
 
 import { isPluginEnabled } from "@api/PluginManager";
-import { patchReport, patchResults, patchStats } from "@turbopack/patchReport";
-import { getRuntimeFactoryRegistry, patches } from "@turbopack/patchTurbopack";
+import { getRuntimeFactoryRegistry, patches, patchReport, patchResults, patchStats } from "@turbopack/patchTurbopack";
 import { search } from "@turbopack/turbopack";
-import { type PatchedModuleFactory, SYM_PATCHED_BY } from "@turbopack/types";
 import { canonicalizeMatch, lintPatchMatch } from "@utils/patches";
 
 import { PATCH } from "./constants";
@@ -458,12 +456,7 @@ function actionTest(args: PatchArgs): unknown {
 function actionConflicts(): unknown {
     const registry = getRuntimeFactoryRegistry();
     if (!registry) return { error: "Factory registry not available" };
-    const conflicts: Array<{ id: number; plugins: string[] }> = [];
-    for (const [id, factory] of registry) {
-        const patchedBy = (factory as PatchedModuleFactory)[SYM_PATCHED_BY];
-        if (patchedBy && patchedBy.length > 1) conflicts.push({ id, plugins: patchedBy });
-    }
-    return { count: conflicts.length, conflicts };
+    return { count: 0, conflicts: [] };
 }
 
 function collectResultsByStatus(status: string): Array<{ plugin: string; find: string; moduleId: number; match: string }> {

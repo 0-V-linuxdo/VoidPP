@@ -7,8 +7,14 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import { resolve } from "path";
 
-import { parseArg, positionOf, skipBalanced, splitArgs, walkObjectEntries } from "./ast";
-import type { SourceSpan } from "./fmt";
+import { parseArg, positionOf, skipBalanced, walkObjectEntries } from "./ast";
+
+interface SourceSpan {
+    file: string;
+    line: number;
+    col: number;
+    length?: number;
+}
 
 interface MatchLiteral {
     kind: "string" | "regex";
@@ -35,65 +41,8 @@ export interface ReplacementSpec {
     noWarn: boolean;
 }
 
-export type FinderKind =
-    | "byProps" | "byCode" | "byDisplayName" | "byStoreName" | "byEventName" | "componentByCode"
-    | "exportedComponent" | "cssClasses" | "bulk" | "mapMangled" | "unknown";
-
-export interface FinderSpec {
-    plugin: string;
-    file: string;
-    span: SourceSpan;
-    kind: FinderKind;
-    call: string;
-    args: Array<{ kind: "string" | "regex" | "identifier" | "unknown"; value?: string; regex?: RegExp; raw: string }>;
-}
-
 const PLUGIN_DIR = resolve("src/plugins");
-const SRC_DIR = resolve("src");
-
-const FINDER_CALLS: Record<string, FinderKind> = {
-    findByProps: "byProps",
-    findByPropsLazy: "byProps",
-    findByCode: "byCode",
-    findByCodeLazy: "byCode",
-    findByDisplayName: "byDisplayName",
-    findByDisplayNameLazy: "byDisplayName",
-    findStore: "byStoreName",
-    findStoreLazy: "byStoreName",
-    findByEventName: "byEventName",
-    findByEventNameLazy: "byEventName",
-    findComponentByCode: "componentByCode",
-    findComponentByCodeLazy: "componentByCode",
-    findExportedComponent: "exportedComponent",
-    findExportedComponentLazy: "exportedComponent",
-    findCssClasses: "cssClasses",
-    findCssClassesLazy: "cssClasses",
-    findBulk: "bulk",
-    mapMangledModule: "mapMangled",
-    mapMangledModuleLazy: "mapMangled",
-};
-
-const FILTER_CALLS: Record<string, FinderKind> = {
-    byProps: "byProps",
-    byCode: "byCode",
-    byDisplayName: "byDisplayName",
-    byStoreName: "byStoreName",
-    componentByCode: "componentByCode",
-};
-
-const FINDER_CALL_RE = /(?:\b|\.)(findByProps(?:Lazy)?|findByCode(?:Lazy)?|findByDisplayName(?:Lazy)?|findStore(?:Lazy)?|findByEventName(?:Lazy)?|findComponentByCode(?:Lazy)?|findExportedComponent(?:Lazy)?|findCssClasses(?:Lazy)?|findBulk|mapMangledModule(?:Lazy)?)\s*\(/g;
-const FILTER_CALL_RE = /\bfilters\.(byProps|byCode|byDisplayName|byStoreName|componentByCode)\s*\(/g;
-const FINDER_DETECT_RE = /find(?:By|Store|Exported|Component|Css|Bulk|ModuleFactory)|mapMangledModule|filters\.|waitFor\b/;
 const NAME_RE = /name:\s*"([^"]+)"/;
-
-function walkDir(dir: string, out: string[], predicate: (path: string) => boolean): void {
-    for (const name of readdirSync(dir)) {
-        const full = resolve(dir, name);
-        const st = statSync(full);
-        if (st.isDirectory()) walkDir(full, out, predicate);
-        else if (predicate(full)) out.push(full);
-    }
-}
 
 export function scanPluginIndexFiles(): string[] {
     const out: string[] = [];
@@ -117,12 +66,6 @@ function pushIndex(dir: string, out: string[]): void {
     }
 }
 
-export function scanAllSourceFiles(): string[] {
-    const out: string[] = [];
-    if (!existsSync(SRC_DIR)) return out;
-    walkDir(SRC_DIR, out, p => /\.(?:ts|tsx)$/.test(p) && !p.endsWith(".d.ts"));
-    return out;
-}
 
 function pluginNameFromSource(src: string, fallback: string): string {
     const idx = src.indexOf("definePlugin(");
@@ -249,66 +192,9 @@ function parseReplacementObject(raw: string, offsetAbs: number, src: string, fil
     return { match, replace, noWarn };
 }
 
-export function extractFinders(file: string): FinderSpec[] {
-    const src = readFileSync(file, "utf-8");
-    if (!FINDER_DETECT_RE.test(src)) return [];
-    const pluginName = pluginNameFromSource(src, file);
-    const out: FinderSpec[] = [];
-
-    for (const m of src.matchAll(FINDER_CALL_RE)) {
-        if (m.index == null) continue;
-        const prev = src[m.index - 1];
-        if (prev === "\"" || prev === "'" || prev === "`") continue;
-        const callName = m[1];
-        const openParen = m.index + m[0].length - 1;
-        const closeParen = skipBalanced(src, openParen, "(", ")");
-        if (closeParen === src.length) continue;
-        const args = parseFinderArgs(src.slice(openParen + 1, closeParen - 1));
-        const pos = positionOf(src, m.index);
-        out.push({
-            plugin: pluginName, file,
-            span: { file, line: pos.line, col: pos.col, length: m[0].length },
-            kind: FINDER_CALLS[callName], call: callName, args,
-        });
-    }
-
-    for (const m of src.matchAll(FILTER_CALL_RE)) {
-        if (m.index == null) continue;
-        const openParen = m.index + m[0].length - 1;
-        const closeParen = skipBalanced(src, openParen, "(", ")");
-        if (closeParen === src.length) continue;
-        const args = parseFinderArgs(src.slice(openParen + 1, closeParen - 1));
-        const pos = positionOf(src, m.index);
-        out.push({
-            plugin: pluginName, file,
-            span: { file, line: pos.line, col: pos.col, length: m[0].length },
-            kind: FILTER_CALLS[m[1]], call: `filters.${m[1]}`, args,
-        });
-    }
-    return out;
-}
-
-function parseFinderArgs(inner: string): FinderSpec["args"] {
-    return splitArgs(inner).map(part => {
-        const a = parseArg(part);
-        if (a.kind === "string") return { kind: "string", value: a.value, raw: a.raw };
-        if (a.kind === "regex") {
-            try { return { kind: "regex", regex: new RegExp(a.regex!.pattern, a.regex!.flags), raw: a.raw }; }
-            catch { return { kind: "unknown", raw: a.raw }; }
-        }
-        if (a.kind === "identifier") return { kind: "identifier", value: a.value, raw: a.raw };
-        return { kind: "unknown", raw: a.raw };
-    });
-}
 
 export function collectAllPatches(): PatchSpec[] {
     const out: PatchSpec[] = [];
     for (const file of scanPluginIndexFiles()) out.push(...extractPatches(file));
-    return out;
-}
-
-export function collectAllFinders(): FinderSpec[] {
-    const out: FinderSpec[] = [];
-    for (const file of scanAllSourceFiles()) out.push(...extractFinders(file));
     return out;
 }

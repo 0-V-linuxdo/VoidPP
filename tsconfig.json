@@ -27,14 +27,14 @@
             "@components/*": [
                 "./src/components/*"
             ],
-            "@plugins/*": [
-                "./src/plugins/*"
-            ],
             "@turbopack/*": [
                 "./src/turbopack/*"
             ],
             "@utils/css": [
                 "./sites/grok/shims/utils/css.ts"
+            ],
+            "@utils/types": [
+                "./sites/grok/shims/utils/types.ts"
             ],
             "@utils/*": [
                 "./src/utils/*"
@@ -46,7 +46,6 @@
                 "./packages/grok-types/*"
             ]
         },
-        "outDir": "./dist",
         "types": [
             "bun"
         ]

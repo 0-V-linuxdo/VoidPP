@@ -43,3 +43,24 @@ queueMicrotask(function wait() {
     if (!u?.onceReady) { setTimeout(wait, 0); return; }
     Promise.resolve(u.onceReady).then(() => _resolveReady());
 });
+
+const EMPTY_STATS = { applied: 0, bypassed: 0, noEffect: 0, errors: 0, runtimeFallbacks: 0, patchedModules: new Set(), injectionFallbacks: new Set() };
+
+export const patchStats = new Proxy(EMPTY_STATS, {
+    get(target, key) {
+        const stats = api()?.patchStats;
+        return stats ? stats[key] : target[key];
+    },
+});
+
+export const patchResults = new Proxy([], {
+    get(_, key) {
+        const list = api()?.patchResults;
+        if (!list) return key === "length" ? 0 : undefined;
+        return typeof list[key] === "function" ? list[key].bind(list) : list[key];
+    },
+});
+
+export function patchReport() {
+    return api()?.patchReport?.() ?? { pending: [], orphaned: [], stats: EMPTY_STATS, notApplicable: [] };
+}

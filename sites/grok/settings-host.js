@@ -38,14 +38,6 @@ function grokNavIcon(Icon) {
     };
 }
 
-function PluginsLabel() {
-    const { Tooltip } = U.components;
-    const label = h("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 } }, "Plugins");
-    if (!Tooltip) return label;
-    return h("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 } }, "Plugins",
-        h(Tooltip, { content: PLUGINS_TIP }, h("span", { className: "uspp-tip", "aria-label": PLUGINS_TIP, style: { display: "inline-flex", opacity: 0.7 } }, h(U.icons.InfoIcon, { size: 3.5 }))));
-}
-
 function tabEntries() {
     return pages().map(p => ({
         id: p.id,
@@ -138,12 +130,6 @@ function resolveShownTab(opts) {
     if (opts.open && opts.isHosted(opts.normalized)) return opts.normalized;
     if (opts.open || opts.hostedSection == null) return opts.activeTab;
     return opts.hostedSection;
-}
-
-const primitives = {};
-function setPrimitive(name, component) {
-    primitives[name] = component;
-    return component;
 }
 
 function pluginsWithSettings() {
@@ -266,7 +252,6 @@ export const settingsHost = {
     _navLeading: navLeading,
     _selectNavTab: selectNavTab,
     _resolveShownTab: resolveShownTab,
-    _setPrimitive: setPrimitive,
     _renderVoidPPMenu: renderAvatarMenu,
     patches: [
         {
@@ -365,22 +350,6 @@ export const settingsHost = {
                 match: /(\["general","grok","payments","data","other"),("team-management"\])/,
                 replace: '$1,"voidpp",$2',
             },
-        },
-        {
-            find: '"SettingsTitle",0,',
-            all: true,
-            noWarn: true,
-            replacement: [
-                {
-                    match: /("SettingsTitle",0,)(?!function)(\i)/,
-                    replace: '$1$self._setPrimitive("SettingsTitle",$2)',
-                    noWarn: true,
-                },
-                {
-                    match: /("SettingsTitle",0,)(function\(\i\)\{[\s\S]{0,800}?\})(?=\]\))/,
-                    replace: '$1$self._setPrimitive("SettingsTitle",$2)',
-                },
-            ],
         },
     ],
 };

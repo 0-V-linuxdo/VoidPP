@@ -57,7 +57,7 @@ function looksLikeRegex(src: string, i: number): boolean {
     return RE_START_KEYWORDS.test(src.slice(Math.max(0, j - 8), j + 1));
 }
 
-export function skipTrivia(src: string, i: number): number {
+function skipTrivia(src: string, i: number): number {
     const c = src[i];
     if (c === "\"" || c === "'" || c === "`") return skipString(src, i);
     if (c === "/") {
@@ -113,7 +113,7 @@ export function skipToTopLevelComma(src: string, start: number, end: number): nu
     return end;
 }
 
-export function splitArgs(argsSrc: string): string[] {
+function splitArgs(argsSrc: string): string[] {
     const out: string[] = [];
     let depth = 0;
     let last = 0;
@@ -136,7 +136,7 @@ export function splitArgs(argsSrc: string): string[] {
     return out;
 }
 
-export interface LiteralArg {
+interface LiteralArg {
     kind: "string" | "regex" | "array" | "identifier" | "unknown";
     value?: string;
     regex?: { pattern: string; flags: string };

@@ -145,7 +145,7 @@ export function isImeEvent(e: Event): boolean {
 const FETCH_TIMEOUT_MS = 30_000;
 
 export function fetchExternal(url: string): Promise<Response> {
-    if (IS_EXTENSION || typeof GM_xmlhttpRequest === "undefined") {
+    if (typeof GM_xmlhttpRequest === "undefined") {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
         return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timer));

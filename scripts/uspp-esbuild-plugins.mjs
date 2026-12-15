@@ -34,7 +34,6 @@ export function voidppPlugins(srcRoot) {
                 b.onResolve({ filter: /^@turbopack\// }, args => firstExisting(join(srcRoot, "src/turbopack", args.path.slice("@turbopack/".length)), ["", ".ts", ".tsx", ".js", "/index.ts", "/index.tsx"]));
                 b.onResolve({ filter: /^@grok-types$/ }, () => firstExisting(join(srcRoot, "packages/grok-types/index"), [".ts", ".d.ts"]));
                 b.onResolve({ filter: /^@grok-types\// }, args => firstExisting(join(srcRoot, "packages/grok-types", args.path.slice("@grok-types/".length)), ["", ".ts", ".d.ts", "/index.ts", "/index.d.ts"]));
-                b.onResolve({ filter: /^@plugins\// }, args => firstExisting(join(srcRoot, "src/plugins", args.path.slice("@plugins/".length)), ["", ".ts", ".tsx", "/index.ts", "/index.tsx"]));
                 b.onResolve({ filter: /^@api\// }, args => {
                     if (ALIASES[args.path]) return { path: ALIASES[args.path] };
                     return firstExisting(join(site, "shims/api", args.path.slice("@api/".length)), ["", ".ts", ".tsx"]);

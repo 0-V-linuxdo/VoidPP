@@ -58,7 +58,7 @@ function pluginUpdatedAt(dir) {
 
 function stagePlugins() {
     for (const name of readdirSync(PLUGIN_DST)) {
-        if (name === "GrokChatBar" || name === "GrokMenus" || name === "GrokMessages") continue;
+        if (name === "GrokChatBar" || name === "GrokMenus") continue;
         const p = join(PLUGIN_DST, name);
         try {
             if (lstatSync(p).isSymbolicLink() || statSync(p).isDirectory()) rmSync(p, { recursive: true, force: true });
@@ -112,6 +112,7 @@ function patchUsppBuild(srcText) {
         "plugins: [scopeNames(",
         `plugins: [...voidppPlugins(${JSON.stringify(root)}), scopeNames(`,
     );
+    text = text.replace("if (WATCH) watchAndRebuild();", "if (WATCH) watchAndRebuild(); else process.exit(0);");
     return text;
 }
 
@@ -185,21 +186,6 @@ function postProcess(userJs, environment) {
 }
 
 function main() {
-    if (args.includes("--postprocess-only")) {
-        const userPath = join(root, "userscript/VoidPP.user.js");
-        if (!existsSync(userPath)) throw new Error(`missing ${userPath}`);
-        const raw = readFileSync(userPath, "utf8");
-        if (raw.includes("void-better-canvas") && raw.includes("__VOIDPP_ERR") && !/^\/\/ @sandbox\b/m.test(raw)) {
-            console.log(`postprocessed ${userPath}  already done, skip`);
-            return;
-        }
-        const user = postProcess(raw, "Development");
-        writeFileSync(userPath, user);
-        mkdirSync(join(root, "dist"), { recursive: true });
-        writeFileSync(join(root, "dist/VoidPP.user.js"), user);
-        console.log(`postprocessed ${userPath}  ${(user.length / 1024).toFixed(1)} KB`);
-        return;
-    }
     const stamp = stagePlugins();
     console.log(`staged ${stamp.length} dated plugins + live symlinks in ${PLUGIN_DST}`);
     const guard = spawnSync("bun", [join(root, "scripts/grok-chunk-bench.mjs"), "--check-finds"], {
@@ -233,7 +219,6 @@ function main() {
             defineNeedle,
             `__USPP_SCRIPT__: JSON.stringify(script),
             IS_DEV: ${JSON.stringify(String(isDev))},
-            IS_EXTENSION: "false",
             VERSION: ${JSON.stringify(JSON.stringify("[" + JSON.parse(readFileSync(join(SITE, "userscript.json"), "utf8")).version + "] v1.0.0"))},
             REPO_URL: ${JSON.stringify(JSON.stringify(REPO_URL))},
             GIT_HASH: ${JSON.stringify(JSON.stringify(GIT_HASH))},`,

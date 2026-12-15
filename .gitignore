@@ -15,4 +15,3 @@ assets/logos/app-icon/*
 sites/grok/plugins/*
 !sites/grok/plugins/GrokChatBar
 !sites/grok/plugins/GrokMenus
-!sites/grok/plugins/GrokMessages

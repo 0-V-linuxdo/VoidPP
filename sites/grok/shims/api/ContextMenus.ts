@@ -12,7 +12,6 @@ import {
 } from "@components";
 import type { LazyNode } from "@utils/react";
 import type { ComponentType } from "react";
-import { U } from "../../u.js";
 
 export interface ContextMenuLocationMap {
     conversation: { conversationId: string };
@@ -37,12 +36,3 @@ export const MenuSub: MenuPrimitive = DropdownMenuSub as MenuPrimitive;
 export const MenuSubTrigger: MenuPrimitive = DropdownMenuSubTrigger as MenuPrimitive;
 export const MenuSubContent: MenuPrimitive = DropdownMenuSubContent as MenuPrimitive;
 
-const SLOTS = { conversation: "conversationMenu", message: "messageMenu", user: "userMenu" };
-
-export function addContextMenuItem<L extends ContextMenuLocation>(location: L, id: string, def: ContextMenuItemDef<L>): void {
-    return U.addSlotItem(SLOTS[location] || location, id, def);
-}
-
-export function removeContextMenuItem(location: ContextMenuLocation, id: string): void {
-    return U.removeSlotItem(SLOTS[location] || location, id);
-}

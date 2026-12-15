@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import type { ReplaceFn } from "./types";
+import type { ReplaceFn } from "@utils/types";
 
 const iToken = "(?:[A-Za-z_$][\\w$]*)";
 

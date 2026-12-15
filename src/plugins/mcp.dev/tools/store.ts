@@ -5,11 +5,10 @@
  */
 
 import { getModuleCache, isBlacklisted, silenceWarns, syncLazyModules } from "@turbopack/patchTurbopack";
-import { isObject } from "@utils/guards";
 
 import { SERIALIZE, STORE } from "./constants";
 import type { AnyFn, StoreArgs, StoreEntry, ZustandLike } from "./types";
-import { clampCaptureConfig, clampConfig, createGenerationalCache, describeKeys, dispatch, errorMessage, getPath, isThenable, notFound, serialize } from "./utils";
+import { clampCaptureConfig, clampConfig, createGenerationalCache, describeKeys, dispatch, errorMessage, getPath, isObject, isThenable, notFound, serialize } from "./utils";
 
 const storeCacheHolder = createGenerationalCache<StoreEntry[]>(
     () => {

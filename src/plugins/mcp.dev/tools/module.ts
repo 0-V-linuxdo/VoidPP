@@ -5,8 +5,7 @@
  */
 
 import { plugins } from "@api/PluginManager";
-import { patchStats } from "@turbopack/patchReport";
-import { getModuleCache, getRuntimeFactoryRegistry, getRuntimeModuleCache, patches } from "@turbopack/patchTurbopack";
+import { getModuleCache, getRuntimeFactoryRegistry, getRuntimeModuleCache, patches, patchStats } from "@turbopack/patchTurbopack";
 import {
     extractAndLoadChunks,
     filters,
@@ -22,11 +21,9 @@ import {
     importModule,
     requireModule,
 } from "@turbopack/turbopack";
-import { type FilterFn } from "@turbopack/types";
-import { isObject } from "@utils/guards";
 
 import { MODULE } from "./constants";
-import type { DiffChunk, FilterDef, ModuleArgs } from "./types";
+import type { DiffChunk, FilterDef, FilterFn, ModuleArgs } from "./types";
 import {
     asError,
     attachPatchInfo,
@@ -42,6 +39,7 @@ import {
     getFactorySourceCache,
     getPatchedSource,
     getPatchInfo,
+    isObject,
     moduleNotFound,
     pageBounds,
     re,

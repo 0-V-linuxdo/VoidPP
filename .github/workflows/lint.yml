@@ -3,10 +3,10 @@ name: CI
 on:
   push:
     branches: [dev, voidpp-beta, voidpp-stable]
-    paths: [src/**, sites/**, .oxlintrc.json, .stylelintrc.json, tsconfig.json, package.json]
+    paths: [src/**, sites/**, packages/**, reporter/**, .oxlintrc.json, .stylelintrc.json, tsconfig.json, package.json]
   pull_request:
     branches: [dev, voidpp-beta, voidpp-stable]
-    paths: [src/**, sites/**, .oxlintrc.json, .stylelintrc.json, tsconfig.json, package.json]
+    paths: [src/**, sites/**, packages/**, reporter/**, .oxlintrc.json, .stylelintrc.json, tsconfig.json, package.json]
 
 concurrency:
   group: ci-${{ github.ref }}

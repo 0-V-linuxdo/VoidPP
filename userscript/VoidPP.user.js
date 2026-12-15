@@ -1747,7 +1747,7 @@ try {
     if (started) return;
     started = true;
     logger2 = new U3.Logger("Stream", "#bef264");
-    const attach2 = (name, fn2) => {
+    const attach = (name, fn2) => {
       const s3 = U3.findStore(name);
       if (s3) {
         try {
@@ -1765,9 +1765,9 @@ try {
         }
       });
     };
-    attach2("Response", watchResponses);
-    attach2("ChatPage", watchChatPage);
-    attach2("Message", watchMessages);
+    attach("Response", watchResponses);
+    attach("ChatPage", watchChatPage);
+    attach("Message", watchMessages);
   }
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/menu-kit.js
@@ -2047,11 +2047,6 @@ try {
     if (opts.open || opts.hostedSection == null) return opts.activeTab;
     return opts.hostedSection;
   }
-  var primitives = {};
-  function setPrimitive(name, component) {
-    primitives[name] = component;
-    return component;
-  }
   function pluginsWithSettings() {
     return Object.values(U3.plugins).filter((p3) => !p3.hidden && !(p3.chromiumOnly && !U3.isChromium()) && U3.getVisibleSettings(p3).length > 0).sort((a3, b3) => a3.name.localeCompare(b3.name));
   }
@@ -2189,7 +2184,6 @@ try {
     _navLeading: navLeading,
     _selectNavTab: selectNavTab,
     _resolveShownTab: resolveShownTab,
-    _setPrimitive: setPrimitive,
     _renderVoidPPMenu: renderAvatarMenu,
     patches: [
       {
@@ -2288,22 +2282,6 @@ try {
           match: /(\["general","grok","payments","data","other"),("team-management"\])/,
           replace: '$1,"voidpp",$2'
         }
-      },
-      {
-        find: '"SettingsTitle",0,',
-        all: true,
-        noWarn: true,
-        replacement: [
-          {
-            match: /("SettingsTitle",0,)(?!function)(\i)/,
-            replace: '$1$self._setPrimitive("SettingsTitle",$2)',
-            noWarn: true
-          },
-          {
-            match: /("SettingsTitle",0,)(function\(\i\)\{[\s\S]{0,800}?\})(?=\]\))/,
-            replace: '$1$self._setPrimitive("SettingsTitle",$2)'
-          }
-        ]
       }
     ]
   };
@@ -2733,11 +2711,8 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
         { name: "chatBar", kind: "button", context: '点击事件;按钮可用 locations: ["chat", "imagine"] 选择出现在哪个输入栏' },
         { name: "conversationMenu", kind: "menu", patch: true, context: "{ conversationId }" },
         { name: "messageMenu", kind: "menu", context: "{ response }" },
-        { name: "userMenu", kind: "menu", context: "{}" },
-        { name: "messageAccessory", kind: "render", context: "{ responseId, element }" },
-        { name: "messageToolbar", kind: "button", context: "{ response }" }
+        { name: "userMenu", kind: "menu", context: "{}" }
       ],
-      interceptors: ["beforeSend"],
       settingsHost,
       pluginAliases: {
         chatBarButton: (v3) => ({ chatBar: v3 }),
@@ -2864,19 +2839,19 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     if (fallbacks3[kind2]) return;
     fallbacks3[kind2] = true;
     if (kind2 === "chat") {
-      const attach2 = (ModeSelect) => U3.addRenderHook(ModeSelect, (props, key, render) => {
+      const attach = (ModeSelect) => U3.addRenderHook(ModeSelect, (props, key, render) => {
         if (props.enableModeSwitchHotkey !== true || props.desktop !== void 0) return;
         return h4(Fragment2, { key }, render(), h4(ChatBarButtons, { location: "chat", key: "uspp-voidpp-chatbar-chat" }));
       });
       const C4 = U3.findExportedComponent("ModeSelect");
-      if (C4) attach2(C4);
-      else U3.waitFor((m3) => typeof m3.ModeSelect === "function", (m3) => attach2(m3.ModeSelect));
+      if (C4) attach(C4);
+      else U3.waitFor((m3) => typeof m3.ModeSelect === "function", (m3) => attach(m3.ModeSelect));
       U3.registerInjectionFallback(NAME2, "主输入框");
     } else {
-      const attach2 = (Toolbar) => U3.addRenderHook(Toolbar, (props, key, render) => render({ ...props, children: [props.children, h4(ChatBarButtons, { location: "imagine", key: "uspp-voidpp-chatbar-imagine" })] }));
+      const attach = (Toolbar) => U3.addRenderHook(Toolbar, (props, key, render) => render({ ...props, children: [props.children, h4(ChatBarButtons, { location: "imagine", key: "uspp-voidpp-chatbar-imagine" })] }));
       const C4 = U3.findExportedComponent("ImagineToolbar");
-      if (C4) attach2(C4);
-      else U3.waitFor((m3) => typeof m3.ImagineToolbar === "function", (m3) => attach2(m3.ImagineToolbar));
+      if (C4) attach(C4);
+      else U3.waitFor((m3) => typeof m3.ImagineToolbar === "function", (m3) => attach(m3.ImagineToolbar));
       U3.registerInjectionFallback(NAME2, "Imagine 输入栏");
     }
   }
@@ -2925,117 +2900,6 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     },
     stop() {
       offLost2?.();
-    }
-  });
-
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/plugins/GrokMessages/index.js
-  var NAME3 = "GrokMessages";
-  var MESSAGE_SLOTS = { accessory: "messageAccessory", toolbar: "messageToolbar" };
-  var RESPONSE_SELECTOR = '[id^="response-"]';
-  var SEND_URL = /\/rest\/app-chat\/conversations\/(?:new|[\w-]+\/responses)(?:[?#]|$)/;
-  var hasItems = (slot) => U3.getSlotItems(slot).length > 0;
-  var mounted = /* @__PURE__ */ new Map();
-  var offObserve = null;
-  var scope = null;
-  function attach(el) {
-    if (mounted.has(el)) return;
-    const responseId = el.id.slice("response-".length);
-    const host5 = document.createElement("div");
-    host5.setAttribute("data-uspp-voidpp-message-accessory", responseId);
-    host5.className = "uspp-voidpp-message-accessory";
-    U3.mount(el, host5);
-    mounted.set(el, U3.renderSlot(MESSAGE_SLOTS.accessory, host5, { responseId, element: el }));
-  }
-  function syncAccessory() {
-    if (hasItems(MESSAGE_SLOTS.accessory)) {
-      offObserve ??= scope?.observe(RESPONSE_SELECTOR, { added: attach, removed: (el) => {
-        mounted.get(el)?.unmount();
-        mounted.delete(el);
-      } }) ?? null;
-    } else if (offObserve) {
-      offObserve();
-      offObserve = null;
-      for (const [el, x4] of mounted) {
-        x4.unmount();
-        el.querySelector(":scope > [data-uspp-voidpp-message-accessory]")?.remove();
-      }
-      mounted.clear();
-    }
-  }
-  function ToolbarItems() {
-    const ref = useRef2(null);
-    const [ctx, setCtx] = useState2(null);
-    useLayoutEffect2(() => {
-      const f3 = U3.walkFiberUp(U3.getFiber(ref.current), (f4) => {
-        const p4 = f4.memoizedProps;
-        return p4 && (p4.response?.responseId || p4.responseId && p4.conversationId);
-      }, 400);
-      const p3 = f3?.memoizedProps;
-      setCtx({ response: p3?.response ?? (p3 ? { responseId: p3.responseId, conversationId: p3.conversationId } : void 0) });
-    }, []);
-    return h4(Fragment2, null, h4("span", { ref, hidden: true }), ctx && h4(U3.SlotOutlet, { slot: MESSAGE_SLOTS.toolbar, ctx }));
-  }
-  var toolbarHooked = false;
-  function hookToolbar() {
-    if (toolbarHooked) return;
-    toolbarHooked = true;
-    const own = scope;
-    const install3 = (More2) => whenCommon(["DropdownMenu"], (Menu) => {
-      if (!own || own.disposed) return;
-      own.addRenderHook(Menu, (props, key, render) => {
-        if (!hasItems(MESSAGE_SLOTS.toolbar)) return void 0;
-        const [trigger] = U3.asArray(props.children);
-        if (trigger?.props?.render?.props?.icon !== More2) return void 0;
-        return h4(Fragment2, { key }, h4(ToolbarItems, { key: "uspp-voidpp-message-toolbar" }), render());
-      });
-    });
-    const More = U3.findExportedComponent("MoreDotsHorIcon");
-    if (More) install3(More);
-    else U3.waitFor((m3) => typeof m3.MoreDotsHorIcon === "function", (m3) => install3(m3.MoreDotsHorIcon));
-  }
-  var sendMatcher = (url, method) => method === "POST" && U3.hasInterceptors("beforeSend") && SEND_URL.test(url);
-  async function rewriteSend(ctx) {
-    let body;
-    try {
-      body = ctx.json();
-    } catch {
-      return void 0;
-    }
-    if (!body || typeof body.message !== "string") return void 0;
-    const conv = /conversations\/([\w-]+)\/responses/.exec(ctx.url)?.[1] ?? null;
-    const r3 = await U3.runInterceptors("beforeSend", { text: body.message, conversationId: conv === "new" ? null : conv, body });
-    if (r3.cancelled) {
-      U3.showToast(`Message not sent (${r3.by}).`, "INFO");
-      return { block: true };
-    }
-    if (r3.value?.text === body.message) return void 0;
-    return { body: { ...body, message: String(r3.value?.text ?? body.message) } };
-  }
-  var GrokMessages_default = () => U3.definePlugin({
-    name: NAME3,
-    description: "Message accessories, message toolbar buttons and the beforeSend interceptor on Grok.",
-    authors: ["Userscript++"],
-    required: true,
-    hidden: true,
-    start(ctx) {
-      scope = ctx;
-      ctx.register(() => {
-        if (scope === ctx) scope = null;
-        offObserve = null;
-        toolbarHooked = false;
-        for (const [el, x4] of mounted) {
-          x4.unmount();
-          el.querySelector(":scope > [data-uspp-voidpp-message-accessory]")?.remove();
-        }
-        mounted.clear();
-      });
-      ctx.onSlotChange(MESSAGE_SLOTS.accessory, syncAccessory);
-      syncAccessory();
-      ctx.onSlotChange(MESSAGE_SLOTS.toolbar, () => {
-        if (hasItems(MESSAGE_SLOTS.toolbar)) hookToolbar();
-      });
-      if (hasItems(MESSAGE_SLOTS.toolbar)) hookToolbar();
-      ctx.rewriteRequest(sendMatcher, rewriteSend);
     }
   });
 
@@ -3249,6 +3113,20 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
       return;
     }
     Promise.resolve(u3.onceReady).then(() => _resolveReady());
+  });
+  var EMPTY_STATS = { applied: 0, bypassed: 0, noEffect: 0, errors: 0, runtimeFallbacks: 0, patchedModules: /* @__PURE__ */ new Set(), injectionFallbacks: /* @__PURE__ */ new Set() };
+  var patchStats = new Proxy(EMPTY_STATS, {
+    get(target2, key) {
+      const stats2 = api()?.patchStats;
+      return stats2 ? stats2[key] : target2[key];
+    }
+  });
+  var patchResults = new Proxy([], {
+    get(_3, key) {
+      const list2 = api()?.patchResults;
+      if (!list2) return key === "length" ? 0 : void 0;
+      return typeof list2[key] === "function" ? list2[key].bind(list2) : list2[key];
+    }
   });
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/turbopack/searchCache.ts
@@ -3848,22 +3726,6 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
   var LEGACY_WRITE_STOPPED = "[20260912]";
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/shims/utils/types.ts
-  var StartAt = Object.freeze({
-    Init: "Init",
-    DOMContentLoaded: "DOMContentLoaded",
-    SiteReady: "SiteReady",
-    TurbopackReady: "SiteReady"
-  });
-  var OptionType = Object.freeze({
-    STRING: 0,
-    NUMBER: 1,
-    BIGINT: 2,
-    BOOLEAN: 3,
-    SELECT: 4,
-    SLIDER: 5,
-    COMPONENT: 6,
-    CUSTOM: 7
-  });
   function definePlugin(p3) {
     return p3;
   }
@@ -4274,22 +4136,22 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
   var USER_INTERRUPT = /interrupted by the user|user[- ]interrupt|aborted by the user|cancelled by the user|canceled by the user|请求被用户中断|被用户打断/i;
   var settings = definePluginSettings({
     retryModeration: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Retry content moderation errors.",
       default: true
     },
     retryNetwork: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Retry network and stream errors.",
       default: true
     },
     maxRetries: {
-      type: OptionType.NUMBER,
+      type: 1 /* NUMBER */,
       description: "Maximum consecutive retries per conversation.",
       default: 3
     },
     delay: {
-      type: OptionType.NUMBER,
+      type: 1 /* NUMBER */,
       description: "Seconds to wait before retrying.",
       default: 2
     }
@@ -4369,7 +4231,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     authors: [Devs.Prism],
     tags: ["messages"],
     settings,
-    startAt: StartAt.TurbopackReady,
+    startAt: "SiteReady" /* TurbopackReady */,
     start() {
       retryCounts.clear();
       clearPending();
@@ -4650,12 +4512,12 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
   var IFRAME_SEL = 'iframe[title="Preview"],iframe[src*="grokusercontent.com"],iframe[src*="grok-sandbox.com"],[class*="pane-card"] iframe';
   var settings2 = definePluginSettings({
     themedScrollbar: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Make project pane and Imagine masonry scrollbars follow Grok's light and dark theme.",
       default: true
     },
     hideRightPanel: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Keep Grok's right panel closed on auto-open and restore. A manual open stays open.",
       default: false
     }
@@ -4990,7 +4852,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     authors: [Devs.p],
     tags: ["appearance"],
     enabledByDefault: true,
-    startAt: StartAt.TurbopackReady,
+    startAt: "SiteReady" /* TurbopackReady */,
     settings: settings2,
     start() {
       window.addEventListener("message", onParentMessage);
@@ -5917,47 +5779,47 @@ ${root2}::-webkit-scrollbar-thumb:hover {
   var cl4 = classNameFactory("void-imagine-");
   var settings3 = definePluginSettings({
     hideDefaultPreviews: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Hide the community image grid and templates on the Imagine home page.",
       default: false
     },
     noAutoplay: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Stop video thumbnails from autoplaying.",
       default: true
     },
     playOnHover: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Play video thumbnails when hovered.",
       default: true
     },
     hideModerated: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Hide moderated images and videos that cannot be interacted with.",
       default: true
     },
     pauseWhenHidden: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Pause any playing video thumbnails when the tab loses focus.",
       default: true
     },
     persistFilters: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Remember Favorites filter + sort across reloads.",
       default: true
     },
     smartFilenames: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Rename downloads to YYYY-MM-DD_prompt-slug_id.ext.",
       default: true
     },
     bypassPaywall: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Skip the upsell dialog when picking 720p / 10s / video extend. The setting is applied locally; the server still enforces your subscription on generation.",
       default: false
     },
     ctrlClickSelect: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Ctrl/Cmd-click an image to add it to the multi-select.",
       default: true
     }
@@ -6560,22 +6422,22 @@ ${p3.originalPrompt ?? ""}`.toLowerCase();
   }
   var settings4 = definePluginSettings({
     linkifyDomains: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Detect bare domains in messages and make them clickable.",
       default: true
     },
     enableVisitedColor: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Apply a different color to links you already visited.",
       default: false,
       onChange: applyColors
     },
     linkColor: {
-      type: OptionType.COMPONENT,
+      type: 6 /* COMPONENT */,
       component: () => /* @__PURE__ */ h(ColorRow, { settingKey: "linkColor", title: "Link color", description: "Colorize links in messages.", fallback: DEFAULT_LINK })
     },
     visitedColor: {
-      type: OptionType.COMPONENT,
+      type: 6 /* COMPONENT */,
       component: () => /* @__PURE__ */ h(ColorRow, { settingKey: "visitedColor", title: "Visited color", description: "Colorize links you already visited.", fallback: DEFAULT_VISITED })
     }
   }).withPrivateSettings();
@@ -7396,52 +7258,52 @@ html.void-cms-picked .void-cms-ghost {
   var attachOpenAbort = null;
   var settings5 = definePluginSettings({
     pinList: {
-      type: OptionType.COMPONENT,
+      type: 6 /* COMPONENT */,
       description: "Toggle pins and drag to set chip order. Ctrl+M cycles only the pinned models.",
       component: PinOrderEditor
     },
     hideNativeTrigger: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Hide the native mode menu button and keep its popup invisible.",
       default: true
     },
     showLabels: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Show mode names on pinned chips.",
       default: false
     },
     pinAuto: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Pin Auto as a chip.",
       default: false,
       hidden: true
     },
     pinFast: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Pin Fast as a chip.",
       default: false,
       hidden: true
     },
     pinExpert: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Pin Expert as a chip.",
       default: false,
       hidden: true
     },
     pinHeavy: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Pin Heavy as a chip.",
       default: true,
       hidden: true
     },
     pinBuild: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Pin Build as a chip.",
       default: true,
       hidden: true
     },
     pinOrder: {
-      type: OptionType.STRING,
+      type: 0 /* STRING */,
       description: "Order of pinned chips.",
       default: DEFAULT_PIN_ORDER,
       hidden: true
@@ -8043,7 +7905,7 @@ html.void-cms-picked .void-cms-ghost {
     enabledByDefault: true,
     settings: settings5,
     managedStyle: "betterModeSelect",
-    startAt: StartAt.TurbopackReady,
+    startAt: "SiteReady" /* TurbopackReady */,
     start() {
       try {
         const hook3 = ModesStore.useModesStore;
@@ -8277,17 +8139,17 @@ html.void-cms-picked .void-cms-ghost {
   var JUMP_SYM = Symbol.for("voidpp.betterNavigator.jump");
   var settings6 = definePluginSettings({
     showAssistant: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "List assistant replies in the navigator, not only your messages.",
       default: true
     },
     hideNativeHover: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Hide Grok's single-message hover preview on the native ticks.",
       default: true
     },
     jumpEffect: {
-      type: OptionType.SELECT,
+      type: 4 /* SELECT */,
       description: "Highlight the message after jumping to it.",
       options: [
         { label: "Highlight border", value: "border", default: true },
@@ -8887,10 +8749,10 @@ html.void-cms-picked .void-cms-ghost {
   }
   function assistantPool(tickCount) {
     const all = responseIdxs();
-    const mounted2 = mountedAssistantIndexes();
+    const mounted = mountedAssistantIndexes();
     if (!tickCount || tickCount === all.length) return all;
-    if (mounted2.length && tickCount === mounted2.length) return mounted2;
-    if (mounted2.length && Math.abs(tickCount - mounted2.length) < Math.abs(tickCount - all.length)) return mounted2;
+    if (mounted.length && tickCount === mounted.length) return mounted;
+    if (mounted.length && Math.abs(tickCount - mounted.length) < Math.abs(tickCount - all.length)) return mounted;
     return all;
   }
   function nativeTickFor(item, index, ticks) {
@@ -9931,7 +9793,7 @@ html.void-cms-picked .void-cms-ghost {
     authors: [Devs.p],
     tags: ["navigation"],
     enabledByDefault: true,
-    startAt: StartAt.DOMContentLoaded,
+    startAt: "DOMContentLoaded" /* DOMContentLoaded */,
     settings: settings6,
     managedStyle: "betterNavigator",
     cleanupSelectors: [".void-bn-host"],
@@ -10870,17 +10732,17 @@ html.void-cms-picked .void-cms-ghost {
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterQueue/settings.ts
   var settings7 = definePluginSettings({
     showQueueMode: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Show a mode chip on each queued message.",
       default: true
     },
     stickyOnNavigate: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Keep the selected mode when switching chats.",
       default: true
     },
     persistAcrossRefresh: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Restore unsent queued messages in this browser after a refresh.",
       default: true
     }
@@ -12513,7 +12375,7 @@ html.void-cms-picked .void-cms-ghost {
     const rows = collapsed ? [] : queueRows2(card);
     const items = currentQueue();
     const seen = /* @__PURE__ */ new Set();
-    const mounted2 = /* @__PURE__ */ new Set();
+    const mounted = /* @__PURE__ */ new Set();
     for (let i3 = 0; i3 < rows.length; i3++) {
       const row = rows[i3];
       const id = idForRow(row, items, i3, seen);
@@ -12522,10 +12384,10 @@ html.void-cms-picked .void-cms-ghost {
       seen.add(id);
       mountChip(row, id);
       const chip = row.querySelector(`.${CHIP}`);
-      if (chip instanceof HTMLElement) mounted2.add(chip);
+      if (chip instanceof HTMLElement) mounted.add(chip);
     }
     for (const chip of card.querySelectorAll(`.${CHIP}`)) {
-      if (!mounted2.has(chip)) chip.remove();
+      if (!mounted.has(chip)) chip.remove();
     }
     if (menuFor && !seen.has(menuFor)) closeMenu();
   }
@@ -12839,7 +12701,7 @@ html.void-cms-picked .void-cms-ghost {
     authors: [Devs.p],
     tags: ["composer"],
     enabledByDefault: true,
-    startAt: StartAt.TurbopackReady,
+    startAt: "SiteReady" /* TurbopackReady */,
     settings: settings7,
     managedStyle: "betterQueue",
     cleanupSelectors: [".void-ms-qchip", ".void-ms-qmenu"],
@@ -15476,12 +15338,12 @@ html.void-cms-picked .void-cms-ghost {
   var logger18 = new Logger2("BetterQuotes");
   var settings8 = definePluginSettings({
     jumpToPassage: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Click a quote chip to jump to the passage, or the badge on that passage to jump back to the quotes.",
       default: true
     },
     persistAcrossChats: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Keep the composer quote card when switching chats and coming back.",
       default: true
     }
@@ -15542,7 +15404,7 @@ html.void-cms-picked .void-cms-ghost {
     authors: [Devs.p],
     tags: ["messages", "composer"],
     enabledByDefault: true,
-    startAt: StartAt.TurbopackReady,
+    startAt: "SiteReady" /* TurbopackReady */,
     settings: settings8,
     managedStyle: "betterQuotes",
     cleanupSelectors: [".void-qs-chip", ".void-qj-back", ".void-qj-menu", "[data-void-bq-icon]"],
@@ -15749,52 +15611,52 @@ html.void-cms-picked .void-cms-ghost {
   var cl9 = classNameFactory("void-sidebar-");
   var settings9 = definePluginSettings({
     clickToToggle: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Click anywhere on the sidebar to toggle it.",
       default: false
     },
     defaultCollapsed: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Start with the sidebar collapsed on page load.",
       default: false
     },
     botsDefaultCollapsed: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Start with the Bots section collapsed on page load.",
       default: true
     },
     chatsDefaultExpanded: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Start with the Chats section expanded on page load.",
       default: false
     },
     projectsDefaultCollapsed: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Start with the Projects section collapsed on page load.",
       default: false
     },
     batchSelect: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Show checkboxes on conversations for bulk selection and deletion.",
       default: true
     },
     titleRowHover: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Show Bots, Chats, and Projects header actions only when hovering that section, like the expand chevron.",
       default: true
     },
     chatsPlus: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Show a plus on the Chats header that starts a new chat.",
       default: true
     },
     compactNewChat: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Shrink the New chat pill to an icon in the top-right of the sidebar header.",
       default: true
     },
     compactLibrary: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Put Library in the Search slot and move Search next to New chat.",
       default: true
     }
@@ -16699,7 +16561,7 @@ html.void-cms-picked .void-cms-ghost {
   var USER_INTERRUPT3 = /interrupted by the user|user[- ]interrupt|aborted by the user|cancelled by the user|canceled by the user|请求被用户中断|被用户打断/i;
   var settings10 = definePluginSettings({
     style: {
-      type: OptionType.SELECT,
+      type: 4 /* SELECT */,
       description: "How the Grok mark is overlaid with chat state.",
       options: STYLE_OPTIONS
     }
@@ -17171,7 +17033,7 @@ html.void-cms-picked .void-cms-ghost {
     tags: ["notifications"],
     enabledByDefault: true,
     settings: settings10,
-    startAt: StartAt.TurbopackReady,
+    startAt: "SiteReady" /* TurbopackReady */,
     cleanupSelectors: [`#${ICON_ID}`],
     start() {
       started2 = true;
@@ -17226,42 +17088,42 @@ html.void-cms-picked .void-cms-ghost {
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/cleaner/index.ts
   var settings11 = definePluginSettings({
     hideUpgradePlan: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Hide the upgrade plan button in the user menu.",
       default: true
     },
     hideUpsellCard: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Hide the upsell card banner.",
       default: true
     },
     hideUpsellSmall: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Hide the small SuperGrok upsell banner.",
       default: true
     },
     hideModelUpsell: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Hide the upgrade prompt in the model selector.",
       default: true
     },
     hideInaccessibleModels: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Hide locked/inaccessible models in the model selector.",
       default: true
     },
     hideNotificationBanner: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: 'Hide the "Get notified when Grok finishes answering" banner.',
       default: true
     },
     hideConnectX: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Hide the Connect X upsell and the X connector ready banner.",
       default: true
     },
     hideImagineUpgrade: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Hide the Upgrade button on the Imagine page.",
       default: true
     }
@@ -17467,7 +17329,7 @@ html.void-cms-picked .void-cms-ghost {
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/collapseThoughts/index.ts
   var settings12 = definePluginSettings({
     collapseSingle: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Also collapse a thought that has only one note.",
       default: true
     }
@@ -17525,24 +17387,24 @@ html.void-cms-picked .void-cms-ghost {
   var DURATION_MAX = 20;
   var settings13 = definePluginSettings({
     keepUntilDismissed: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Don't auto-close the toast. Dismiss with X, or by opening the chat.",
       default: false
     },
     duration: {
-      type: OptionType.SLIDER,
+      type: 5 /* SLIDER */,
       description: "Seconds before the toast closes. Ignored when Keep Until Dismissed is on.",
       min: 0,
       max: DURATION_MAX,
       default: 6
     },
     showPreview: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Show a short preview of the finished reply.",
       default: true
     },
     imagineGeneration: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Toast when an Imagine generation finishes while you are not on Imagine.",
       default: false
     }
@@ -18319,7 +18181,7 @@ html.void-cms-picked .void-cms-ghost {
     tags: ["notifications"],
     enabledByDefault: true,
     settings: settings13,
-    startAt: StartAt.TurbopackReady,
+    startAt: "SiteReady" /* TurbopackReady */,
     managedStyle: "completeToast",
     cleanupSelectors: [`.${HOST}`, `#${HOST}`],
     start() {
@@ -18381,14 +18243,14 @@ html.void-cms-picked .void-cms-ghost {
   var RADIUS = "var(--border-t-radius,10rem) var(--border-t-radius,10rem) var(--border-b-radius,10rem) var(--border-b-radius,10rem)";
   var settings14 = definePluginSettings({
     opacity: {
-      type: OptionType.SLIDER,
+      type: 5 /* SLIDER */,
       description: "Background opacity of the chat input. 100 is fully opaque.",
       min: 0,
       max: 100,
       default: 100
     },
     blur: {
-      type: OptionType.SLIDER,
+      type: 5 /* SLIDER */,
       description: "Backdrop blur in pixels. Helps when opacity is below 100.",
       min: 0,
       max: 40,
@@ -18789,7 +18651,7 @@ html.void-cms-picked .void-cms-ghost {
   }
   var settings16 = definePluginSettings({
     mode: {
-      type: OptionType.SELECT,
+      type: 4 /* SELECT */,
       description: "When to rotate the home greeting.",
       options: [
         { label: "Each visit to home", value: "refresh", default: true },
@@ -18798,7 +18660,7 @@ html.void-cms-picked .void-cms-ghost {
       ]
     },
     order: {
-      type: OptionType.SELECT,
+      type: 4 /* SELECT */,
       description: "Order of the greeting list.",
       options: [
         { label: "Sequential", value: "sequential", default: true },
@@ -18806,24 +18668,24 @@ html.void-cms-picked .void-cms-ghost {
       ]
     },
     intervalSec: {
-      type: OptionType.SLIDER,
+      type: 5 /* SLIDER */,
       description: "Seconds between rotations (timer mode).",
       min: 1,
       max: 3600,
       default: 10
     },
     heroOnlyOutsideProject: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Outside projects, only replace the home greeting. The input keeps Grok's placeholder.",
       default: true
     },
     phrases: {
-      type: OptionType.COMPONENT,
+      type: 6 /* COMPONENT */,
       default: DEFAULT_PHRASES,
       component: PhraseListsEditor
     },
     imaginePhrases: {
-      type: OptionType.COMPONENT,
+      type: 6 /* COMPONENT */,
       default: "",
       component: () => null
     }
@@ -19432,7 +19294,7 @@ html.void-cms-picked .void-cms-ghost {
   var MAX_LENGTH = 4e3;
   var settings17 = definePluginSettings({
     editor: {
-      type: OptionType.COMPONENT,
+      type: 6 /* COMPONENT */,
       component: () => /* @__PURE__ */ h(PresetsEditor, null)
     }
   }).withPrivateSettings();
@@ -19568,27 +19430,27 @@ html.void-cms-picked .void-cms-ghost {
   var cl13 = classNameFactory("void-csi-");
   var settings18 = definePluginSettings({
     displayName: {
-      type: OptionType.STRING,
+      type: 0 /* STRING */,
       description: "Display name next to the sidebar avatar. Empty keeps the official name.",
       default: "",
       placeholder: "Shown next to the sidebar avatar"
     },
     avatarUrl: {
-      type: OptionType.COMPONENT,
+      type: 6 /* COMPONENT */,
       description: "Image URL, data:image…, or paste a picture. Drag the circle to crop.",
       default: "",
       placeholder: "Paste a picture, or https://…",
       component: AvatarUrlField
     },
     avatarSize: {
-      type: OptionType.SLIDER,
+      type: 5 /* SLIDER */,
       description: "Sidebar avatar diameter in pixels when the sidebar is expanded. Official size is 32. Collapsed rail stays 32.",
       min: SIZE_MIN,
       max: SIZE_MAX,
       default: SIZE_DEFAULT
     },
     applyToMenu: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Also replace the avatar and name at the top of the account dropdown.",
       default: true
     }
@@ -19983,10 +19845,10 @@ html.void-cms-picked .void-cms-ghost {
     img.addEventListener("error", onImgError);
     if (current3 !== url) img.src = url;
   }
-  function pfps(scope2, fallbackRoot) {
-    const tagged = [...scope2.querySelectorAll(PFP)];
+  function pfps(scope, fallbackRoot) {
+    const tagged = [...scope.querySelectorAll(PFP)];
     if (tagged.length) return tagged;
-    const btn = scope2 instanceof Element ? scope2.matches(ACCOUNT_BTN) ? scope2 : scope2.querySelector(ACCOUNT_BTN) : null;
+    const btn = scope instanceof Element ? scope.matches(ACCOUNT_BTN) ? scope : scope.querySelector(ACCOUNT_BTN) : null;
     const img = btn?.querySelector("img") ?? fallbackRoot?.querySelector("img");
     return img instanceof HTMLImageElement ? [img] : [];
   }
@@ -20000,11 +19862,11 @@ html.void-cms-picked .void-cms-ghost {
     if (el.textContent !== text) el.textContent = text;
     return el;
   }
-  function dropNames(scope2) {
-    for (const el of scope2.querySelectorAll(`.${NAME_CLASS}`)) el.remove();
+  function dropNames(scope) {
+    for (const el of scope.querySelectorAll(`.${NAME_CLASS}`)) el.remove();
   }
-  function unhide(scope2) {
-    for (const el of scope2.querySelectorAll(`.${HIDE_CLASS3}`)) el.classList.remove(HIDE_CLASS3);
+  function unhide(scope) {
+    for (const el of scope.querySelectorAll(`.${HIDE_CLASS3}`)) el.classList.remove(HIDE_CLASS3);
   }
   function hideOfficial(host5, keep) {
     if (host5.getAttribute("role") === "menu") return;
@@ -20015,14 +19877,14 @@ html.void-cms-picked .void-cms-ghost {
       node2.classList.add(HIDE_CLASS3);
     }
   }
-  function syncName(host5, text, scope2) {
+  function syncName(host5, text, scope) {
     if (!host5 || !text) {
-      dropNames(scope2);
-      unhide(scope2);
+      dropNames(scope);
+      unhide(scope);
       return;
     }
     const el = ensureName(host5, text);
-    for (const node2 of scope2.querySelectorAll(`.${NAME_CLASS}`)) {
+    for (const node2 of scope.querySelectorAll(`.${NAME_CLASS}`)) {
       if (node2 !== el) node2.remove();
     }
   }
@@ -20228,12 +20090,12 @@ html.void-cms-picked .void-cms-ghost {
   var RELOAD = /reload page|^reload$|重新加载页面|^重新加载$/i;
   var settings19 = definePluginSettings({
     maxRetries: {
-      type: OptionType.NUMBER,
+      type: 1 /* NUMBER */,
       description: "Maximum reloads of the crash screen for this URL.",
       default: 5
     },
     delay: {
-      type: OptionType.NUMBER,
+      type: 1 /* NUMBER */,
       description: "Seconds to wait before reloading.",
       default: 1
     }
@@ -20364,12 +20226,12 @@ html.void-cms-picked .void-cms-ghost {
   var NEW_FLAG_TTL = 24 * 60 * 60 * 1e3;
   var settings20 = definePluginSettings({
     toastNotifications: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Show a toast when experiment flags change.",
       default: true
     },
     browserNotifications: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Show a browser notification when experiment flags change.",
       default: true
     }
@@ -20518,7 +20380,7 @@ html.void-cms-picked .void-cms-ghost {
     authors: [Devs.Prism],
     tags: ["developer"],
     settings: settings20,
-    startAt: StartAt.TurbopackReady,
+    startAt: "SiteReady" /* TurbopackReady */,
     settingsPages: [{ id: "experiments", label: "Experiments", icon: TestTubeIcon2, component: Tab }],
     _proxy: overrideProxy,
     start() {
@@ -20784,7 +20646,7 @@ html.void-cms-picked .void-cms-ghost {
     description: "Force private chat mode for new conversations.",
     authors: [Devs.Prism],
     tags: ["privacy"],
-    startAt: StartAt.TurbopackReady,
+    startAt: "SiteReady" /* TurbopackReady */,
     start() {
       enforce2();
       unsubscribe = SettingsStore2.useSettingsStore.subscribe(enforce2);
@@ -20844,19 +20706,19 @@ html.void-cms-picked .void-cms-ghost {
   var HISTORY_MODAL_KEY = "void-ih-history";
   var settings21 = definePluginSettings({
     maxEntries: {
-      type: OptionType.SLIDER,
+      type: 5 /* SLIDER */,
       description: "Maximum stored prompts.",
       min: MAX_MIN,
       max: MAX_MAX,
       default: MAX_DEFAULT
     },
     separateImagine: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Store Imagine prompts in a separate history from chat.",
       default: false
     },
     history: {
-      type: OptionType.COMPONENT,
+      type: 6 /* COMPONENT */,
       component: HistoryPanel
     }
   }).withPrivateSettings();
@@ -22230,7 +22092,7 @@ html.void-cms-picked .void-cms-ghost {
   var NOT_COPY_RE = /\b(code|link|table|source)\b|代码|表格|链接|来源/i;
   var settings22 = definePluginSettings({
     showInSidebar: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Show this chat's starred list to the left of the chat More button. Hover the star to open it.",
       default: true
     }
@@ -23070,7 +22932,7 @@ html.void-cms-picked .void-cms-ghost {
     authors: [Devs.p],
     tags: ["messages"],
     enabledByDefault: true,
-    startAt: StartAt.DOMContentLoaded,
+    startAt: "DOMContentLoaded" /* DOMContentLoaded */,
     settings: settings22,
     managedStyle: "messageStars",
     cleanupSelectors: [".void-stars-bubble", ".void-stars-toggle", ".void-stars-panel", ".void-stars-host", ".void-stars-pop"],
@@ -23339,12 +23201,12 @@ html.void-cms-picked .void-cms-ghost {
   var RESPONSE_URL = /\/(?:load-responses|share_links|response-node)(?:\/|\?|$)/i;
   var settings23 = definePluginSettings({
     showDate: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Show the full date for messages older than today.",
       default: true
     },
     hideOwnMessages: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       default: false,
       description: "Hide timestamps on your own messages."
     }
@@ -23903,7 +23765,7 @@ div[style*="filter: blur"]:has(> .h-10.w-10.rounded-full.shrink-0:only-child but
   var REFINEMENT_CSS = `.${REFINEMENT_MARK}{display:none!important}`;
   var settings24 = definePluginSettings({
     hideDictationRefinement: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: 'Hide "Dictation Refinement" in the Grok Settings dialog (Behavior tab).',
       default: true
     }
@@ -24020,12 +23882,12 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var STYLE_NAME8 = "noShareLink";
   var settings25 = definePluginSettings({
     hideShareProject: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Inside a project: hide the top-right Share Project button.",
       default: true
     },
     hideCreateShareLink: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Not in a project: hide the top-right Create share link button on chats.",
       default: true
     }
@@ -24074,12 +23936,12 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var MENU_CSI_NAME = '[role="menu"] .void-csi-name';
   var settings26 = definePluginSettings({
     hideUsername: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Hide the username next to the sidebar avatar and at the top of the account menu.",
       default: true
     },
     hideEmail: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Hide the email next to the sidebar avatar and at the top of the account menu.",
       default: true
     }
@@ -24150,7 +24012,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     authors: [Devs.Prism],
     tags: ["privacy"],
     required: true,
-    startAt: StartAt.Init,
+    startAt: "Init" /* Init */,
     start() {
       const beacon = navigator.sendBeacon.bind(navigator);
       navigator.sendBeacon = (url, data) => {
@@ -24347,12 +24209,12 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var EFFECT_LS_KEY = "voidpp.rt.v1";
   var settings27 = definePluginSettings({
     maxRecent: {
-      type: OptionType.SELECT,
+      type: 4 /* SELECT */,
       description: "How many recently opened conversations to show.",
       options: COUNT_OPTIONS
     },
     includeHome: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Include new-chat home pages in the switcher.",
       default: true
     }
@@ -26570,33 +26432,33 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   var settings28 = definePluginSettings({
     sound: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Play a notification sound.",
       default: true
     },
     soundUrl: {
-      type: OptionType.STRING,
+      type: 0 /* STRING */,
       description: "Custom sound URL. Leave empty for the default done chime.",
       default: "",
       placeholder: "https://example.com/sound.mp3"
     },
     preview: {
-      type: OptionType.COMPONENT,
+      type: 6 /* COMPONENT */,
       description: "Preview sound.",
       component: PreviewSound
     },
     browserNotification: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Show a browser notification.",
       default: true
     },
     onlyWhenHidden: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Only notify when the tab is hidden.",
       default: true
     },
     imagineGeneration: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Notify when an Imagine generation finishes. Off by default.",
       default: false
     }
@@ -26791,7 +26653,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     tags: ["notifications"],
     enabledByDefault: true,
     settings: settings28,
-    startAt: StartAt.TurbopackReady,
+    startAt: "SiteReady" /* TurbopackReady */,
     start() {
       if (gestureCtrl) return;
       gestureCtrl = new AbortController();
@@ -26852,12 +26714,12 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var cl18 = classNameFactory("void-sf-");
   var settings29 = definePluginSettings({
     showOpenSettings: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: 'Show "Open Settings" (last used tab).',
       default: true
     },
     voidppPosition: {
-      type: OptionType.SELECT,
+      type: 4 /* SELECT */,
       description: "Place Void++ tabs above or below Grok tabs.",
       options: [
         { label: "Above Grok tabs", value: "above", default: true },
@@ -26865,52 +26727,52 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       ]
     },
     plugins: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Plugins",
       default: true
     },
     themes: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Themes",
       default: true
     },
     css: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Quick CSS",
       default: true
     },
     account: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Account",
       default: true
     },
     appearance: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Appearance",
       default: true
     },
     behavior: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Behavior",
       default: true
     },
     customize: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Customize",
       default: true
     },
     billing: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Billing",
       default: true
     },
     usage: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Usage",
       default: true
     },
     data: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Data Controls",
       default: true
     }
@@ -27030,22 +26892,22 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var logger34 = new Logger2("SkillBlocker");
   var settings30 = definePluginSettings({
     blockedSkills: {
-      type: OptionType.STRING,
+      type: 0 /* STRING */,
       description: "Private skill names to hide. Separate names with commas or new lines.",
       default: "remote-helium-sop"
     },
     pollInterval: {
-      type: OptionType.NUMBER,
+      type: 1 /* NUMBER */,
       description: "Seconds between delete checks. Minimum 5. Ignored while hide-only is on.",
       default: 5
     },
     hideOnly: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Only hide blocked skills in the page. Do not delete them from the account.",
       default: false
     },
     notify: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Show a toast when a blocked skill is deleted.",
       default: true
     }
@@ -27376,7 +27238,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     tags: ["privacy"],
     enabledByDefault: true,
     settings: settings30,
-    startAt: StartAt.TurbopackReady,
+    startAt: "SiteReady" /* TurbopackReady */,
     start: start3,
     stop: stop3,
     onSettingsChange() {
@@ -27471,7 +27333,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var WrappedStarry = ErrorBoundary3.wrap(StarryBackground);
   var settings31 = definePluginSettings({
     starColor: {
-      type: OptionType.COMPONENT,
+      type: 6 /* COMPONENT */,
       default: DEFAULT_COLOR,
       component: ColorRow2
     }
@@ -27513,42 +27375,42 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   };
   var settings32 = definePluginSettings({
     sidebarAvatar: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Blur your avatar in the sidebar.",
       default: true
     },
     sidebarName: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Blur your username in the sidebar.",
       default: true
     },
     accountAvatar: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Blur your avatar in the account settings tab.",
       default: true
     },
     accountName: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Blur your name in the account settings tab.",
       default: true
     },
     accountEmail: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Blur your email in the account settings tab.",
       default: true
     },
     accountAge: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Blur your birth year in the account settings tab.",
       default: true
     },
     projects: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Blur project names in the sidebar.",
       default: true
     },
     conversations: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Blur conversation titles in the sidebar.",
       default: true
     }
@@ -28205,31 +28067,31 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var cl19 = classNameFactory("void-ud-");
   var settings33 = definePluginSettings({
     usageStats: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Record daily usage. Hover shows today after a delay; click opens history.",
       default: false
     },
     showPercent: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Show the used-percent label next to the ring.",
       default: false
     },
     hoverStatsDelay: {
-      type: OptionType.SLIDER,
+      type: 5 /* SLIDER */,
       description: "Seconds to hover before showing today's usage stats.",
       min: DELAY_MIN,
       max: DELAY_MAX,
       default: DELAY_DEFAULT
     },
     retainDays: {
-      type: OptionType.SLIDER,
+      type: 5 /* SLIDER */,
       description: "Days of usage history to keep.",
       min: RETAIN_MIN,
       max: RETAIN_MAX,
       default: RETAIN_DEFAULT
     },
     clearStats: {
-      type: OptionType.COMPONENT,
+      type: 6 /* COMPONENT */,
       component: ClearStats
     }
   });
@@ -28768,12 +28630,12 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var SEL = '[data-testid="user-message"] blockquote:not(.twitter-tweet)';
   var settings34 = definePluginSettings({
     italic: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Render quoted lines in italic.",
       default: true
     },
     quotes: {
-      type: OptionType.BOOLEAN,
+      type: 3 /* BOOLEAN */,
       description: "Wrap quoted lines in decorative quotation marks.",
       default: false
     }
@@ -28819,7 +28681,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var STYLE_NAME11 = "widerChat";
   var settings35 = definePluginSettings({
     width: {
-      type: OptionType.NUMBER,
+      type: 1 /* NUMBER */,
       description: "Maximum chat width in rem.",
       default: 64
     }
@@ -28852,10 +28714,6 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return d3;
   }), ((U4) => {
     const d3 = typeof GrokMenus_default === "function" ? GrokMenus_default(U4) : GrokMenus_default;
-    d3.site = "grok";
-    return d3;
-  }), ((U4) => {
-    const d3 = typeof GrokMessages_default === "function" ? GrokMessages_default(U4) : GrokMessages_default;
     d3.site = "grok";
     return d3;
   }), ((U4) => {
@@ -30839,8 +30697,8 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var fnToString = Function.prototype.toString;
   var META3 = Symbol.for("uspp.voidpp.factory");
   var patches2 = [];
-  var patchResults = [];
-  var patchStats = { applied: 0, bypassed: 0, noEffect: 0, errors: 0, runtimeFallbacks: 0, patchedModules: /* @__PURE__ */ new Set(), injectionFallbacks: /* @__PURE__ */ new Set() };
+  var patchResults2 = [];
+  var patchStats2 = { applied: 0, bypassed: 0, noEffect: 0, errors: 0, runtimeFallbacks: 0, patchedModules: /* @__PURE__ */ new Set(), injectionFallbacks: /* @__PURE__ */ new Set() };
   var checkOnlyMismatches = [];
   var moduleCache = /* @__PURE__ */ new Map();
   var factories = /* @__PURE__ */ new Map();
@@ -30898,7 +30756,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   function markRan(meta) {
     if (meta.ranPatched) return;
     meta.ranPatched = true;
-    patchStats.applied += appliedEntries(meta).length;
+    patchStats2.applied += appliedEntries(meta).length;
   }
   function markLost(id, why) {
     if (lostModules.has(id)) return;
@@ -30910,15 +30768,15 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         e3.status = "bypassed";
         e3.reason = why;
       }
-      patchStats.bypassed += entries2.length;
+      patchStats2.bypassed += entries2.length;
     }
     logger40.warn(`模块 ${id} 的补丁没有生效(${why}),相关插件改用运行时兜底:${meta ? meta.plugins.join(", ") : ""}`);
     trace("patch.lost", { id, why, plugins: meta ? meta.plugins : [] });
     for (const cb of [...lostListeners]) safeLost(cb, id);
   }
   function registerInjectionFallback(pluginName6, detail) {
-    if (patchStats.injectionFallbacks.has(pluginName6)) return;
-    patchStats.injectionFallbacks.add(pluginName6);
+    if (patchStats2.injectionFallbacks.has(pluginName6)) return;
+    patchStats2.injectionFallbacks.add(pluginName6);
     trace("fallback.enabled", { plugin: pluginName6, detail });
     logger40.info(`${pluginName6} 的补丁被绕过,已启用运行时兜底${detail ? `(${detail})` : ""}`);
   }
@@ -31183,15 +31041,15 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       }
       if (!source) return;
       if (adapter.normalize) source = adapter.normalize(source);
-      const res = applyPatches(id, source, patches2, patchStats);
-      if (res.results.length) patchResults.push(...res.results);
+      const res = applyPatches(id, source, patches2, patchStats2);
+      if (res.results.length) patchResults2.push(...res.results);
       if (res.mismatches.length) checkOnlyMismatches.push(...res.mismatches);
       if (res.code !== source) {
         meta.patched = true;
         meta.results = res.results;
         meta.plugins = res.applied;
         meta.code = res.code;
-        patchStats.patchedModules.add(id);
+        patchStats2.patchedModules.add(id);
         meta.deferred = foreign;
       }
     };
@@ -31210,7 +31068,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
             meta.compiled = compile2(id, meta.code, adapter.kind);
           } catch (e3) {
             meta.compileFailed = true;
-            patchStats.errors++;
+            patchStats2.errors++;
             logger40.error(`模块 ${id} 补丁后编译失败,改用原始代码(${meta.plugins.join(", ")})`, e3);
           }
         }
@@ -31226,7 +31084,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         if (fn2 === original) throw e3;
         meta.ranPatched = false;
         markLost(id, "运行出错");
-        patchStats.runtimeFallbacks++;
+        patchStats2.runtimeFallbacks++;
         logger40.error(`模块 ${id} 补丁后运行出错,改用原始代码重新执行(${meta.plugins.join(", ")})`, e3);
         ret = adapter.fresh(this, original, arguments);
       } finally {
@@ -31500,8 +31358,8 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   function patchReport() {
     const { orphaned, pending: pending4 } = buildReport();
     return {
-      stats: { ...patchStats, patchedModules: [...patchStats.patchedModules], injectionFallbacks: [...patchStats.injectionFallbacks], takenOver: replacedByOther, yielded: !!yieldedTo },
-      results: patchResults.slice(),
+      stats: { ...patchStats2, patchedModules: [...patchStats2.patchedModules], injectionFallbacks: [...patchStats2.injectionFallbacks], takenOver: replacedByOther, yielded: !!yieldedTo },
+      results: patchResults2.slice(),
       orphaned,
       pending: pending4,
       // 已停用插件的补丁只校验不应用(开发构建):find 命中了但 match 失配的
@@ -31512,13 +31370,13 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   function logHealthReport() {
     const { orphaned } = buildReport();
     if (replacedByOther || yieldedTo) {
-      logger40.info(`补丁统计:${yieldedTo ? "TURBOPACK 让给了先装的脚本" : "TURBOPACK 已被其他脚本接管"},${patchStats.bypassed} 条补丁记为 bypassed,依赖它的功能改用渲染兜底或停用`);
+      logger40.info(`补丁统计:${yieldedTo ? "TURBOPACK 让给了先装的脚本" : "TURBOPACK 已被其他脚本接管"},${patchStats2.bypassed} 条补丁记为 bypassed,依赖它的功能改用渲染兜底或停用`);
       return { siteChanged: false };
     }
     if (orphaned.length) logger40.warn(`以下补丁找不到对应模块(孤儿):
 ${orphaned.join("\n")}`);
-    const noEffect = patchResults.some((r3) => r3.replacements.some((s3) => s3.status === "noEffect"));
-    const siteChanged = patchStats.applied === 0 && (orphaned.length > 0 || noEffect);
+    const noEffect = patchResults2.some((r3) => r3.replacements.some((s3) => s3.status === "noEffect"));
+    const siteChanged = patchStats2.applied === 0 && (orphaned.length > 0 || noEffect);
     if (siteChanged) logger40.warn("本次没有任何补丁生效,站点构建很可能已变化");
     if (false) {
       logger40.warn("已禁用插件中失配的补丁:", checkOnlyMismatches);
@@ -31527,7 +31385,7 @@ ${orphaned.join("\n")}`);
       const slow = patchTimings().filter((t3) => t3.ms >= 5).slice(0, 5);
       if (slow.length) logger40.debug(`最慢的 find:${slow.map((t3) => `${t3.plugin} ${t3.ms}ms`).join(",")}`);
     }
-    logger40.info(`补丁统计:applied ${patchStats.applied},bypassed ${patchStats.bypassed},noEffect ${patchStats.noEffect},errors ${patchStats.errors},运行时回退 ${patchStats.runtimeFallbacks},被补丁模块 ${patchStats.patchedModules.size}`);
+    logger40.info(`补丁统计:applied ${patchStats2.applied},bypassed ${patchStats2.bypassed},noEffect ${patchStats2.noEffect},errors ${patchStats2.errors},运行时回退 ${patchStats2.runtimeFallbacks},被补丁模块 ${patchStats2.patchedModules.size}`);
     return { siteChanged };
   }
   var lostCheckTimer = 0;
@@ -31603,10 +31461,10 @@ ${orphaned.join("\n")}`);
       if (p3.consumed || p3.checkOnly || p3.all) continue;
       p3.consumed = true;
       const replacements = p3.replacement.map((r3) => ({ match: String(r3.match), status: "bypassed", reason: yieldedTo ? "TURBOPACK 让给先装的脚本" : "TURBOPACK 被接管" }));
-      patchStats.bypassed += replacements.length;
+      patchStats2.bypassed += replacements.length;
       results.push({ plugin: p3.plugin, find: describeFind(p3.rawFind), moduleId: null, replacements });
     }
-    patchResults.push(...results);
+    patchResults2.push(...results);
     if (!results.length) return;
     const id = `(${yieldedTo ? "TURBOPACK 让给先装的脚本" : "TURBOPACK 被接管"} #${++takeoverSeq})`;
     metaById.set(id, { id, patched: true, plugins: [...new Set(results.map((r3) => r3.plugin))], results, ranPatched: false });
@@ -33527,9 +33385,9 @@ ${orphaned.join("\n")}`);
   function adopt(fn2, fallback) {
     if (typeof fn2 !== "function") return fn2;
     const owner = current2;
-    const scope2 = owner ? scopes.get(owner) : null;
+    const scope = owner ? scopes.get(owner) : null;
     return function(...a3) {
-      if (scope2 && !scope2.live()) return fallback ? fallback.apply(this, a3) : void 0;
+      if (scope && !scope.live()) return fallback ? fallback.apply(this, a3) : void 0;
       const prev = current2;
       current2 = owner;
       try {
@@ -34295,7 +34153,7 @@ ${orphaned.join("\n")}`);
   function subscribeZustand(p3) {
     for (const [storeName, conf] of Object.entries(p3.zustand || {})) {
       let unsub2 = null, cancelled = false;
-      const attach2 = (store4) => {
+      const attach = (store4) => {
         if (cancelled) return;
         const handler2 = bindTo(p3.name, `zustand:${storeName}`, (cur, prev) => conf.handler.call(p3, cur, prev));
         if (conf.selector) {
@@ -34320,10 +34178,10 @@ ${orphaned.join("\n")}`);
       };
       const store3 = findStore3(storeName);
       let cancelWait = null;
-      if (store3) attach2(store3);
+      if (store3) attach(store3);
       else cancelWait = waitFor2(filters2.byStoreName(storeName), (m3) => {
         const key = "use" + storeName.replace(/^use/, "").replace(/Store$/, "") + "Store";
-        attach2(m3[key]);
+        attach(m3[key]);
       });
       track(p3.name, () => {
         cancelled = true;
@@ -37249,7 +37107,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
   }
 
   // core/settings/index.js
-  var NAME4 = "Settings";
+  var NAME3 = "Settings";
   var MENU_COMMAND_ID = "uspp-voidpp-settings";
   var MENU_SEARCH_ID = "uspp-voidpp-search";
   var MENU_SAFE_ID = "uspp-voidpp-safe-reload";
@@ -37331,7 +37189,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
     openSettings = fn2;
   }
   var settings_default = definePlugin2({
-    name: NAME4,
+    name: NAME3,
     description: "Userscript++ settings panel and menu command, and loads themes and Quick CSS.",
     authors: ["Userscript++"],
     required: true,
@@ -37348,7 +37206,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       { id: "uspp.diagnostics", name: "Copy diagnostic info", description: "Versions, enabled plugins, patch status and recent errors, for bug reports.", keywords: ["debug", "support", "report"], run: () => copyDiagnostics() }
     ],
     start() {
-      migratePluginSetting2(NAME4, "showSiteEntry", "showMenu");
+      migratePluginSetting2(NAME3, "showSiteEntry", "showMenu");
       setDebugLogs(settings36.store.debugLogs);
       lastImport().catch(() => {
       });
@@ -38973,8 +38831,8 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       // 打包器(只在使用打包器驱动的站点上有内容)
       addPatch: (patch, pluginName6) => addPatch(patch, pluginName6),
       patches: patches2,
-      patchStats,
-      patchResults,
+      patchStats: patchStats2,
+      patchResults: patchResults2,
       patchReport: () => ({ ...patchReport(), notApplicable: [...patchesNotApplicable] }),
       getPatchedCode,
       // 这几个登记函数的回调也以登记它的插件身份运行(站点兜底钩子在回调里装,不能归到恰好在栈上的别的插件)

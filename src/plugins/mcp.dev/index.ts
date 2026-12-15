@@ -7,7 +7,6 @@
 import { definePluginSettings } from "@api/Settings";
 import { CableIcon } from "@components/icons";
 import { Devs } from "@utils/constants";
-import { isObject } from "@utils/guards";
 import { Logger } from "@utils/Logger";
 import { errorMessage } from "@utils/misc";
 import definePlugin, { OptionType } from "@utils/types";
@@ -19,7 +18,7 @@ import { clearWhereUsedCache } from "./tools/module";
 import { clearNetwork } from "./tools/network";
 import { clearStoreCache } from "./tools/store";
 import type { PageRequest, PageResponse } from "./tools/types";
-import { clearFactoryCaches, isThenable } from "./tools/utils";
+import { clearFactoryCaches, isObject, isThenable } from "./tools/utils";
 
 const logger = new Logger("MCP", MCP_CONSTANTS.LOG_COLOR);
 

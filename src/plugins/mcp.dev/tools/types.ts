@@ -58,6 +58,8 @@ export interface ValidationIssue {
 
 export type FilterDef = Pick<ModuleArgs, "props" | "code" | "displayName" | "storeName" | "componentByCode">;
 
+export type FilterFn = (mod: any) => boolean;
+
 export interface SuggestCandidate {
     text: string;
     type: string;
