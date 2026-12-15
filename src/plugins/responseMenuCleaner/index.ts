@@ -86,6 +86,7 @@ let observer: MutationObserver | null = null;
 let inlineSyncTimer: ReturnType<typeof setTimeout> | null = null;
 let lastTriggerResponse: HTMLElement | null = null;
 let lastTriggerAt = 0;
+let isSyncingMenu = false;
 
 function isZhUi(): boolean {
     const lang = (document.documentElement.lang || navigator.language || "").toLowerCase();
@@ -270,24 +271,30 @@ function syncOrphanedDividers(menuEl: HTMLElement): void {
 }
 
 function syncMenu(menuEl: HTMLElement): void {
+    if (isSyncingMenu) return;
     if (!isOpenResponseMenu(menuEl)) return;
 
-    const hideSettings = {
-        hideBranch: settings.store.hideBranch,
-        hideShare: settings.store.hideShare,
-        hideReadAloud: settings.store.hideReadAloud,
-        hideExportPdf: settings.store.hideExportPdf,
-        hideReport: settings.store.hideReport,
-        customLabels: settings.store.customLabels,
-    };
+    isSyncingMenu = true;
+    try {
+        const hideSettings = {
+            hideBranch: settings.store.hideBranch,
+            hideShare: settings.store.hideShare,
+            hideReadAloud: settings.store.hideReadAloud,
+            hideExportPdf: settings.store.hideExportPdf,
+            hideReport: settings.store.hideReport,
+            customLabels: settings.store.customLabels,
+        };
 
-    for (const item of getDirectMenuItems(menuEl)) {
-        if (item.hasAttribute(MOVED_ATTR)) continue;
-        item.classList.toggle(HIDDEN_CLASS, shouldHideResponseMenuItem(item, hideSettings));
+        for (const item of getDirectMenuItems(menuEl)) {
+            if (item.hasAttribute(MOVED_ATTR)) continue;
+            item.classList.toggle(HIDDEN_CLASS, shouldHideResponseMenuItem(item, hideSettings));
+        }
+
+        syncMovedItemsInMenu(menuEl);
+        syncOrphanedDividers(menuEl);
+    } finally {
+        isSyncingMenu = false;
     }
-
-    syncMovedItemsInMenu(menuEl);
-    syncOrphanedDividers(menuEl);
 }
 
 function syncOpenMenus(): void {
@@ -321,6 +328,7 @@ function handleTriggerKeydown(ev: KeyboardEvent): void {
 }
 
 function handleMutations(mutations: MutationRecord[]): void {
+    if (isSyncingMenu) return;
     if (shouldIgnoreComposerMutations(mutations)) return;
 
     let needInlineSync = false;
@@ -335,8 +343,18 @@ function handleMutations(mutations: MutationRecord[]): void {
             continue;
         }
 
+        const targetEl = m.target instanceof HTMLElement ? m.target : null;
+        const openParentMenu = targetEl?.closest<HTMLElement>('[role="menu"][data-open]');
+        if (openParentMenu) {
+            const hasNonMoved = Array.from(m.addedNodes).some(
+                n => n instanceof HTMLElement && !n.hasAttribute(MOVED_ATTR),
+            );
+            if (hasNonMoved) menusToSync.add(openParentMenu);
+        }
+
         for (const node of m.addedNodes) {
             if (!(node instanceof HTMLElement)) continue;
+            if (node.hasAttribute(MOVED_ATTR)) continue;
             if (node.getAttribute("role") === "menu" && node.hasAttribute("data-open")) {
                 menusToSync.add(node);
             } else if (node.querySelector) {
@@ -380,6 +398,7 @@ export default definePlugin({
     description: "Declutters each response's overflow menu and optionally moves inline action buttons (Like, Dislike, Star) into it.",
     authors: [Devs.Prism],
     tags: ["declutter"],
+    managedStyle: "responseMenuCleaner",
     enabledByDefault: false,
     settings,
 

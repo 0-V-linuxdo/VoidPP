@@ -27506,6 +27506,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var inlineSyncTimer = null;
   var lastTriggerResponse = null;
   var lastTriggerAt = 0;
+  var isSyncingMenu = false;
   function isZhUi() {
     const lang = (document.documentElement.lang || navigator.language || "").toLowerCase();
     return lang.startsWith("zh");
@@ -27655,21 +27656,27 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   }
   function syncMenu(menuEl2) {
+    if (isSyncingMenu) return;
     if (!isOpenResponseMenu(menuEl2)) return;
-    const hideSettings = {
-      hideBranch: settings29.store.hideBranch,
-      hideShare: settings29.store.hideShare,
-      hideReadAloud: settings29.store.hideReadAloud,
-      hideExportPdf: settings29.store.hideExportPdf,
-      hideReport: settings29.store.hideReport,
-      customLabels: settings29.store.customLabels
-    };
-    for (const item of getDirectMenuItems(menuEl2)) {
-      if (item.hasAttribute(MOVED_ATTR)) continue;
-      item.classList.toggle(HIDDEN_CLASS, shouldHideResponseMenuItem(item, hideSettings));
+    isSyncingMenu = true;
+    try {
+      const hideSettings = {
+        hideBranch: settings29.store.hideBranch,
+        hideShare: settings29.store.hideShare,
+        hideReadAloud: settings29.store.hideReadAloud,
+        hideExportPdf: settings29.store.hideExportPdf,
+        hideReport: settings29.store.hideReport,
+        customLabels: settings29.store.customLabels
+      };
+      for (const item of getDirectMenuItems(menuEl2)) {
+        if (item.hasAttribute(MOVED_ATTR)) continue;
+        item.classList.toggle(HIDDEN_CLASS, shouldHideResponseMenuItem(item, hideSettings));
+      }
+      syncMovedItemsInMenu(menuEl2);
+      syncOrphanedDividers(menuEl2);
+    } finally {
+      isSyncingMenu = false;
     }
-    syncMovedItemsInMenu(menuEl2);
-    syncOrphanedDividers(menuEl2);
   }
   function syncOpenMenus() {
     const menus = document.querySelectorAll('[role="menu"][data-open]');
@@ -27698,6 +27705,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     handleTriggerEvent(ev);
   }
   function handleMutations(mutations) {
+    if (isSyncingMenu) return;
     if (shouldIgnoreComposerMutations(mutations)) return;
     let needInlineSync = false;
     const menusToSync = /* @__PURE__ */ new Set();
@@ -27709,8 +27717,17 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         }
         continue;
       }
+      const targetEl2 = m3.target instanceof HTMLElement ? m3.target : null;
+      const openParentMenu = targetEl2?.closest('[role="menu"][data-open]');
+      if (openParentMenu) {
+        const hasNonMoved = Array.from(m3.addedNodes).some(
+          (n2) => n2 instanceof HTMLElement && !n2.hasAttribute(MOVED_ATTR)
+        );
+        if (hasNonMoved) menusToSync.add(openParentMenu);
+      }
       for (const node2 of m3.addedNodes) {
         if (!(node2 instanceof HTMLElement)) continue;
+        if (node2.hasAttribute(MOVED_ATTR)) continue;
         if (node2.getAttribute("role") === "menu" && node2.hasAttribute("data-open")) {
           menusToSync.add(node2);
         } else if (node2.querySelector) {
@@ -27746,6 +27763,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     description: "Declutters each response's overflow menu and optionally moves inline action buttons (Like, Dislike, Star) into it.",
     authors: [Devs.Prism],
     tags: ["declutter"],
+    managedStyle: "responseMenuCleaner",
     enabledByDefault: false,
     settings: settings29,
     start() {
