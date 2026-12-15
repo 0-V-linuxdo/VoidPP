@@ -1,3 +1,8 @@
+.void-confirm-backdrop,
+.void-confirm-backdrop * {
+    box-sizing: border-box;
+}
+
 .void-confirm-backdrop {
     position: fixed;
     inset: 0;

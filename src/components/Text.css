@@ -1,0 +1,68 @@
+/*
+ * Void++, a modification for grok.com
+ * Copyright (c) 2026 Void++ Contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+.void-text {
+    line-height: 1.4;
+}
+
+p.void-text {
+    margin: 0;
+}
+
+.void-text-xs {
+    font-size: 0.75rem;
+    line-height: 1.35;
+}
+
+.void-text-sm {
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.void-text-base {
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.void-text-lg {
+    font-size: 1.125rem;
+    line-height: 1.45;
+}
+
+.void-text-xl {
+    font-size: 1.25rem;
+    line-height: 1.4;
+}
+
+.void-text-2xl {
+    font-size: 1.5rem;
+    line-height: 1.3;
+}
+
+.void-text-normal {
+    font-weight: 400;
+}
+
+.void-text-medium {
+    font-weight: 500;
+}
+
+.void-text-semibold {
+    font-weight: 600;
+}
+
+.void-text-bold {
+    font-weight: 700;
+}
+
+.void-text-primary {
+    color: var(--fg-primary, inherit);
+}
+
+.void-text-secondary,
+.void-text-muted {
+    color: var(--fg-secondary, rgb(255 255 255 / 0.65));
+}

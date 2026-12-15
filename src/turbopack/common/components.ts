@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import "./fallbackControls.css";
+
 import type {
     AlertDialogContentProps, AlertDialogProps, BadgeProps, ButtonProps, ButtonWithPopoverProps, ButtonWithTooltipProps,
     CardProps, CheckboxProps,
@@ -23,7 +25,7 @@ import type { ComponentType } from "react";
 import { getFnSource } from "../fnSource";
 import { getModuleCache, syncLazyModules } from "../patchTurbopack";
 import { common, filters, findByPropsLazy, findExportedComponent, requireModule, search, waitFor } from "../turbopack";
-import { type AnyComponent, createElement, LazyComponent } from "./react";
+import { type AnyComponent, createElement, LazyComponent, React } from "./react";
 import { SettingsDescription, SettingsRow, SettingsSwitch, SettingsTitle } from "./settingsPrimitives";
 
 export type * from "@grok-types";
@@ -200,10 +202,37 @@ export function MenuGlyphIcon(props: { icon: ComponentType<{ className?: string;
 }
 MenuGlyphIcon.displayName = "MenuGlyphIcon";
 
+function FallbackButton(props: ButtonProps) {
+    if (!createElement) return null;
+    const {
+        variant = "secondary",
+        size = "md",
+        shape,
+        tooltip,
+        asChild: _asChild,
+        loading: _loading,
+        className,
+        children,
+        type = "button",
+        title,
+        ...rest
+    } = props as Record<string, any>;
+    const resolvedTitle = title ?? (typeof tooltip?.content === "string" ? tooltip.content : undefined);
+    const cls = [
+        "void-btn",
+        `void-btn-${variant}`,
+        `void-btn-${size}`,
+        shape ? `void-btn-${shape}` : "",
+        className,
+    ].filter(Boolean).join(" ");
+    return createElement("button", { ...rest, type, title: resolvedTitle, className: cls }, children);
+}
+
 function renderButton(props: ButtonProps) {
-    const Inner = common.DesktopButton ?? findExportedComponent("Button");
-    if (!Inner || !createElement) return null;
-    return createElement(Inner, props);
+    if (!createElement) return null;
+    const Inner = common.DesktopButton;
+    if (isReactElementType(Inner)) return createElement(Inner, props);
+    return FallbackButton(props);
 }
 
 export const Button = renderButton as ComponentType<ButtonProps>;
@@ -374,8 +403,9 @@ function renderInput(props: InputProps) {
     const Inner = findExportedComponent("Input");
     const src = Inner ? componentSource(Inner) : "";
     const combobox = /Combobox|useComboboxRootContext/.test(src);
+    const baseUiUnstyled = /useFieldRootContext|useInput/.test(src);
     if (!createElement) return null;
-    if (Inner && !combobox) return createElement(Inner, props);
+    if (isReactElementType(Inner) && !combobox && !baseUiUnstyled) return createElement(Inner, props);
     const className = ["void-native-input", props.className].filter(Boolean).join(" ");
     return createElement("input", { ...props, className });
 }
@@ -389,8 +419,134 @@ function selectModule(): Record<string, AnyComponent> | null {
     return moduleByDisplayNames('name:"SelectTrigger"', SELECT_PARTS, selectCache);
 }
 
+interface FallbackSelectCtx {
+    value: string;
+    open: boolean;
+    setOpen(open: boolean): void;
+    select(value: string, label?: string): void;
+    labels: Record<string, string>;
+    registerLabel(value: string, label: string): void;
+}
+
+let fallbackSelectContext: ReturnType<typeof React.createContext<FallbackSelectCtx | null>> | null = null;
+function getFallbackSelectContext() {
+    if (!fallbackSelectContext) fallbackSelectContext = React.createContext<FallbackSelectCtx | null>(null);
+    return fallbackSelectContext;
+}
+
+const FallbackSelect: AnyComponent = ({ value, defaultValue, onValueChange, children }: Record<string, any>) => {
+    if (!createElement) return null;
+    const [internalValue, setInternalValue] = React.useState<string>(defaultValue ?? "");
+    const [open, setOpen] = React.useState(false);
+    const [labels, setLabels] = React.useState<Record<string, string>>({});
+    const rootRef = React.useRef<HTMLDivElement | null>(null);
+    const current = value !== undefined ? String(value) : internalValue;
+
+    React.useEffect(() => {
+        if (!open) return;
+        const onDocClick = (e: MouseEvent) => {
+            if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+        };
+        document.addEventListener("mousedown", onDocClick, true);
+        return () => document.removeEventListener("mousedown", onDocClick, true);
+    }, [open]);
+
+    const Ctx = getFallbackSelectContext();
+    const ctxValue: FallbackSelectCtx = {
+        value: current,
+        open,
+        setOpen,
+        labels,
+        registerLabel(v: string, label: string) {
+            setLabels(prev => (prev[v] === label ? prev : { ...prev, [v]: label }));
+        },
+        select(v: string) {
+            if (value === undefined) setInternalValue(v);
+            onValueChange?.(v);
+            setOpen(false);
+        },
+    };
+    return createElement(
+        Ctx.Provider,
+        { value: ctxValue },
+        createElement("div", { ref: rootRef, className: "void-select" }, children),
+    );
+};
+
+const FallbackSelectTrigger: AnyComponent = ({ className, children, ...rest }: Record<string, any>) => {
+    if (!createElement) return null;
+    const ctx = React.useContext(getFallbackSelectContext());
+    const cls = ["void-select-trigger", className].filter(Boolean).join(" ");
+    return createElement(
+        "button",
+        {
+            ...rest,
+            type: "button",
+            role: "combobox",
+            "aria-expanded": !!ctx?.open,
+            className: cls,
+            onClick: (e: MouseEvent) => {
+                rest.onClick?.(e);
+                ctx?.setOpen(!ctx.open);
+            },
+        },
+        children,
+    );
+};
+
+const FallbackSelectValue: AnyComponent = ({ placeholder }: Record<string, any>) => {
+    if (!createElement) return null;
+    const ctx = React.useContext(getFallbackSelectContext());
+    const text = (ctx && ctx.labels[ctx.value]) || ctx?.value || placeholder || "";
+    return createElement("span", null, text);
+};
+
+const FallbackSelectContent: AnyComponent = ({ className, children }: Record<string, any>) => {
+    if (!createElement) return null;
+    const ctx = React.useContext(getFallbackSelectContext());
+    if (!ctx?.open) return null;
+    const cls = ["void-select-content", className].filter(Boolean).join(" ");
+    return createElement("div", { role: "listbox", className: cls }, children);
+};
+
+const FallbackSelectItem: AnyComponent = ({ value, className, children, disabled }: Record<string, any>) => {
+    if (!createElement) return null;
+    const ctx = React.useContext(getFallbackSelectContext());
+    const strVal = String(value ?? "");
+    const labelText = typeof children === "string" ? children : strVal;
+    React.useEffect(() => {
+        ctx?.registerLabel(strVal, labelText);
+    }, [strVal, labelText]);
+    const selected = ctx?.value === strVal;
+    const cls = ["void-select-item", className].filter(Boolean).join(" ");
+    return createElement(
+        "button",
+        {
+            type: "button",
+            role: "option",
+            "aria-selected": selected,
+            "data-selected": selected ? "true" : "false",
+            disabled,
+            className: cls,
+            onClick: () => { if (!disabled) ctx?.select(strVal, labelText); },
+        },
+        children,
+    );
+};
+
+const FALLBACK_SELECT_PARTS: Record<string, AnyComponent> = {
+    Select: FallbackSelect,
+    SelectTrigger: FallbackSelectTrigger,
+    SelectContent: FallbackSelectContent,
+    SelectItem: FallbackSelectItem,
+    SelectValue: FallbackSelectValue,
+};
+
 function selectPart<P = {}>(name: string): ComponentType<P> {
-    return LazyComponent(name, () => (selectModule()?.[name] ?? findExportedComponent(name)) as AnyComponent | null) as unknown as ComponentType<P>;
+    return LazyComponent(name, () => {
+        const found = selectModule()?.[name] ?? findExportedComponent(name);
+        return isReactElementType(found) ? found : FALLBACK_SELECT_PARTS[name];
+    }) as unknown as ComponentType<P>;
 }
 
 export const Select = selectPart<SelectProps>("Select");
@@ -429,7 +585,45 @@ function styledSwitchExport(): AnyComponent | null {
     return null;
 }
 
-export const Switch = LazyComponent("Switch", styledSwitchExport) as unknown as ComponentType<SwitchProps>;
+const FallbackSwitch: AnyComponent = ({
+    checked,
+    defaultChecked,
+    onCheckedChange,
+    disabled,
+    className,
+    size: _size,
+    ...rest
+}: Record<string, any>) => {
+    if (!createElement) return null;
+    const [internal, setInternal] = React.useState(Boolean(defaultChecked));
+    const isChecked = checked !== undefined ? Boolean(checked) : internal;
+    const cls = ["void-switch", className].filter(Boolean).join(" ");
+    return createElement(
+        "button",
+        {
+            ...rest,
+            type: "button",
+            role: "switch",
+            "aria-checked": isChecked,
+            "data-state": isChecked ? "checked" : "unchecked",
+            disabled,
+            className: cls,
+            onClick: (e: MouseEvent) => {
+                rest.onClick?.(e);
+                if (disabled) return;
+                const next = !isChecked;
+                if (checked === undefined) setInternal(next);
+                onCheckedChange?.(next);
+            },
+        },
+        createElement("span", { className: "void-switch-thumb" }),
+    );
+};
+
+export const Switch = LazyComponent("Switch", () => {
+    const found = styledSwitchExport();
+    return isReactElementType(found) ? found : FallbackSwitch;
+}) as unknown as ComponentType<SwitchProps>;
 
 let styledTooltip: Record<string, AnyComponent> | null = null;
 

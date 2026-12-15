@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import "./Text.css";
+
 import { createElement } from "@turbopack/common/react";
 import { ClassNames } from "@turbopack/common/utils";
 import type { HTMLAttributes, ReactNode } from "react";
@@ -44,7 +46,16 @@ const colorClasses = {
 
 export function Text({ size = "sm", weight = "normal", color = "primary", as = "div", className, ...props }: TextProps) {
     return createElement(as, {
-        className: ClassNames.cn(sizeClasses[size], weightClasses[weight], colorClasses[color], className),
+        className: ClassNames.cn(
+            "void-text",
+            `void-text-${size}`,
+            `void-text-${weight}`,
+            `void-text-${color}`,
+            sizeClasses[size],
+            weightClasses[weight],
+            colorClasses[color],
+            className,
+        ),
         ...props,
     });
 }
