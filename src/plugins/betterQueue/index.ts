@@ -15,6 +15,7 @@ import type { ResponseStoreState } from "@grok-types/stores/ResponseStore";
 import type { RoutingStoreState } from "@grok-types/stores/RoutingStore";
 import { Devs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
+import { subscribeRouteChange } from "@utils/misc";
 import definePlugin, { StartAt } from "@utils/types";
 
 import {
@@ -100,6 +101,8 @@ if (pluginName?.set && pluginName.get) {
     });
 }
 
+let offRoute: (() => void) | null = null;
+
 function applyPersist() {
     if (settings.store.persistAcrossRefresh) startPersist();
     else stopPersist();
@@ -120,6 +123,11 @@ export default definePlugin({
     start() {
         startMode();
         applyPersist();
+        offRoute?.();
+        offRoute = subscribeRouteChange(() => {
+            onModeRoute();
+            onPersistNav();
+        });
     },
 
     onSettingsChange() {
@@ -128,6 +136,8 @@ export default definePlugin({
     },
 
     stop() {
+        offRoute?.();
+        offRoute = null;
         stopPersist();
         stopMode();
     },

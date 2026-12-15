@@ -63,7 +63,7 @@ const hideComponentPatch = (name: string, setting: keyof typeof settings.store, 
 });
 
 const IMAGINE_UPGRADE_STYLE = "cleanerImagineUpgrade";
-const IMAGINE_UPGRADE_CSS = 'form:has([aria-label="Generation mode"]) a[href*="upgrade"],form:has([aria-label="Generation mode"]) button[aria-label="Upgrade"],form:has([aria-label="Generation mode"]) button[aria-label*="Upgrade plan"],[data-wd-toolbar] a[href*="upgrade"],[data-wd-toolbar] button[aria-label="Upgrade"]{display:none!important}';
+const IMAGINE_UPGRADE_CSS = 'form:has([aria-label="Generation mode"],[aria-label="生成模式"]) a[href*="upgrade"],form:has([aria-label="Generation mode"],[aria-label="生成模式"]) button[aria-label="Upgrade"],form:has([aria-label="Generation mode"],[aria-label="生成模式"]) button[aria-label*="Upgrade plan"],form:has([aria-label="Generation mode"],[aria-label="生成模式"]) button[aria-label="升级"],form:has([aria-label="Generation mode"],[aria-label="生成模式"]) button[aria-label*="升级套餐"],form:has([aria-label="Generation mode"],[aria-label="生成模式"]) button[aria-label*="升级计划"],[data-wd-toolbar] a[href*="upgrade"],[data-wd-toolbar] button[aria-label="Upgrade"],[data-wd-toolbar] button[aria-label="升级"]{display:none!important}';
 
 function applyImagineUpgrade() {
     if (settings.store.hideImagineUpgrade) registerStyle(IMAGINE_UPGRADE_STYLE, IMAGINE_UPGRADE_CSS);

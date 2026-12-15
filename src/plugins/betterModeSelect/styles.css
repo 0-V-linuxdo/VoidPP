@@ -435,7 +435,13 @@ form[data-composer]:not(:has(.void-cms-hide-native)) #model-select-trigger {
     button[aria-keyshortcuts$="+Shift+Space"],
     button[aria-keyshortcuts$="+Shift+O"],
     button[aria-label="Dictate"],
+    button[aria-label="听写"],
+    button[aria-label^="听写 ("],
+    button[aria-label^="听写（"],
     button[aria-label="Voice mode"],
+    button[aria-label="语音模式"],
+    button[aria-label^="进入语音模式"],
+    button[aria-label^="退出语音模式"],
     [data-composer-action="voice"],
     [data-testid="bot-voice-call-start"]
 ):not([role="dialog"] *) {

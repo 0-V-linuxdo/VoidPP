@@ -17,6 +17,7 @@ export const STOP_SELECTORS = [
 export const SEND_SELECTORS = [
     'button[aria-label*="Send"]',
     'button[aria-label*="Submit"]',
+    'button[aria-label*="发送"]',
     'button[type="submit"]',
 ] as const;
 
@@ -46,7 +47,7 @@ export function isVisible(el: Element | null | undefined): el is HTMLElement {
     if (isComposerInteractionBusy()) {
         if (el.closest(".query-bar, form[data-composer], .tiptap")) return true;
         const label = el.getAttribute("aria-label") ?? "";
-        if (/stop|停止|send|submit/i.test(label) || el.getAttribute("type") === "submit") return true;
+        if (/stop|停止|send|submit|发送/i.test(label) || el.getAttribute("type") === "submit") return true;
     }
     if (!el.getClientRects().length) return false;
     const style = getComputedStyle(el);

@@ -53,4 +53,22 @@ describe("declutter :has() ancestor-hide guards", () => {
         expect(skillBlockerSrc).toContain("[data-composer]");
         expect(skillBlockerSrc).toContain('[role="tablist"]');
     });
+
+    test("Chinese UI aria-label selectors are covered across declutter, sidebar, navigator, and favicon plugins", () => {
+        expect(NO_DICTATION_CSS).toContain('button[aria-label="听写"]');
+        expect(NO_DICTATION_CSS).toContain('button[aria-label="语音模式"]');
+        expect(NO_GROK_BOT_CSS).toContain('a[aria-label="打开 Grok Bot"]');
+
+        const headerHover = readFileSync(resolve(import.meta.dir, "../betterSidebar/headerHover.css"), "utf8");
+        expect(headerHover).toContain('button[aria-label="按部分分组"]');
+        expect(headerHover).toContain('button[aria-label="项目选项"]');
+        expect(headerHover).toContain('button[aria-label="聊天选项"]');
+
+        const faviconDetect = readFileSync(resolve(import.meta.dir, "../chatStateFavicons/detect.ts"), "utf8");
+        expect(faviconDetect).toContain('button[aria-label*="发送"]');
+
+        const navSrc = readFileSync(resolve(import.meta.dir, "../betterNavigator/index.ts"), "utf8");
+        expect(navSrc).toContain("button[aria-label='上一条消息']");
+        expect(navSrc).toContain('button[aria-label="好的回复"]');
+    });
 });

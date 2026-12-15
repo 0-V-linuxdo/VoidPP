@@ -94,7 +94,7 @@ const BOTS_PLUS_SEL = "[data-sidebar=sidebar] :is([data-void-bots-plus], .void-b
 const CHATS_PLUS_SEL = "[data-sidebar=sidebar] :is([data-void-chats-plus], .void-chats-plus)";
 const CHATS_COLLAPSED_KEY = "sidebar-history-collapsed";
 const PROJECTS_COLLAPSED_KEY = "sidebar-projects-collapsed";
-const PROJECTS_ACTION_SEL = "[data-sidebar=sidebar] :is(button[aria-label='New project'], button[aria-label='Projects options'], button[aria-label='Add project'], button[aria-label='All projects'])";
+const PROJECTS_ACTION_SEL = ":is([data-sidebar=sidebar], #app-sidebar) :is(button[aria-label='New project'], button[aria-label='新项目'], button[aria-label='Projects options'], button[aria-label='项目选项'], button[aria-label='Add project'], button[aria-label='添加项目'], button[aria-label='All projects'], button[aria-label='全部项目'])";
 
 let botsCollapsed: boolean | null = null;
 let botsCollapseObserver: MutationObserver | null = null;
@@ -329,13 +329,16 @@ function resetProjectsCollapsedStorage() {
 
 function projectsGroup() {
     const action = document.querySelector(PROJECTS_ACTION_SEL);
-    if (action) return action.closest("[data-sidebar=group]");
+    if (action) return action.closest("[data-sidebar=group]") ?? action.closest("div:has(> button[aria-expanded])");
 
-    const sidebar = document.querySelector("[data-sidebar=sidebar]");
+    const sidebar = document.querySelector("[data-sidebar=sidebar], #app-sidebar");
     if (!sidebar) return null;
     for (const btn of sidebar.querySelectorAll<HTMLElement>("button[aria-expanded]")) {
         const label = (btn.getAttribute("aria-label") ?? "").trim();
-        if (label === "Projects") return btn.closest("[data-sidebar=group]");
+        const text = (btn.textContent ?? "").trim();
+        if (label === "Projects" || label === "项目" || text === "Projects" || text === "项目") {
+            return btn.closest("[data-sidebar=group]") ?? btn.parentElement;
+        }
     }
     return null;
 }

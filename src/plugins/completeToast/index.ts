@@ -19,7 +19,7 @@ import { ChatPageStore, ConversationStore, MediaStore, MessageStore, readStoreSt
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
-import { clamp } from "@utils/misc";
+import { clamp, subscribeRouteChange } from "@utils/misc";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 
 const logger = new Logger("CompleteToast");
@@ -28,6 +28,7 @@ const HOST = "void-ct-host";
 const NS = "http://www.w3.org/2000/svg";
 const LIVE_RESP = new Set(["streaming", "optimistic", "reconnecting"]);
 const LIVE_PHASE = new Set(["sending", "streaming"]);
+let offRoute: (() => void) | null = null;
 const LIVE_NODE = new Set(["skeleton", "send-queued", "send-sent", "ack-pending", "streaming"]);
 const DEAD_ERR = new Set(["error", "stream-error", "send-error"]);
 const USER_INTERRUPT = /interrupted by the user|user[- ]interrupt|aborted by the user|cancelled by the user|canceled by the user|请求被用户中断|被用户打断/i;
@@ -920,10 +921,14 @@ export default definePlugin({
         toastedOrder.length = 0;
         seedToasted();
         syncLive();
+        offRoute?.();
+        offRoute = subscribeRouteChange(dismissIfCurrent);
     },
 
     stop() {
         started = false;
+        offRoute?.();
+        offRoute = null;
         if (retryTimer) clearTimeout(retryTimer);
         retryTimer = undefined;
         hide();

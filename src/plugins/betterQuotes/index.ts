@@ -10,6 +10,7 @@ import { definePluginSettings, PlainSettings, SettingsStore } from "@api/Setting
 import { MessageSquareQuoteIcon } from "@components/icons";
 import { Devs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
+import { subscribeRouteChange } from "@utils/misc";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 
 import { startIcons, stopIcons } from "./icon";
@@ -81,6 +82,8 @@ if (pluginName?.set && pluginName.get) {
     });
 }
 
+let offRoute: (() => void) | null = null;
+
 function apply() {
     if (settings.store.jumpToPassage) startJump();
     else stopJump();
@@ -104,9 +107,13 @@ export default definePlugin({
         startIcons();
         startNativeQuote();
         apply();
+        offRoute?.();
+        offRoute = subscribeRouteChange(onNav);
     },
     onSettingsChange: apply,
     stop() {
+        offRoute?.();
+        offRoute = null;
         stopJump();
         stopSticky();
         stopNativeQuote();

@@ -284,3 +284,15 @@ export function sendBrowserNotification(title: string, body: string, icon = "/fa
         Notification.requestPermission().then(p => { if (p === "granted") new Notification(title, { body, icon }); }).catch(() => {});
     }
 }
+
+export function subscribeRouteChange(fn: () => void): () => void {
+    const api = (globalThis as { VoidPP?: { onRouteChange?: (cb: () => void) => () => void } }).VoidPP;
+    if (typeof api?.onRouteChange === "function") {
+        return api.onRouteChange(fn);
+    }
+    if (typeof window !== "undefined") {
+        window.addEventListener("popstate", fn);
+        return () => window.removeEventListener("popstate", fn);
+    }
+    return () => {};
+}

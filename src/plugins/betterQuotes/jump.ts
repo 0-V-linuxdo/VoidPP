@@ -19,10 +19,10 @@ const HL = "void-qj";
 const EDITOR = ".tiptap, [contenteditable='true']";
 const MSG = "[data-testid='user-message'], [data-testid='assistant-message']";
 const PANE_SKIP = "#app-sidebar, [data-sidebar], [class*='pane-card']";
-const THINK_SEL = "details, [data-testid*='think'], [class*='thinking'], [class*='Thought'], [aria-label*='Thought']";
+const THINK_SEL = "details, [data-testid*='think'], [class*='thinking'], [class*='Thought'], [aria-label*='Thought'], [aria-label*='思考']";
 const OVERFLOW_SEL = "[class*='overflow-y-auto'], [class*='overflow-auto'], [class*='overflow-y-scroll']";
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
-const JUMP_BTN = "button[aria-label='Jump to quoted message']";
+const JUMP_BTN = "button[aria-label='Jump to quoted message'], button[aria-label='跳转到引用消息'], button[aria-label='跳转至引用消息']";
 const SCROLLER = "[data-testid='chat-transcript-scroller']";
 const FLASH_MS = 1800;
 const QUOTE_PATHS = [

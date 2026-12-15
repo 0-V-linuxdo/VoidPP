@@ -16,7 +16,7 @@ import type { RoutingStoreState } from "@grok-types/stores/RoutingStore";
 import { ChatPageStore, MessageStore, readStoreState, ResponseStore, RoutingStore } from "@turbopack/common/stores";
 import { Devs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
-import { debounce, mutationsAreEditorOnly } from "@utils/misc";
+import { debounce, mutationsAreEditorOnly, subscribeRouteChange } from "@utils/misc";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 
 import {
@@ -644,6 +644,8 @@ export default definePlugin({
                 startInterval();
             }
         }, { signal: visCtrl.signal });
+        const offRoute = subscribeRouteChange(onRouteOrPageChange);
+        visCtrl.signal.addEventListener("abort", offRoute, { once: true });
 
         domObs = new MutationObserver(muts => {
             if (mutationsAreEditorOnly(muts)) return;

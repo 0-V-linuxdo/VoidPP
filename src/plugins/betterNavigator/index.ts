@@ -27,18 +27,18 @@ const BOT_PANE_SEL = "[data-testid='bot-transcript-scroller']";
 const BOT_ENTRY_SEL = "[data-bot-entry-id]";
 const BOT_TEXT_SEL = "[data-bot-message-text='true']";
 const TICK_SEL = "button[aria-label^='Go to response '], button[aria-label^='Go to message ']:not(.void-bn-tick)";
-const PREV_SEL = "button[aria-label='Navigate to previous message']";
-const NEXT_SEL = "button[aria-label='Navigate to next message']";
+const PREV_SEL = "button[aria-label='Navigate to previous message'], button[aria-label='上一条消息']";
+const NEXT_SEL = "button[aria-label='Navigate to next message'], button[aria-label='下一条消息']";
 const PANE_SKIP = "#app-sidebar, [data-sidebar], [class*='pane-card']";
 const STRIP_SEL = [
     "button", "svg", "nav", "time", ".void-timestamp", "[class*='timestamp']",
     "details", "[data-testid*='think']", "[class*='thinking']", "[class*='Thought']",
-    "[aria-label*='Thought']", "[role='toolbar']", "pre",
+    "[aria-label*='Thought']", "[aria-label*='思考']", "[role='toolbar']", "pre",
     "[class*='citation']", "[data-testid*='citation']", "[data-testid*='source']",
     "[aria-label*='source' i]", "[aria-label*='citation' i]",
 ].join(",");
 const CHIP_RE = /^(?:\d+\s+)?sources?$|^web search$|^代码$|^code$/i;
-const THINK_SEL = "[data-testid*='think'], [class*='thinking'], [class*='Thought'], [aria-label*='Thought']";
+const THINK_SEL = "[data-testid*='think'], [class*='thinking'], [class*='Thought'], [aria-label*='Thought'], [aria-label*='思考']";
 const STOP_SEL = [
     'button[aria-label="Stop model response"]',
     'button[aria-label="停止模型回复"]',
@@ -53,13 +53,15 @@ const DONE_ACTION_SEL = [
     'button[aria-label="Dislike"]',
     'button[aria-label="Good response"]',
     'button[aria-label="Bad response"]',
+    'button[aria-label="好的回复"]',
+    'button[aria-label="错误响应"]',
 ].join(", ");
 const SETTLED_RE = /\b(?:worked for|thought for)\b|工作了|思考了|思考用时/i;
 const MEDIA_SEL = "img, picture, video, canvas";
 const FILE_SEL = "a[download], [data-testid*='file'], [class*='attachment']";
 const DECORATIVE_SRC = /shields\.io|iconify\.design|badgen\.net|favicon|api\.iconify/i;
 const GROK_ASSET = /assets\.grok\.com/i;
-const NOISE_TEXT = /^(copy|share|retry|edit|more|thinking|analyzing|searching|thoughts?)$/i;
+const NOISE_TEXT = /^(copy|share|retry|edit|more|thinking|analyzing|searching|thoughts?|复制|分享|重试|编辑|更多|思考中|分析中|搜索中)$/i;
 const USER_INTERRUPT = /interrupted by the user|user[- ]interrupt|aborted by the user|cancelled by the user|canceled by the user|请求被用户中断|被用户打断/i;
 const LIVE = new Set(["streaming", "optimistic", "reconnecting", "in_progress", "in-progress"]);
 const DEAD = new Set(["closed", "error", "done", "completed", "complete", "cancelled", "canceled", "aborted", "idle", "success", "worked", "failed", "interrupted", "stopped", "stream-error", "send-error"]);

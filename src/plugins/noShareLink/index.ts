@@ -28,13 +28,13 @@ const settings = definePluginSettings({
 function apply() {
     const rules: string[] = [];
     if (settings.store.hideShareProject) {
-        rules.push('button[aria-label="Share Project"]{display:none!important}');
+        rules.push('button[aria-label="Share Project"],button[aria-label="共享项目"],button[aria-label="分享项目"]{display:none!important}');
         // Desktop conversation ⋮ menu: Share Project is a menuitem with the share glyph, no aria-label.
         rules.push('[role="menuitem"]:has(use[href="#icon-md-share"],use[href="#icon-sm-share"],use[href="#icon-xs-share"]){display:none!important}');
         rules.push('[role="separator"] + [role="menuitem"]:has(use[href="#icon-md-share"],use[href="#icon-sm-share"],use[href="#icon-xs-share"]) + [role="separator"]{display:none!important}');
     }
     if (settings.store.hideCreateShareLink) {
-        rules.push('button[aria-label="Create share link"]{display:none!important}');
+        rules.push('button[aria-label="Create share link"],button[aria-label="创建分享链接"],button[aria-label="创建共享链接"],button[aria-label="分享链接"]{display:none!important}');
     }
     registerStyle(STYLE_NAME, rules.join("\n"));
 }

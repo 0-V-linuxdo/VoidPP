@@ -39,9 +39,9 @@ const SETTLE_MS = 450;
 const RETRY_MS = 250;
 const MAX_WAIT_MS = 8_000;
 const ROW_SEL = '[aria-roledescription="sortable"], [aria-roledescription="draggable"]';
-const TOGGLE_SEL = 'button[aria-label="Toggle queued messages"], button[aria-label*="queued" i]';
-const RAIL_SEL = '[aria-label="Remove from queue"], [aria-label="Send now"], [aria-label="Edit queued message"]';
-const SEND_NOW_SEL = '[aria-label="Send now"]';
+const TOGGLE_SEL = 'button[aria-label="Toggle queued messages"], button[aria-label*="queued" i], button[aria-label*="排队"], button[aria-label*="队列"]';
+const RAIL_SEL = '[aria-label="Remove from queue"], [aria-label="Send now"], [aria-label="Edit queued message"], [aria-label="从队列中移除"], [aria-label="立即发送"], [aria-label="编辑排队消息"]';
+const SEND_NOW_SEL = '[aria-label="Send now"], [aria-label="立即发送"]';
 
 interface Doc {
     version: 1;

@@ -18,7 +18,7 @@ import { RoutingStore } from "@turbopack/common/stores";
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
-import { clamp, copyToClipboard, isImeEvent } from "@utils/misc";
+import { clamp, copyToClipboard, isImeEvent, subscribeRouteChange } from "@utils/misc";
 import { pluralize } from "@utils/text";
 import definePlugin, { type IPluginOptionComponentProps, OptionType } from "@utils/types";
 
@@ -1274,6 +1274,11 @@ export default definePlugin({
         document.addEventListener("click", onClick, { capture: true, signal });
         document.addEventListener("pointerdown", onPointerDown, { capture: true, signal });
         document.addEventListener("selectionchange", onSelectionChange, { signal });
+        const offRoute = subscribeRouteChange(() => {
+            resetBrowse(getEntries().length);
+            closeHistoryModal();
+        });
+        signal.addEventListener("abort", offRoute, { once: true });
     },
 
     stop() {

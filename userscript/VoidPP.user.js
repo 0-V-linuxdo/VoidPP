@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Void++
 // @namespace    https://github.com/0-V-linuxdo/VoidPP/dev
-// @version      20261215.15
+// @version      20261215.16
 // @description  A modification for grok.com
 // @author       Prism & Void++ Contributors
 // @environment  Development
@@ -979,7 +979,7 @@ try {
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "20261215.15" : "0.0.0";
+  var VERSION = true ? "20261215.16" : "0.0.0";
   var IS_DEV2 = true ? false : false;
   var BUILD_TYPE = IS_DEV2 ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -4558,6 +4558,18 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
       });
     }
   }
+  function subscribeRouteChange(fn2) {
+    const api4 = globalThis.VoidPP;
+    if (typeof api4?.onRouteChange === "function") {
+      return api4.onRouteChange(fn2);
+    }
+    if (typeof window !== "undefined") {
+      window.addEventListener("popstate", fn2);
+      return () => window.removeEventListener("popstate", fn2);
+    }
+    return () => {
+    };
+  }
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterCanvas/index.ts
   var logger7 = new Logger2("BetterCanvas");
@@ -7442,7 +7454,13 @@ form[data-composer]:not(:has(.void-cms-hide-native)) #model-select-trigger {
     button[aria-keyshortcuts$="+Shift+Space"],
     button[aria-keyshortcuts$="+Shift+O"],
     button[aria-label="Dictate"],
+    button[aria-label="听写"],
+    button[aria-label^="听写 ("],
+    button[aria-label^="听写（"],
     button[aria-label="Voice mode"],
+    button[aria-label="语音模式"],
+    button[aria-label^="进入语音模式"],
+    button[aria-label^="退出语音模式"],
     [data-composer-action="voice"],
     [data-testid="bot-voice-call-start"]
 ):not([role="dialog"] *) {
@@ -8557,8 +8575,8 @@ html.void-cms-picked .void-cms-ghost {
   var BOT_ENTRY_SEL = "[data-bot-entry-id]";
   var BOT_TEXT_SEL = "[data-bot-message-text='true']";
   var TICK_SEL = "button[aria-label^='Go to response '], button[aria-label^='Go to message ']:not(.void-bn-tick)";
-  var PREV_SEL = "button[aria-label='Navigate to previous message']";
-  var NEXT_SEL = "button[aria-label='Navigate to next message']";
+  var PREV_SEL = "button[aria-label='Navigate to previous message'], button[aria-label='上一条消息']";
+  var NEXT_SEL = "button[aria-label='Navigate to next message'], button[aria-label='下一条消息']";
   var PANE_SKIP = "#app-sidebar, [data-sidebar], [class*='pane-card']";
   var STRIP_SEL = [
     "button",
@@ -8572,6 +8590,7 @@ html.void-cms-picked .void-cms-ghost {
     "[class*='thinking']",
     "[class*='Thought']",
     "[aria-label*='Thought']",
+    "[aria-label*='思考']",
     "[role='toolbar']",
     "pre",
     "[class*='citation']",
@@ -8581,7 +8600,7 @@ html.void-cms-picked .void-cms-ghost {
     "[aria-label*='citation' i]"
   ].join(",");
   var CHIP_RE = /^(?:\d+\s+)?sources?$|^web search$|^代码$|^code$/i;
-  var THINK_SEL = "[data-testid*='think'], [class*='thinking'], [class*='Thought'], [aria-label*='Thought']";
+  var THINK_SEL = "[data-testid*='think'], [class*='thinking'], [class*='Thought'], [aria-label*='Thought'], [aria-label*='思考']";
   var STOP_SEL = [
     'button[aria-label="Stop model response"]',
     'button[aria-label="停止模型回复"]',
@@ -8595,14 +8614,16 @@ html.void-cms-picked .void-cms-ghost {
     'button[aria-label="Like"]',
     'button[aria-label="Dislike"]',
     'button[aria-label="Good response"]',
-    'button[aria-label="Bad response"]'
+    'button[aria-label="Bad response"]',
+    'button[aria-label="好的回复"]',
+    'button[aria-label="错误响应"]'
   ].join(", ");
   var SETTLED_RE = /\b(?:worked for|thought for)\b|工作了|思考了|思考用时/i;
   var MEDIA_SEL = "img, picture, video, canvas";
   var FILE_SEL = "a[download], [data-testid*='file'], [class*='attachment']";
   var DECORATIVE_SRC = /shields\.io|iconify\.design|badgen\.net|favicon|api\.iconify/i;
   var GROK_ASSET = /assets\.grok\.com/i;
-  var NOISE_TEXT = /^(copy|share|retry|edit|more|thinking|analyzing|searching|thoughts?)$/i;
+  var NOISE_TEXT = /^(copy|share|retry|edit|more|thinking|analyzing|searching|thoughts?|复制|分享|重试|编辑|更多|思考中|分析中|搜索中)$/i;
   var USER_INTERRUPT2 = /interrupted by the user|user[- ]interrupt|aborted by the user|cancelled by the user|canceled by the user|请求被用户中断|被用户打断/i;
   var LIVE = /* @__PURE__ */ new Set(["streaming", "optimistic", "reconnecting", "in_progress", "in-progress"]);
   var DEAD = /* @__PURE__ */ new Set(["closed", "error", "done", "completed", "complete", "cancelled", "canceled", "aborted", "idle", "success", "worked", "failed", "interrupted", "stopped", "stream-error", "send-error"]);
@@ -10572,9 +10593,9 @@ html.void-cms-picked .void-cms-ghost {
   var RETRY_MS = 250;
   var MAX_WAIT_MS = 8e3;
   var ROW_SEL = '[aria-roledescription="sortable"], [aria-roledescription="draggable"]';
-  var TOGGLE_SEL = 'button[aria-label="Toggle queued messages"], button[aria-label*="queued" i]';
-  var RAIL_SEL = '[aria-label="Remove from queue"], [aria-label="Send now"], [aria-label="Edit queued message"]';
-  var SEND_NOW_SEL = '[aria-label="Send now"]';
+  var TOGGLE_SEL = 'button[aria-label="Toggle queued messages"], button[aria-label*="queued" i], button[aria-label*="排队"], button[aria-label*="队列"]';
+  var RAIL_SEL = '[aria-label="Remove from queue"], [aria-label="Send now"], [aria-label="Edit queued message"], [aria-label="从队列中移除"], [aria-label="立即发送"], [aria-label="编辑排队消息"]';
+  var SEND_NOW_SEL = '[aria-label="Send now"], [aria-label="立即发送"]';
   var memory = /* @__PURE__ */ new Map();
   var pending2 = /* @__PURE__ */ new Map();
   var decided = /* @__PURE__ */ new Set();
@@ -11245,10 +11266,10 @@ html.void-cms-picked .void-cms-ghost {
   var MENU_SEL2 = "[role='menuitem'], [role='option'], [data-radix-collection-item]";
   var PIN_SEL = "[data-void-mode-id]";
   var TRIGGER_SEL2 = "[data-query-bar-mode-select]";
-  var TOGGLE_SEL2 = 'button[aria-label="Toggle queued messages"], button[aria-label*="queued" i]';
+  var TOGGLE_SEL2 = 'button[aria-label="Toggle queued messages"], button[aria-label*="queued" i], button[aria-label*="排队"], button[aria-label*="队列"]';
   var ROW_SEL2 = '[aria-roledescription="sortable"], [aria-roledescription="draggable"]';
-  var RAIL_SEL2 = '[aria-label="Remove from queue"], [aria-label="Send now"], [aria-label="Edit queued message"]';
-  var SEND_NOW_SEL2 = '[aria-label="Send now"]';
+  var RAIL_SEL2 = '[aria-label="Remove from queue"], [aria-label="Send now"], [aria-label="Edit queued message"], [aria-label="从队列中移除"], [aria-label="立即发送"], [aria-label="编辑排队消息"]';
+  var SEND_NOW_SEL2 = '[aria-label="Send now"], [aria-label="立即发送"]';
   var CHIP = "void-ms-qchip";
   var QMENU = "void-ms-qmenu";
   var QOPT = "void-ms-qopt";
@@ -13180,6 +13201,7 @@ html.void-cms-picked .void-cms-ghost {
       }
     });
   }
+  var offRoute = null;
   function applyPersist() {
     if (settings7.store.persistAcrossRefresh) startPersist();
     else stopPersist();
@@ -13198,12 +13220,19 @@ html.void-cms-picked .void-cms-ghost {
     start() {
       startMode();
       applyPersist();
+      offRoute?.();
+      offRoute = subscribeRouteChange(() => {
+        onModeRoute();
+        onPersistNav();
+      });
     },
     onSettingsChange() {
       applyPersist();
       onModeSettingsChange();
     },
     stop() {
+      offRoute?.();
+      offRoute = null;
       stopPersist();
       stopMode();
     },
@@ -13520,10 +13549,10 @@ html.void-cms-picked .void-cms-ghost {
   var EDITOR = ".tiptap, [contenteditable='true']";
   var MSG2 = "[data-testid='user-message'], [data-testid='assistant-message']";
   var PANE_SKIP2 = "#app-sidebar, [data-sidebar], [class*='pane-card']";
-  var THINK_SEL2 = "details, [data-testid*='think'], [class*='thinking'], [class*='Thought'], [aria-label*='Thought']";
+  var THINK_SEL2 = "details, [data-testid*='think'], [class*='thinking'], [class*='Thought'], [aria-label*='Thought'], [aria-label*='思考']";
   var OVERFLOW_SEL = "[class*='overflow-y-auto'], [class*='overflow-auto'], [class*='overflow-y-scroll']";
   var UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
-  var JUMP_BTN = "button[aria-label='Jump to quoted message']";
+  var JUMP_BTN = "button[aria-label='Jump to quoted message'], button[aria-label='跳转到引用消息'], button[aria-label='跳转至引用消息']";
   var SCROLLER2 = "[data-testid='chat-transcript-scroller']";
   var FLASH_MS2 = 1800;
   var QUOTE_PATHS = [
@@ -15881,6 +15910,7 @@ html.void-cms-picked .void-cms-ghost {
       }
     });
   }
+  var offRoute2 = null;
   function apply2() {
     if (settings8.store.jumpToPassage) startJump();
     else stopJump();
@@ -15902,9 +15932,13 @@ html.void-cms-picked .void-cms-ghost {
       startIcons();
       startNativeQuote();
       apply2();
+      offRoute2?.();
+      offRoute2 = subscribeRouteChange(onNav);
     },
     onSettingsChange: apply2,
     stop() {
+      offRoute2?.();
+      offRoute2 = null;
       stopJump();
       stopSticky();
       stopNativeQuote();
@@ -16016,7 +16050,7 @@ html.void-cms-picked .void-cms-ghost {
 `);
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterSidebar/headerHover.css
-  registerStyle("headerHover", '/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n/* stylelint-disable no-descending-specificity */\n\n@media (width >= 48rem) {\n    [data-sidebar="sidebar"] [data-void-bots-plus],\n    [data-sidebar="sidebar"] .void-bots-plus,\n    [data-sidebar="sidebar"] button[aria-label="New bot"],\n    [data-sidebar="sidebar"] [data-void-chats-plus],\n    [data-sidebar="sidebar"] .void-chats-plus,\n    [data-sidebar="sidebar"] button[aria-label="New project"],\n    [data-sidebar="sidebar"] button[aria-label="Projects options"],\n    [data-sidebar="sidebar"] button[aria-label="Add project"],\n    [data-sidebar="sidebar"] button[aria-label="All projects"],\n    [data-sidebar="sidebar"] [data-sidebar="group"] > :first-child:has([aria-expanded]) :is(button, [role="button"]):not([aria-expanded]),\n    #app-sidebar div:has(> button[aria-expanded]) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="New project"],\n        button[aria-label="Projects options"],\n        button[aria-label="Add project"],\n        button[aria-label="All projects"],\n        button[aria-label="Chats options"],\n        button[aria-label="New chat"]\n    ) {\n        opacity: 0 !important;\n        transition: opacity 0.15s ease;\n    }\n\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) [data-void-bots-plus],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) .void-bots-plus,\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="New bot"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) [data-void-chats-plus],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) .void-chats-plus,\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="New project"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="Projects options"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="Add project"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="All projects"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:has(> :first-child [aria-expanded]):is(:hover, :focus-within) > :first-child :is(button, [role="button"]):not([aria-expanded]),\n    [data-sidebar="sidebar"] :has(> :is([data-void-bots-plus], [data-void-chats-plus], .void-bots-plus, .void-chats-plus)):is(:hover, :focus-within) > :is([data-void-bots-plus], [data-void-chats-plus], .void-bots-plus, .void-chats-plus),\n    [data-sidebar="sidebar"] [data-void-bots-plus]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] .void-bots-plus:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="New bot"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] [data-void-chats-plus]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] .void-chats-plus:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="New project"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="Projects options"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="Add project"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="All projects"]:is(:hover, :focus-visible, [data-state="open"]),\n    #app-sidebar div:has(> button[aria-expanded]):is(:hover, :focus-within) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="New project"],\n        button[aria-label="Projects options"],\n        button[aria-label="Add project"],\n        button[aria-label="All projects"],\n        button[aria-label="Chats options"],\n        button[aria-label="New chat"]\n    ),\n    #app-sidebar div:has(> button[aria-expanded]) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="New project"],\n        button[aria-label="Projects options"],\n        button[aria-label="Add project"],\n        button[aria-label="All projects"],\n        button[aria-label="Chats options"],\n        button[aria-label="New chat"]\n    ):is(:hover, :focus-visible, [data-state="open"], [data-popup-open]) {\n        opacity: 1 !important;\n    }\n}\n\n@media (width >= 48rem) and (prefers-reduced-motion: reduce) {\n    [data-sidebar="sidebar"] [data-void-bots-plus],\n    [data-sidebar="sidebar"] .void-bots-plus,\n    [data-sidebar="sidebar"] button[aria-label="New bot"],\n    [data-sidebar="sidebar"] [data-void-chats-plus],\n    [data-sidebar="sidebar"] .void-chats-plus,\n    [data-sidebar="sidebar"] button[aria-label="New project"],\n    [data-sidebar="sidebar"] button[aria-label="Projects options"],\n    [data-sidebar="sidebar"] button[aria-label="Add project"],\n    [data-sidebar="sidebar"] button[aria-label="All projects"],\n    [data-sidebar="sidebar"] [data-sidebar="group"] > :first-child:has([aria-expanded]) :is(button, [role="button"]):not([aria-expanded]),\n    #app-sidebar div:has(> button[aria-expanded]) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="New project"],\n        button[aria-label="Projects options"],\n        button[aria-label="Add project"],\n        button[aria-label="All projects"],\n        button[aria-label="Chats options"],\n        button[aria-label="New chat"]\n    ) {\n        transition: none;\n    }\n}\n');
+  registerStyle("headerHover", '/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n/* stylelint-disable no-descending-specificity */\n\n@media (width >= 48rem) {\n    [data-sidebar="sidebar"] [data-void-bots-plus],\n    [data-sidebar="sidebar"] .void-bots-plus,\n    [data-sidebar="sidebar"] button[aria-label="New bot"],\n    [data-sidebar="sidebar"] button[aria-label="新建 Bot"],\n    [data-sidebar="sidebar"] [data-void-chats-plus],\n    [data-sidebar="sidebar"] .void-chats-plus,\n    [data-sidebar="sidebar"] button[aria-label="New project"],\n    [data-sidebar="sidebar"] button[aria-label="新项目"],\n    [data-sidebar="sidebar"] button[aria-label="Projects options"],\n    [data-sidebar="sidebar"] button[aria-label="项目选项"],\n    [data-sidebar="sidebar"] button[aria-label="Add project"],\n    [data-sidebar="sidebar"] button[aria-label="添加项目"],\n    [data-sidebar="sidebar"] button[aria-label="All projects"],\n    [data-sidebar="sidebar"] button[aria-label="全部项目"],\n    [data-sidebar="sidebar"] [data-sidebar="group"] > :first-child:has([aria-expanded]) :is(button, [role="button"]):not([aria-expanded]),\n    #app-sidebar div:has(> button[aria-expanded]) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="新建 Bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="按部分分组"],\n        button[aria-label="New project"],\n        button[aria-label="新项目"],\n        button[aria-label="Projects options"],\n        button[aria-label="项目选项"],\n        button[aria-label="Add project"],\n        button[aria-label="添加项目"],\n        button[aria-label="All projects"],\n        button[aria-label="全部项目"],\n        button[aria-label="Chats options"],\n        button[aria-label="聊天选项"],\n        button[aria-label="New chat"],\n        button[aria-label="新建聊天"]\n    ) {\n        opacity: 0 !important;\n        transition: opacity 0.15s ease;\n    }\n\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) [data-void-bots-plus],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) .void-bots-plus,\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="New bot"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="新建 Bot"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) [data-void-chats-plus],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) .void-chats-plus,\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="New project"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="新项目"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="Projects options"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="项目选项"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="Add project"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="添加项目"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="All projects"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="全部项目"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:has(> :first-child [aria-expanded]):is(:hover, :focus-within) > :first-child :is(button, [role="button"]):not([aria-expanded]),\n    [data-sidebar="sidebar"] :has(> :is([data-void-bots-plus], [data-void-chats-plus], .void-bots-plus, .void-chats-plus)):is(:hover, :focus-within) > :is([data-void-bots-plus], [data-void-chats-plus], .void-bots-plus, .void-chats-plus),\n    [data-sidebar="sidebar"] [data-void-bots-plus]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] .void-bots-plus:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="New bot"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="新建 Bot"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] [data-void-chats-plus]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] .void-chats-plus:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="New project"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="新项目"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="Projects options"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="项目选项"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="Add project"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="添加项目"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="All projects"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="全部项目"]:is(:hover, :focus-visible, [data-state="open"]),\n    #app-sidebar div:has(> button[aria-expanded]):is(:hover, :focus-within) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="新建 Bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="按部分分组"],\n        button[aria-label="New project"],\n        button[aria-label="新项目"],\n        button[aria-label="Projects options"],\n        button[aria-label="项目选项"],\n        button[aria-label="Add project"],\n        button[aria-label="添加项目"],\n        button[aria-label="All projects"],\n        button[aria-label="全部项目"],\n        button[aria-label="Chats options"],\n        button[aria-label="聊天选项"],\n        button[aria-label="New chat"],\n        button[aria-label="新建聊天"]\n    ),\n    #app-sidebar div:has(> button[aria-expanded]) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="新建 Bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="按部分分组"],\n        button[aria-label="New project"],\n        button[aria-label="新项目"],\n        button[aria-label="Projects options"],\n        button[aria-label="项目选项"],\n        button[aria-label="Add project"],\n        button[aria-label="添加项目"],\n        button[aria-label="All projects"],\n        button[aria-label="全部项目"],\n        button[aria-label="Chats options"],\n        button[aria-label="聊天选项"],\n        button[aria-label="New chat"],\n        button[aria-label="新建聊天"]\n    ):is(:hover, :focus-visible, [data-state="open"], [data-popup-open]) {\n        opacity: 1 !important;\n    }\n}\n\n@media (width >= 48rem) and (prefers-reduced-motion: reduce) {\n    [data-sidebar="sidebar"] [data-void-bots-plus],\n    [data-sidebar="sidebar"] .void-bots-plus,\n    [data-sidebar="sidebar"] button[aria-label="New bot"],\n    [data-sidebar="sidebar"] button[aria-label="新建 Bot"],\n    [data-sidebar="sidebar"] [data-void-chats-plus],\n    [data-sidebar="sidebar"] .void-chats-plus,\n    [data-sidebar="sidebar"] button[aria-label="New project"],\n    [data-sidebar="sidebar"] button[aria-label="新项目"],\n    [data-sidebar="sidebar"] button[aria-label="Projects options"],\n    [data-sidebar="sidebar"] button[aria-label="项目选项"],\n    [data-sidebar="sidebar"] button[aria-label="Add project"],\n    [data-sidebar="sidebar"] button[aria-label="添加项目"],\n    [data-sidebar="sidebar"] button[aria-label="All projects"],\n    [data-sidebar="sidebar"] button[aria-label="全部项目"],\n    [data-sidebar="sidebar"] [data-sidebar="group"] > :first-child:has([aria-expanded]) :is(button, [role="button"]):not([aria-expanded]),\n    #app-sidebar div:has(> button[aria-expanded]) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="新建 Bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="按部分分组"],\n        button[aria-label="New project"],\n        button[aria-label="新项目"],\n        button[aria-label="Projects options"],\n        button[aria-label="项目选项"],\n        button[aria-label="Add project"],\n        button[aria-label="添加项目"],\n        button[aria-label="All projects"],\n        button[aria-label="全部项目"],\n        button[aria-label="Chats options"],\n        button[aria-label="聊天选项"],\n        button[aria-label="New chat"],\n        button[aria-label="新建聊天"]\n    ) {\n        transition: none;\n    }\n}\n');
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterSidebar/styles.css
   registerStyle("betterSidebar", '.group.peer [data-sidebar="sidebar"] + div,\n.group.peer [data-sidebar="content"] > .grow {\n    cursor: default !important;\n}\n\n.group.peer [data-sidebar="sidebar"] + div::after {\n    background-color: transparent !important;\n}\n\n.void-sidebar-card {\n    display: flex;\n    align-items: center;\n    gap: 0.5rem;\n    padding: 0.375rem;\n    border-radius: 0.5rem;\n    cursor: pointer;\n    transition: background-color 0.15s ease;\n    min-width: 0;\n    flex: 1;\n}\n\n.void-sidebar-card:hover {\n    background-color: var(--surface-l2);\n}\n\n.void-sidebar-card button[data-state] {\n    pointer-events: none;\n    background-color: transparent !important;\n    outline: none !important;\n    box-shadow: none !important;\n}\n\n.void-sidebar-info {\n    min-width: 0;\n    overflow: hidden;\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .void-sidebar-card { transition: none; }\n}\n\n.void-sidebar-name,\n.void-sidebar-plan {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    user-select: none;\n}\n\n/* stylelint-disable-next-line selector-class-pattern */\n.group\\/sidebar-menu-item:hover .void-sel-wrap {\n    display: inline-flex;\n}\n');
@@ -16158,7 +16192,7 @@ html.void-cms-picked .void-cms-ghost {
   var CHATS_PLUS_SEL = "[data-sidebar=sidebar] :is([data-void-chats-plus], .void-chats-plus)";
   var CHATS_COLLAPSED_KEY = "sidebar-history-collapsed";
   var PROJECTS_COLLAPSED_KEY = "sidebar-projects-collapsed";
-  var PROJECTS_ACTION_SEL = "[data-sidebar=sidebar] :is(button[aria-label='New project'], button[aria-label='Projects options'], button[aria-label='Add project'], button[aria-label='All projects'])";
+  var PROJECTS_ACTION_SEL = ":is([data-sidebar=sidebar], #app-sidebar) :is(button[aria-label='New project'], button[aria-label='新项目'], button[aria-label='Projects options'], button[aria-label='项目选项'], button[aria-label='Add project'], button[aria-label='添加项目'], button[aria-label='All projects'], button[aria-label='全部项目'])";
   var botsCollapsed = null;
   var botsCollapseObserver = null;
   var botsCollapseTimer = null;
@@ -16365,12 +16399,15 @@ html.void-cms-picked .void-cms-ghost {
   }
   function projectsGroup() {
     const action = document.querySelector(PROJECTS_ACTION_SEL);
-    if (action) return action.closest("[data-sidebar=group]");
-    const sidebar = document.querySelector("[data-sidebar=sidebar]");
+    if (action) return action.closest("[data-sidebar=group]") ?? action.closest("div:has(> button[aria-expanded])");
+    const sidebar = document.querySelector("[data-sidebar=sidebar], #app-sidebar");
     if (!sidebar) return null;
     for (const btn of sidebar.querySelectorAll("button[aria-expanded]")) {
       const label = (btn.getAttribute("aria-label") ?? "").trim();
-      if (label === "Projects") return btn.closest("[data-sidebar=group]");
+      const text = (btn.textContent ?? "").trim();
+      if (label === "Projects" || label === "项目" || text === "Projects" || text === "项目") {
+        return btn.closest("[data-sidebar=group]") ?? btn.parentElement;
+      }
     }
     return null;
   }
@@ -16799,6 +16836,7 @@ html.void-cms-picked .void-cms-ghost {
   var SEND_SELECTORS = [
     'button[aria-label*="Send"]',
     'button[aria-label*="Submit"]',
+    'button[aria-label*="发送"]',
     'button[type="submit"]'
   ];
   var CHAT_PAGES = /* @__PURE__ */ new Set(["main", "chat", "workspace", "bot"]);
@@ -16827,7 +16865,7 @@ html.void-cms-picked .void-cms-ghost {
     if (isComposerInteractionBusy()) {
       if (el.closest(".query-bar, form[data-composer], .tiptap")) return true;
       const label = el.getAttribute("aria-label") ?? "";
-      if (/stop|停止|send|submit/i.test(label) || el.getAttribute("type") === "submit") return true;
+      if (/stop|停止|send|submit|发送/i.test(label) || el.getAttribute("type") === "submit") return true;
     }
     if (!el.getClientRects().length) return false;
     const style = getComputedStyle(el);
@@ -17627,7 +17665,7 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
   var IMAGINE_UPGRADE_STYLE = "cleanerImagineUpgrade";
-  var IMAGINE_UPGRADE_CSS = 'form:has([aria-label="Generation mode"]) a[href*="upgrade"],form:has([aria-label="Generation mode"]) button[aria-label="Upgrade"],form:has([aria-label="Generation mode"]) button[aria-label*="Upgrade plan"],[data-wd-toolbar] a[href*="upgrade"],[data-wd-toolbar] button[aria-label="Upgrade"]{display:none!important}';
+  var IMAGINE_UPGRADE_CSS = 'form:has([aria-label="Generation mode"],[aria-label="生成模式"]) a[href*="upgrade"],form:has([aria-label="Generation mode"],[aria-label="生成模式"]) button[aria-label="Upgrade"],form:has([aria-label="Generation mode"],[aria-label="生成模式"]) button[aria-label*="Upgrade plan"],form:has([aria-label="Generation mode"],[aria-label="生成模式"]) button[aria-label="升级"],form:has([aria-label="Generation mode"],[aria-label="生成模式"]) button[aria-label*="升级套餐"],form:has([aria-label="Generation mode"],[aria-label="生成模式"]) button[aria-label*="升级计划"],[data-wd-toolbar] a[href*="upgrade"],[data-wd-toolbar] button[aria-label="Upgrade"],[data-wd-toolbar] button[aria-label="升级"]{display:none!important}';
   function applyImagineUpgrade() {
     if (settings11.store.hideImagineUpgrade) registerStyle(IMAGINE_UPGRADE_STYLE, IMAGINE_UPGRADE_CSS);
     else unregisterStyle(IMAGINE_UPGRADE_STYLE);
@@ -17862,6 +17900,7 @@ html.void-cms-picked .void-cms-ghost {
   var NS = "http://www.w3.org/2000/svg";
   var LIVE_RESP = /* @__PURE__ */ new Set(["streaming", "optimistic", "reconnecting"]);
   var LIVE_PHASE2 = /* @__PURE__ */ new Set(["sending", "streaming"]);
+  var offRoute3 = null;
   var LIVE_NODE2 = /* @__PURE__ */ new Set(["skeleton", "send-queued", "send-sent", "ack-pending", "streaming"]);
   var DEAD_ERR = /* @__PURE__ */ new Set(["error", "stream-error", "send-error"]);
   var USER_INTERRUPT4 = /interrupted by the user|user[- ]interrupt|aborted by the user|cancelled by the user|canceled by the user|请求被用户中断|被用户打断/i;
@@ -18683,9 +18722,13 @@ html.void-cms-picked .void-cms-ghost {
       toastedOrder.length = 0;
       seedToasted();
       syncLive();
+      offRoute3?.();
+      offRoute3 = subscribeRouteChange(dismissIfCurrent);
     },
     stop() {
       started3 = false;
+      offRoute3?.();
+      offRoute3 = null;
       if (retryTimer) clearTimeout(retryTimer);
       retryTimer = void 0;
       hide();
@@ -19385,7 +19428,7 @@ html.void-cms-picked .void-cms-ghost {
   var wasHome = false;
   var timerId;
   var clicks = null;
-  var offRoute = null;
+  var offRoute4 = null;
   var treeObs = null;
   var sizeObs = null;
   var observed = null;
@@ -19675,7 +19718,7 @@ html.void-cms-picked .void-cms-ghost {
       };
       const api4 = globalThis.VoidPP;
       if (typeof api4?.onRouteChange === "function") {
-        offRoute = api4.onRouteChange(onRoute);
+        offRoute4 = api4.onRouteChange(onRoute);
       } else {
         window.addEventListener("popstate", onRoute, { signal: clicks.signal });
       }
@@ -19693,8 +19736,8 @@ html.void-cms-picked .void-cms-ghost {
       started4 = false;
       clicks?.abort();
       clicks = null;
-      offRoute?.();
-      offRoute = null;
+      offRoute4?.();
+      offRoute4 = null;
       treeObs?.disconnect();
       treeObs = null;
       sizeObs?.disconnect();
@@ -22313,6 +22356,11 @@ html.void-cms-picked .void-cms-ghost {
       document.addEventListener("click", onClick2, { capture: true, signal });
       document.addEventListener("pointerdown", onPointerDown4, { capture: true, signal });
       document.addEventListener("selectionchange", onSelectionChange, { signal });
+      const offRoute5 = subscribeRouteChange(() => {
+        resetBrowse(getEntries().length);
+        closeHistoryModal();
+      });
+      signal.addEventListener("abort", offRoute5, { once: true });
     },
     stop() {
       keys2?.abort();
@@ -23459,6 +23507,8 @@ html.void-cms-picked .void-cms-ghost {
     document.addEventListener("keydown", onKeyDown5, { capture: true, signal });
     document.addEventListener("scroll", schedule4, { capture: true, signal });
     window.addEventListener("resize", schedule4, { signal });
+    const offRoute5 = subscribeRouteChange(schedule4);
+    signal.addEventListener("abort", offRoute5, { once: true });
     mo = new MutationObserver((list2) => {
       if (shouldIgnoreComposerMutations(list2)) return;
       schedule4();
@@ -24300,23 +24350,41 @@ div:has(> [data-slot="composer-suggestions"]:only-child):not(:has(form, [data-co
 button[aria-label="Dictation"]:not([role="dialog"] *),
 button[aria-label^="Dictation ("]:not([role="dialog"] *),
 button[aria-label="Dictate"]:not([role="dialog"] *),
+button[aria-label="听写"]:not([role="dialog"] *),
+button[aria-label^="听写 ("]:not([role="dialog"] *),
+button[aria-label^="听写（"]:not([role="dialog"] *),
 button[aria-label^="Enter voice mode"]:not([role="dialog"] *),
 button[aria-label^="Exit voice mode"]:not([role="dialog"] *),
 button[aria-label="Voice mode"]:not([role="dialog"] *),
+button[aria-label="语音模式"]:not([role="dialog"] *),
+button[aria-label^="进入语音模式"]:not([role="dialog"] *),
+button[aria-label^="退出语音模式"]:not([role="dialog"] *),
 div:has(> button[aria-label="Dictation"]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
 div:has(> button[aria-label^="Dictation ("]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
+div:has(> button[aria-label="听写"]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
+div:has(> button[aria-label^="听写 ("]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
+div:has(> button[aria-label^="听写（"]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
 div:has(> button[aria-label^="Enter voice mode"]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
 div:has(> button[aria-label^="Exit voice mode"]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
+div:has(> button[aria-label="语音模式"]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
+div:has(> button[aria-label^="进入语音模式"]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
+div:has(> button[aria-label^="退出语音模式"]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
 div:has(> span:only-child > button[aria-label="Dictation"]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
 div:has(> span:only-child > button[aria-label^="Dictation ("]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
+div:has(> span:only-child > button[aria-label="听写"]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
 div:has(> span:only-child > button[aria-label^="Enter voice mode"]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
+div:has(> span:only-child > button[aria-label="语音模式"]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
 .h-10.w-10:has(button[aria-label="Dictation"]):not([role="dialog"] *),
 .h-10.w-10:has(button[aria-label^="Dictation ("]):not([role="dialog"] *),
+.h-10.w-10:has(button[aria-label="听写"]):not([role="dialog"] *),
 .h-10.w-10:has(button[aria-label^="Enter voice mode"]):not([role="dialog"] *),
 .h-10.w-10:has(button[aria-label^="Exit voice mode"]):not([role="dialog"] *),
+.h-10.w-10:has(button[aria-label="语音模式"]):not([role="dialog"] *),
 div[style*="filter: blur"]:has(> .h-10.w-10.rounded-full.shrink-0:only-child button[aria-label="Dictation"]):not([role="dialog"] *),
 div[style*="filter: blur"]:has(> .h-10.w-10.rounded-full.shrink-0:only-child button[aria-label^="Dictation ("]):not([role="dialog"] *),
-div[style*="filter: blur"]:has(> .h-10.w-10.rounded-full.shrink-0:only-child button[aria-label^="Enter voice mode"]):not([role="dialog"] *) {
+div[style*="filter: blur"]:has(> .h-10.w-10.rounded-full.shrink-0:only-child button[aria-label="听写"]):not([role="dialog"] *),
+div[style*="filter: blur"]:has(> .h-10.w-10.rounded-full.shrink-0:only-child button[aria-label^="Enter voice mode"]):not([role="dialog"] *),
+div[style*="filter: blur"]:has(> .h-10.w-10.rounded-full.shrink-0:only-child button[aria-label="语音模式"]):not([role="dialog"] *) {
     display: none !important;
 }
 `;
@@ -24367,17 +24435,27 @@ a[href*="grok_bot_upsell"],
 a[href*="utm_medium=nav-button"][href*="x.ai/bot"],
 a[aria-label="Open Grok Bot"],
 a[aria-label="Download Grok Bot"],
+a[aria-label="打开 Grok Bot"],
+a[aria-label="下载 Grok Bot"],
 button[aria-label="Open Grok Bot"],
 button[aria-label="Download Grok Bot"],
+button[aria-label="打开 Grok Bot"],
+button[aria-label="下载 Grok Bot"],
 button[aria-label^="Get Grok Bot"],
+button[aria-label^="获取 Grok Bot"],
 [class*="@container/nav"] a:has(.grok-bot-eye),
 [class*="@container/nav"] button:has(.grok-bot-eye),
 span:has(> a[href*="grok_bot_upsell"]:only-child),
 span:has(> a[aria-label="Open Grok Bot"]:only-child),
 span:has(> a[aria-label="Download Grok Bot"]:only-child),
+span:has(> a[aria-label="打开 Grok Bot"]:only-child),
+span:has(> a[aria-label="下载 Grok Bot"]:only-child),
 span:has(> button[aria-label="Open Grok Bot"]:only-child),
 span:has(> button[aria-label="Download Grok Bot"]:only-child),
+span:has(> button[aria-label="打开 Grok Bot"]:only-child),
+span:has(> button[aria-label="下载 Grok Bot"]:only-child),
 span:has(> button[aria-label^="Get Grok Bot"]:only-child),
+span:has(> button[aria-label^="获取 Grok Bot"]:only-child),
 #promo-portal span:has(> [aria-label*="Grok Bot"]:only-child) {
     display: none !important;
 }
@@ -24453,12 +24531,12 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   function apply6() {
     const rules = [];
     if (settings25.store.hideShareProject) {
-      rules.push('button[aria-label="Share Project"]{display:none!important}');
+      rules.push('button[aria-label="Share Project"],button[aria-label="共享项目"],button[aria-label="分享项目"]{display:none!important}');
       rules.push('[role="menuitem"]:has(use[href="#icon-md-share"],use[href="#icon-sm-share"],use[href="#icon-xs-share"]){display:none!important}');
       rules.push('[role="separator"] + [role="menuitem"]:has(use[href="#icon-md-share"],use[href="#icon-sm-share"],use[href="#icon-xs-share"]) + [role="separator"]{display:none!important}');
     }
     if (settings25.store.hideCreateShareLink) {
-      rules.push('button[aria-label="Create share link"]{display:none!important}');
+      rules.push('button[aria-label="Create share link"],button[aria-label="创建分享链接"],button[aria-label="创建共享链接"],button[aria-label="分享链接"]{display:none!important}');
     }
     registerStyle(STYLE_NAME8, rules.join("\n"));
   }
@@ -27913,6 +27991,8 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
           startInterval();
         }
       }, { signal: visCtrl.signal });
+      const offRoute5 = subscribeRouteChange(onRouteOrPageChange);
+      visCtrl.signal.addEventListener("abort", offRoute5, { once: true });
       domObs2 = new MutationObserver((muts) => {
         if (mutationsAreEditorOnly(muts)) return;
         scheduleDomSync();
