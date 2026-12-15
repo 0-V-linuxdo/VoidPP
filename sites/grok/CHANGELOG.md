@@ -1,3 +1,7 @@
+## 20261215.1
+
+- Typing: Typing on the New Chat page caused the composer to flash hidden (`0×0`), lose focus to `<body>`, and drop/scramble characters every ~60ms. `NoComposerSuggestions` used an unguarded `div:has(> [data-slot="composer-suggestions"])` rule that matched the composer's own parent `<div>` as soon as Grok mounted autocomplete suggestions alongside `<form data-composer>`. Restrict parent-wrapper hiding to `:only-child` and exclude composer containers (`:not(:has(form, [data-composer], [contenteditable="true"]))`), and apply the same `:only-child` / container guard to `NoDictation`, `NoGrokBot`, and `NoMergeSubscription`.
+
 ## 20261202.15
 
 - Typing: Focusing the empty composer still jittered after `.14`. Hide CSS lost to Grok stylex `p.is-empty` `::before`, `placeholderFocus` enable could run before the sheet existed, and CustomGreeting had no `managedStyle` so the plugin sheet was never synced. Give hide selectors `:not(#void-ph-x)`, enable `customGreeting` from the plugin manager, and queue `enableStyle` through `whenApi`. Same-family: usage chip `::before/::after` also gets an ID-level hide, and `usageDisplay` is a managed sheet. Do not restore INPUT_LAYOUT, restyle plus/send, or restore clip `4px`.

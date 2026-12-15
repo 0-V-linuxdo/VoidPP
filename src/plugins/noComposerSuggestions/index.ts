@@ -11,9 +11,9 @@ import definePlugin from "@utils/types";
 
 const STYLE_NAME = "noComposerSuggestions";
 
-const CSS = `
+export const CSS = `
 [data-slot="composer-suggestions"],
-div:has(> [data-slot="composer-suggestions"]) {
+div:has(> [data-slot="composer-suggestions"]:only-child):not(:has(form, [data-composer], [contenteditable="true"])) {
     display: none !important;
 }
 `;

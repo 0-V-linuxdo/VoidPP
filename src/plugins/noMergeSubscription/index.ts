@@ -20,16 +20,18 @@ const CARD = [
     '[data-slot="card"]:has(> [data-slot="card-body"] [data-slot="card-description"][title*="under a single account"])',
 ].join(",");
 
-const CSS = `
+const SAFE_WRAPPER_GUARD = ':not(:has(form, [data-composer], [contenteditable="true"], main, nav))';
+
+export const CSS = `
 ${CARD},
-div:has(> ${CARD.split(",")[0]}),
-div:has(> div > ${CARD.split(",")[0]}),
-div:has(> [role="region"][data-slot="card"][aria-label*="合并订阅"]),
-div:has(> div > [role="region"][data-slot="card"][aria-label*="合并订阅"]),
-div:has(> [role="region"][data-slot="card"][aria-label*="终极 AI 订阅"]),
-div:has(> div > [role="region"][data-slot="card"][aria-label*="终极 AI 订阅"]),
-div:has(> [role="region"][data-slot="card"][aria-label*="终极AI订阅"]),
-div:has(> div > [role="region"][data-slot="card"][aria-label*="终极AI订阅"]) {
+div:has(> ${CARD.split(",")[0]}:only-child)${SAFE_WRAPPER_GUARD},
+div:has(> div:only-child > ${CARD.split(",")[0]}:only-child)${SAFE_WRAPPER_GUARD},
+div:has(> [role="region"][data-slot="card"][aria-label*="合并订阅"]:only-child)${SAFE_WRAPPER_GUARD},
+div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="合并订阅"]:only-child)${SAFE_WRAPPER_GUARD},
+div:has(> [role="region"][data-slot="card"][aria-label*="终极 AI 订阅"]:only-child)${SAFE_WRAPPER_GUARD},
+div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极 AI 订阅"]:only-child)${SAFE_WRAPPER_GUARD},
+div:has(> [role="region"][data-slot="card"][aria-label*="终极AI订阅"]:only-child)${SAFE_WRAPPER_GUARD},
+div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极AI订阅"]:only-child)${SAFE_WRAPPER_GUARD} {
     display: none !important;
 }
 `;

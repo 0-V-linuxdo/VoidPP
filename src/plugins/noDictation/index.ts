@@ -13,27 +13,27 @@ import definePlugin, { OptionType } from "@utils/types";
 const STYLE_NAME = "noDictation";
 const REFINEMENT_MARK = "void-no-dictation-refinement";
 
-const BUTTON_CSS = `
+export const BUTTON_CSS = `
 button[aria-label="Dictation"]:not([role="dialog"] *),
 button[aria-label^="Dictation ("]:not([role="dialog"] *),
 button[aria-label="Dictate"]:not([role="dialog"] *),
 button[aria-label^="Enter voice mode"]:not([role="dialog"] *),
 button[aria-label^="Exit voice mode"]:not([role="dialog"] *),
 button[aria-label="Voice mode"]:not([role="dialog"] *),
-div:has(> button[aria-label="Dictation"]):not([role="dialog"] *),
-div:has(> button[aria-label^="Dictation ("]):not([role="dialog"] *),
-div:has(> button[aria-label^="Enter voice mode"]):not([role="dialog"] *),
-div:has(> button[aria-label^="Exit voice mode"]):not([role="dialog"] *),
-div:has(> span > button[aria-label="Dictation"]):not([role="dialog"] *),
-div:has(> span > button[aria-label^="Dictation ("]):not([role="dialog"] *),
-div:has(> span > button[aria-label^="Enter voice mode"]):not([role="dialog"] *),
+div:has(> button[aria-label="Dictation"]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
+div:has(> button[aria-label^="Dictation ("]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
+div:has(> button[aria-label^="Enter voice mode"]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
+div:has(> button[aria-label^="Exit voice mode"]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
+div:has(> span:only-child > button[aria-label="Dictation"]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
+div:has(> span:only-child > button[aria-label^="Dictation ("]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
+div:has(> span:only-child > button[aria-label^="Enter voice mode"]:only-child):not([role="dialog"] *):not(:has(form, [data-composer], [contenteditable="true"])),
 .h-10.w-10:has(button[aria-label="Dictation"]):not([role="dialog"] *),
 .h-10.w-10:has(button[aria-label^="Dictation ("]):not([role="dialog"] *),
 .h-10.w-10:has(button[aria-label^="Enter voice mode"]):not([role="dialog"] *),
 .h-10.w-10:has(button[aria-label^="Exit voice mode"]):not([role="dialog"] *),
-div[style*="filter: blur"]:has(> .h-10.w-10.rounded-full.shrink-0 button[aria-label="Dictation"]):not([role="dialog"] *),
-div[style*="filter: blur"]:has(> .h-10.w-10.rounded-full.shrink-0 button[aria-label^="Dictation ("]):not([role="dialog"] *),
-div[style*="filter: blur"]:has(> .h-10.w-10.rounded-full.shrink-0 button[aria-label^="Enter voice mode"]):not([role="dialog"] *) {
+div[style*="filter: blur"]:has(> .h-10.w-10.rounded-full.shrink-0:only-child button[aria-label="Dictation"]):not([role="dialog"] *),
+div[style*="filter: blur"]:has(> .h-10.w-10.rounded-full.shrink-0:only-child button[aria-label^="Dictation ("]):not([role="dialog"] *),
+div[style*="filter: blur"]:has(> .h-10.w-10.rounded-full.shrink-0:only-child button[aria-label^="Enter voice mode"]):not([role="dialog"] *) {
     display: none !important;
 }
 `;
