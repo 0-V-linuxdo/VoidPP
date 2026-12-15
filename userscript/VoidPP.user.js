@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Void++
 // @namespace    https://github.com/0-V-linuxdo/VoidPP/dev
-// @version      20261215.16
+// @version      20261215.17
 // @description  A modification for grok.com
 // @author       Prism & Void++ Contributors
 // @environment  Development
@@ -979,7 +979,7 @@ try {
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "20261215.16" : "0.0.0";
+  var VERSION = true ? "20261215.17" : "0.0.0";
   var IS_DEV2 = true ? false : false;
   var BUILD_TYPE = IS_DEV2 ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -1606,18 +1606,18 @@ try {
     if (!data || !pickList(data).length) data = subscriptionsFromQueryCache() ?? data;
     if (!data) return {};
     const list2 = pickList(data);
-    const active4 = list2.filter((s3) => !INACTIVE.test(String(s3?.status ?? s3?.state ?? "")));
-    const tiers = active4.map(tierOf).filter((t3) => t3 != null);
+    const active5 = list2.filter((s3) => !INACTIVE.test(String(s3?.status ?? s3?.state ?? "")));
+    const tiers = active5.map(tierOf).filter((t3) => t3 != null);
     const best = data.bestSubscription;
     const bestTier = typeof best === "string" ? best : tierOf(best);
     const highest = bestTier ?? (tiers.length ? tiers.slice().sort((a3, b3) => rank(a3) - rank(b3))[0] : data.highestTier ?? data.tier ?? null);
     return {
       highestTier: highest,
-      highestTierName: subscriptionTierName(highest, active4.find((s3) => tierOf(s3) === highest)),
-      isSubscribed: active4.length > 0 || highest != null && !/free|basic/i.test(String(highest)),
-      isEnterprise: !!(data.isEnterpriseUser ?? data.isEnterprise ?? data.enterprise ?? active4.some((s3) => /enterprise|team|business/i.test(String(tierOf(s3))))),
-      hasXSubscription: !!(data.hasXSubscription ?? active4.some(isX)),
-      active: active4,
+      highestTierName: subscriptionTierName(highest, active5.find((s3) => tierOf(s3) === highest)),
+      isSubscribed: active5.length > 0 || highest != null && !/free|basic/i.test(String(highest)),
+      isEnterprise: !!(data.isEnterpriseUser ?? data.isEnterprise ?? data.enterprise ?? active5.some((s3) => /enterprise|team|business/i.test(String(tierOf(s3))))),
+      hasXSubscription: !!(data.hasXSubscription ?? active5.some(isX)),
+      active: active5,
       raw: data
     };
   }
@@ -2836,7 +2836,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     const ref = useRef2(null);
     const hoverTimer2 = useRef2(0);
     const disabled = !!val(def2.disabled);
-    const active4 = !!val(def2.active);
+    const active5 = !!val(def2.active);
     const icon = nodeOf(def2.icon);
     const tooltip = nodeOf(def2.tooltip);
     const tooltipNode = tooltip != null && typeof tooltip !== "string";
@@ -2863,7 +2863,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
       ref,
       type: "button",
       className: U3.classes("uspp-voidpp-chatbar-btn", def2.className),
-      "data-active": String(active4),
+      "data-active": String(active5),
       "aria-label": label,
       title: typeof tooltip === "string" ? tooltip : void 0,
       disabled,
@@ -2878,7 +2878,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
       tooltip: typeof tooltip === "string" ? { content: tooltip } : void 0,
       disabled,
       onClick: onClick3,
-      "aria-pressed": active4 || void 0,
+      "aria-pressed": active5 || void 0,
       className: def2.className,
       "data-uspp-voidpp-chatbar-button": def2.id
     }, icon ?? def2.label))) : fallback;
@@ -3764,6 +3764,15 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     /* @__PURE__ */ h("path", { d: "M3 6v6" }),
     /* @__PURE__ */ h("path", { d: "M21 18H3" })
   );
+  var LanguagesIcon = (props = {}) => svg2(
+    props,
+    /* @__PURE__ */ h("path", { d: "m5 8 6 6" }),
+    /* @__PURE__ */ h("path", { d: "m4 14 6-6 2-3" }),
+    /* @__PURE__ */ h("path", { d: "M2 5h12" }),
+    /* @__PURE__ */ h("path", { d: "M7 2h1" }),
+    /* @__PURE__ */ h("path", { d: "m22 22-5-10-5 10" }),
+    /* @__PURE__ */ h("path", { d: "M14 18h6" })
+  );
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/utils/constants.ts
   var Devs = Object.freeze({
@@ -4411,9 +4420,9 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     if (composerPointerDown) return true;
     if (composerPointerStamp() < composerPointerHoldUntil) return true;
     if (typeof document === "undefined") return false;
-    const active4 = document.activeElement;
-    if (!(active4 instanceof HTMLElement)) return false;
-    return !!active4.closest(COMPOSER_FOCUS_SEL);
+    const active5 = document.activeElement;
+    if (!(active5 instanceof HTMLElement)) return false;
+    return !!active5.closest(COMPOSER_FOCUS_SEL);
   }
   function shouldIgnoreComposerMutations(list2) {
     if (mutationsAreEditorOnly(list2)) return true;
@@ -4997,11 +5006,11 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     size = "xl",
     shape = "circle",
     disabled,
-    active: active4,
+    active: active5,
     className,
     "aria-label": ariaLabel
   }) {
-    const cls = classes(active4 && "bg-button-secondary-fill", className);
+    const cls = classes(active5 && "bg-button-secondary-fill", className);
     const label = ariaLabel ?? (typeof tooltip === "string" ? tooltip : void 0);
     if (popover) {
       return /* @__PURE__ */ h(
@@ -16860,8 +16869,8 @@ html.void-cms-picked .void-cms-ghost {
   function isVisible2(el) {
     if (!(el instanceof HTMLElement) || !el.isConnected) return false;
     if (el.hidden || el.getAttribute("aria-hidden") === "true") return false;
-    const active4 = document.activeElement;
-    if (active4 instanceof Node && (el === active4 || el.contains(active4))) return true;
+    const active5 = document.activeElement;
+    if (active5 instanceof Node && (el === active5 || el.contains(active5))) return true;
     if (isComposerInteractionBusy()) {
       if (el.closest(".query-bar, form[data-composer], .tiptap")) return true;
       const label = el.getAttribute("aria-label") ?? "";
@@ -16880,9 +16889,9 @@ html.void-cms-picked .void-cms-ghost {
     return /stop|停止/i.test(label) || /\bstop\b/i.test(text) || text.includes("停止");
   }
   function getActiveEditor() {
-    const active4 = document.activeElement;
-    if (active4 instanceof HTMLElement) {
-      const hit = active4.matches(EDITOR_SEL) ? active4 : active4.closest(EDITOR_SEL);
+    const active5 = document.activeElement;
+    if (active5 instanceof HTMLElement) {
+      const hit = active5.matches(EDITOR_SEL) ? active5 : active5.closest(EDITOR_SEL);
       if (hit instanceof HTMLElement) return hit;
     }
     if (isComposerInteractionBusy()) {
@@ -22397,6 +22406,172 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/lockLanguage/index.ts
+  var STORAGE_KEY2 = "i18nextLng";
+  var COOKIE_NAME = "i18nextLng";
+  var COOKIE_MAX_AGE = 31536e3;
+  var RELOAD_GUARD_KEY = "void-lock-lang-reload";
+  var RELOAD_COOLDOWN_MS = 1e4;
+  var settings22 = definePluginSettings({
+    language: {
+      type: 4 /* SELECT */,
+      description: "Lock Grok UI language to Chinese or English.",
+      options: [
+        { label: "中文 (zh)", value: "zh", default: true },
+        { label: "English (en)", value: "en" }
+      ]
+    }
+  });
+  function normalizeLang(raw2) {
+    const value = (raw2 ?? "").trim().toLowerCase();
+    if (value === "zh" || value.startsWith("zh-")) return "zh";
+    if (value === "en" || value.startsWith("en-")) return "en";
+    return "";
+  }
+  function shouldTriggerReload(htmlLang, target2, guardRaw, nowMs = Date.now()) {
+    const current3 = normalizeLang(htmlLang);
+    if (!current3 || current3 === target2) return false;
+    if (guardRaw) {
+      const [guardLang, tsStr] = guardRaw.split(":");
+      const ts = Number(tsStr);
+      if (guardLang === target2 && Number.isFinite(ts) && nowMs - ts < RELOAD_COOLDOWN_MS) {
+        return false;
+      }
+    }
+    return true;
+  }
+  var active = false;
+  var ac2 = null;
+  var langObserver = null;
+  var origSetItem = null;
+  var origRemoveItem = null;
+  function targetLang() {
+    return settings22.store.language === "en" ? "en" : "zh";
+  }
+  function writeStorage(lang) {
+    try {
+      if (origSetItem) origSetItem.call(window.localStorage, STORAGE_KEY2, lang);
+      else window.localStorage.setItem(STORAGE_KEY2, lang);
+    } catch {
+    }
+  }
+  function writeCookie(lang) {
+    try {
+      document.cookie = `${COOKIE_NAME}=${encodeURIComponent(lang)}; path=/; max-age=${COOKIE_MAX_AGE}; SameSite=Lax`;
+    } catch {
+    }
+  }
+  function enforce3(allowReload, clearGuard = false) {
+    const target2 = targetLang();
+    writeStorage(target2);
+    writeCookie(target2);
+    if (clearGuard) {
+      try {
+        window.sessionStorage.removeItem(RELOAD_GUARD_KEY);
+      } catch {
+      }
+    }
+    if (!allowReload || typeof document === "undefined") return;
+    const htmlLang = document.documentElement?.lang;
+    let guardRaw = null;
+    try {
+      guardRaw = window.sessionStorage.getItem(RELOAD_GUARD_KEY);
+    } catch {
+    }
+    if (shouldTriggerReload(htmlLang, target2, guardRaw)) {
+      try {
+        window.sessionStorage.setItem(RELOAD_GUARD_KEY, `${target2}:${Date.now()}`);
+      } catch {
+      }
+      window.location.reload();
+    }
+  }
+  function patchStorage() {
+    if (origSetItem || typeof Storage === "undefined") return;
+    const { setItem, removeItem } = Storage.prototype;
+    origSetItem = setItem;
+    origRemoveItem = removeItem;
+    Storage.prototype.setItem = function patchedSetItem(key, value) {
+      if (active && this === window.localStorage && key === STORAGE_KEY2) {
+        return setItem.call(this, key, targetLang());
+      }
+      return setItem.call(this, key, value);
+    };
+    Storage.prototype.removeItem = function patchedRemoveItem(key) {
+      if (active && this === window.localStorage && key === STORAGE_KEY2) {
+        return setItem.call(this, key, targetLang());
+      }
+      return removeItem.call(this, key);
+    };
+  }
+  function unpatchStorage() {
+    if (origSetItem && typeof Storage !== "undefined") {
+      Storage.prototype.setItem = origSetItem;
+    }
+    if (origRemoveItem && typeof Storage !== "undefined") {
+      Storage.prototype.removeItem = origRemoveItem;
+    }
+    origSetItem = null;
+    origRemoveItem = null;
+  }
+  var lockLanguage_default = definePlugin({
+    name: "LockLanguage",
+    icon: LanguagesIcon,
+    description: "Lock Grok UI language to Chinese or English and prevent automatic locale switching.",
+    authors: [Devs.p],
+    tags: ["appearance", "utility"],
+    enabledByDefault: false,
+    startAt: "Init" /* Init */,
+    settings: settings22,
+    start() {
+      if (active) return;
+      active = true;
+      patchStorage();
+      enforce3(false);
+      ac2 = new AbortController();
+      const { signal } = ac2;
+      const syncWithReload = () => {
+        if (!active) return;
+        enforce3(true);
+      };
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", syncWithReload, { once: true, signal });
+      } else {
+        syncWithReload();
+      }
+      window.addEventListener("storage", (e3) => {
+        if (!active || e3.key !== STORAGE_KEY2) return;
+        enforce3(false);
+      }, { signal });
+      document.addEventListener("visibilitychange", () => {
+        if (!active || document.visibilityState !== "visible") return;
+        enforce3(false);
+      }, { signal });
+      if (document.documentElement) {
+        langObserver = new MutationObserver(() => {
+          if (!active) return;
+          enforce3(true);
+        });
+        langObserver.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ["lang"]
+        });
+      }
+    },
+    onSettingsChange() {
+      if (!active) return;
+      enforce3(true, true);
+    },
+    stop() {
+      active = false;
+      ac2?.abort();
+      ac2 = null;
+      langObserver?.disconnect();
+      langObserver = null;
+      unpatchStorage();
+    }
+  });
+
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/messageStars/styles.css
   registerStyle("messageStars", '/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-bn-tick.void-bn-tick-star::after {\n    background: #ff7a17;\n}\n\n.void-bn-tick.void-bn-tick-star.void-bn-current::after {\n    width: 1.25rem;\n    background: #ff7a17;\n}\n\n.void-bn-tick.void-bn-tick-live.void-bn-tick-star::after,\n.void-bn-tick.void-bn-tick-live.void-bn-tick-star.void-bn-current::after {\n    background: none;\n    border-top-color: #ff7a17;\n}\n\n.void-bn-item.void-bn-item-star::after {\n    content: "";\n    flex: none;\n    width: 0.4rem;\n    height: 0.4rem;\n    margin-inline-start: auto;\n    border-radius: 999px;\n    background: #ff7a17;\n}\n\n.void-stars-bubble,\n.void-stars-toggle,\n.void-stars-jump,\n.void-stars-unstar {\n    border: 0;\n    background: transparent;\n    color: inherit;\n    font: inherit;\n    cursor: pointer;\n}\n\n.void-stars-bar {\n    position: relative;\n    overflow: visible;\n}\n\n.void-stars-bubble {\n    position: static;\n    display: inline-flex;\n    flex: none;\n    align-items: center;\n    justify-content: center;\n    margin: 0;\n    padding: 0;\n    border-radius: 999px;\n    color: var(--fg-secondary);\n}\n\n.void-stars-toggle {\n    display: inline-flex;\n    flex: none;\n    align-items: center;\n    justify-content: center;\n    width: 1.75rem;\n    height: 1.75rem;\n    margin: 0;\n    padding: 0;\n    border-radius: 999px;\n    color: var(--fg-tertiary);\n    pointer-events: auto;\n}\n\n.void-stars-toggle.void-stars-float {\n    position: fixed;\n    z-index: 70;\n}\n\n.void-stars-toggle.void-stars-docked {\n    position: relative;\n    z-index: 2;\n    align-self: center;\n}\n\n.void-stars-toggle.void-stars-docked::after {\n    content: "";\n    position: absolute;\n    left: -4px;\n    right: -4px;\n    top: 100%;\n    height: 10px;\n}\n\n.void-stars-toggle.void-stars-docked.void-stars-open::before {\n    content: "";\n    position: absolute;\n    left: -4px;\n    right: -4px;\n    bottom: 100%;\n    height: 10px;\n}\n\n.void-stars-toggle.void-stars-open {\n    color: #ff7a17;\n}\n\n.void-stars-bubble.void-stars-on,\n.void-stars-toggle.void-stars-here {\n    color: #ff7a17;\n    background: rgb(255 122 23 / 14%);\n}\n\n.void-stars-bubble:hover,\n.void-stars-bubble:focus-visible,\n.void-stars-toggle:hover,\n.void-stars-toggle:focus-visible {\n    background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n    color: var(--fg-primary);\n}\n\n.void-stars-bubble.void-stars-on:hover,\n.void-stars-bubble.void-stars-on:focus-visible,\n.void-stars-toggle.void-stars-here:hover,\n.void-stars-toggle.void-stars-here:focus-visible {\n    color: #ff7a17;\n    background: rgb(255 122 23 / 22%);\n}\n\n.void-stars-panel {\n    position: fixed;\n    z-index: 80;\n    box-sizing: border-box;\n    width: min(18rem, 70vw);\n    overflow: auto;\n    padding: 0.375rem;\n    border: 1px solid var(--border-l1);\n    border-radius: 0.75rem;\n    background: var(--surface-l1);\n    color: var(--fg-primary);\n    pointer-events: auto;\n    scrollbar-width: thin;\n}\n\n.void-stars-head {\n    display: flex;\n    align-items: center;\n    gap: 0.375rem;\n    padding: 0.3rem 0.5rem 0.15rem;\n    color: var(--fg-secondary);\n    font-size: 0.75rem;\n    line-height: 1.3;\n    letter-spacing: -0.1px;\n}\n\n.void-stars-mark {\n    flex: none;\n    color: #ff7a17;\n}\n\n.void-stars-body {\n    display: flex;\n    flex-direction: column;\n    gap: 0.125rem;\n    overflow: auto;\n}\n\n.void-stars-sub {\n    padding: 0.35rem 0.5rem 0.05rem;\n    overflow: hidden;\n    color: var(--fg-tertiary);\n    font-size: 0.6875rem;\n    line-height: 1.3;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.void-stars-row {\n    display: flex;\n    align-items: center;\n    gap: 0.25rem;\n    min-width: 0;\n    border-radius: 0.5rem;\n}\n\n.void-stars-row:hover,\n.void-stars-row:focus-within {\n    background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n}\n\n.void-stars-jump {\n    display: flex;\n    flex: 1;\n    align-items: center;\n    gap: 0.375rem;\n    min-width: 0;\n    padding: 0.3rem 0.25rem 0.3rem 0.5rem;\n    color: var(--fg-primary);\n    font-size: 0.8125rem;\n    line-height: 1.3;\n    text-align: start;\n}\n\n.void-stars-role {\n    flex: none;\n    color: var(--fg-tertiary);\n    font-size: 0.6875rem;\n    line-height: 1.2;\n}\n\n.void-stars-snip {\n    overflow: hidden;\n    min-width: 0;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.void-stars-unstar {\n    display: flex;\n    flex: none;\n    align-items: center;\n    justify-content: center;\n    width: 1.5rem;\n    height: 1.5rem;\n    margin-inline-end: 0.15rem;\n    padding: 0;\n    border-radius: 0.375rem;\n    color: #ff7a17;\n}\n\n.void-stars-unstar:hover,\n.void-stars-unstar:focus-visible {\n    background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n}\n\n.void-stars-missing .void-stars-jump {\n    color: var(--fg-tertiary);\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .void-bn-tick.void-bn-tick-star::after {\n        transition: none;\n    }\n}\n');
 
@@ -22696,7 +22871,7 @@ html.void-cms-picked .void-cms-ghost {
   var LIKE_RE = /^(like|good response|thumbs[- ]?up|upvote|喜欢|点赞)\b/i;
   var NOT_LIKE_RE = /dislike|bad response|thumbs[- ]?down|downvote|不喜欢|点踩|^踩\b/i;
   var NOT_COPY_RE = /\b(code|link|table|source)\b|代码|表格|链接|来源/i;
-  var settings22 = definePluginSettings({
+  var settings23 = definePluginSettings({
     showInSidebar: {
       type: 3 /* BOOLEAN */,
       description: "Show this chat's starred list to the left of the chat More button. Hover the star to open it.",
@@ -22704,7 +22879,7 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
   var alive3 = false;
-  var ac2 = null;
+  var ac3 = null;
   var mo = null;
   var panel = null;
   var toggleBtn = null;
@@ -23407,7 +23582,7 @@ html.void-cms-picked .void-cms-ghost {
     panel.style.top = `${Math.round(Math.max(8, top))}px`;
   }
   function paintRail() {
-    if (!settings22.store.showInSidebar) {
+    if (!settings23.store.showInSidebar) {
       hideList();
       removeToggle();
       toldRail = false;
@@ -23500,8 +23675,8 @@ html.void-cms-picked .void-cms-ghost {
   function start2() {
     if (alive3) return;
     alive3 = true;
-    ac2 = new AbortController();
-    const { signal } = ac2;
+    ac3 = new AbortController();
+    const { signal } = ac3;
     startStore(schedule4);
     document.addEventListener("pointerdown", onPointerDown5, { capture: true, signal });
     document.addEventListener("keydown", onKeyDown5, { capture: true, signal });
@@ -23521,8 +23696,8 @@ html.void-cms-picked .void-cms-ghost {
     listOpen = false;
     hoverOpen = false;
     clearHoverTimer();
-    ac2?.abort();
-    ac2 = null;
+    ac3?.abort();
+    ac3 = null;
     mo?.disconnect();
     mo = null;
     clearPending3();
@@ -23541,14 +23716,14 @@ html.void-cms-picked .void-cms-ghost {
     tags: ["messages"],
     enabledByDefault: true,
     startAt: "DOMContentLoaded" /* DOMContentLoaded */,
-    settings: settings22,
+    settings: settings23,
     managedStyle: "messageStars",
     cleanupSelectors: [".void-stars-bubble", ".void-stars-toggle", ".void-stars-panel", ".void-stars-host", ".void-stars-pop"],
     start: start2,
     stop: stop2,
     onSettingsChange() {
       panelKey = "";
-      if (!settings22.store.showInSidebar) hideList();
+      if (!settings23.store.showInSidebar) hideList();
       schedule4();
     },
     zustand: {
@@ -23807,7 +23982,7 @@ html.void-cms-picked .void-cms-ghost {
   var logger31 = new Logger2("MessageTimestamps");
   var STAMP_MAX = 5e3;
   var RESPONSE_URL = /\/(?:load-responses|share_links|response-node)(?:\/|\?|$)/i;
-  var settings23 = definePluginSettings({
+  var settings24 = definePluginSettings({
     showDate: {
       type: 3 /* BOOLEAN */,
       description: "Show the full date for messages older than today.",
@@ -23829,7 +24004,7 @@ html.void-cms-picked .void-cms-ghost {
   function stamps() {
     if (cache2) return cache2;
     cache2 = /* @__PURE__ */ new Map();
-    const raw2 = settings23.plain.stamps;
+    const raw2 = settings24.plain.stamps;
     if (raw2 && typeof raw2 === "object") {
       for (const [id, ms] of Object.entries(raw2)) {
         if (typeof ms === "number" && Number.isFinite(ms)) cache2.set(id, ms);
@@ -23840,7 +24015,7 @@ html.void-cms-picked .void-cms-ghost {
   function persistNow() {
     const next = {};
     for (const [id, ms] of stamps()) next[id] = ms;
-    settings23.store.stamps = next;
+    settings24.store.stamps = next;
   }
   var persist4 = debounce(persistNow, 400);
   function remember3(id, ms, sender2, state4, force = false) {
@@ -24171,7 +24346,7 @@ html.void-cms-picked .void-cms-ghost {
     description: "Shows timestamps on chat messages.",
     authors: [Devs.Prism, Devs.p],
     tags: ["messages"],
-    settings: settings23,
+    settings: settings24,
     start() {
       try {
         hookFetch2();
@@ -24220,10 +24395,10 @@ html.void-cms-picked .void-cms-ghost {
     _renderTimestamp: ErrorBoundary3.wrap(({ response, isUser }) => {
       useExternalStore(tick2);
       const human = isUser === true || isHumanSender(response.sender);
-      if (settings23.store.hideOwnMessages && human) return null;
+      if (settings24.store.hideOwnMessages && human) return null;
       const ms = resolveMs(response, isUser);
       if (ms == null) return null;
-      return /* @__PURE__ */ h(Text2, { as: "span", size: "xs", color: "muted", className: "void-timestamp" }, formatTimestamp(ms, settings23.store.showDate));
+      return /* @__PURE__ */ h(Text2, { as: "span", size: "xs", color: "muted", className: "void-timestamp" }, formatTimestamp(ms, settings24.store.showDate));
     }),
     patches: [
       {
@@ -24389,7 +24564,7 @@ div[style*="filter: blur"]:has(> .h-10.w-10.rounded-full.shrink-0:only-child but
 }
 `;
   var REFINEMENT_CSS = `.${REFINEMENT_MARK}{display:none!important}`;
-  var settings24 = definePluginSettings({
+  var settings25 = definePluginSettings({
     hideDictationRefinement: {
       type: 3 /* BOOLEAN */,
       description: 'Hide "Dictation Refinement" in the Grok Settings dialog (Behavior tab).',
@@ -24398,7 +24573,7 @@ div[style*="filter: blur"]:has(> .h-10.w-10.rounded-full.shrink-0:only-child but
   });
   function apply5() {
     const rules = [BUTTON_CSS];
-    if (settings24.store.hideDictationRefinement) rules.push(REFINEMENT_CSS);
+    if (settings25.store.hideDictationRefinement) rules.push(REFINEMENT_CSS);
     registerStyle(STYLE_NAME5, rules.join("\n"));
   }
   var noDictation_default = definePlugin({
@@ -24408,7 +24583,7 @@ div[style*="filter: blur"]:has(> .h-10.w-10.rounded-full.shrink-0:only-child but
     authors: [Devs.p],
     tags: ["declutter"],
     enabledByDefault: true,
-    settings: settings24,
+    settings: settings25,
     patches: [
       {
         find: 'settings.behavior.dictation-refinement.description","How much Grok refines your speech-to-text transcriptions',
@@ -24516,7 +24691,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/noShareLink/index.ts
   var STYLE_NAME8 = "noShareLink";
-  var settings25 = definePluginSettings({
+  var settings26 = definePluginSettings({
     hideShareProject: {
       type: 3 /* BOOLEAN */,
       description: "Inside a project: hide the top-right Share Project button.",
@@ -24530,12 +24705,12 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   });
   function apply6() {
     const rules = [];
-    if (settings25.store.hideShareProject) {
+    if (settings26.store.hideShareProject) {
       rules.push('button[aria-label="Share Project"],button[aria-label="共享项目"],button[aria-label="分享项目"]{display:none!important}');
       rules.push('[role="menuitem"]:has(use[href="#icon-md-share"],use[href="#icon-sm-share"],use[href="#icon-xs-share"]){display:none!important}');
       rules.push('[role="separator"] + [role="menuitem"]:has(use[href="#icon-md-share"],use[href="#icon-sm-share"],use[href="#icon-xs-share"]) + [role="separator"]{display:none!important}');
     }
-    if (settings25.store.hideCreateShareLink) {
+    if (settings26.store.hideCreateShareLink) {
       rules.push('button[aria-label="Create share link"],button[aria-label="创建分享链接"],button[aria-label="创建共享链接"],button[aria-label="分享链接"]{display:none!important}');
     }
     registerStyle(STYLE_NAME8, rules.join("\n"));
@@ -24547,7 +24722,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     authors: [Devs.p],
     tags: ["declutter", "privacy"],
     enabledByDefault: true,
-    settings: settings25,
+    settings: settings26,
     start: apply6,
     onSettingsChange: apply6,
     stop() {
@@ -24570,7 +24745,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var MENU_EMAIL_DESKTOP = `${MENU_IDENTITY_GROUP} span + span`;
   var MENU_NAME_DESKTOP = `${MENU_IDENTITY_GROUP} span > span:first-child`;
   var MENU_CSI_NAME = '[role="menu"] .void-csi-name';
-  var settings26 = definePluginSettings({
+  var settings27 = definePluginSettings({
     hideUsername: {
       type: 3 /* BOOLEAN */,
       description: "Hide the username next to the sidebar avatar and at the top of the account menu.",
@@ -24584,7 +24759,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   });
   function apply7() {
     const rules = [];
-    if (settings26.store.hideUsername) {
+    if (settings27.store.hideUsername) {
       rules.push(`${STACK}>:first-child{display:none!important}`);
       rules.push(`${ACCOUNT_NAME}{display:none!important}`);
       rules.push(`${FOOTER2} .void-sidebar-name,${MENU_NAME_DESKTOP},${MENU_CSI_NAME}{display:none!important}`);
@@ -24592,11 +24767,11 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       rules.push(`${ACCOUNT_CLUSTER}{width:auto!important;flex:none!important;min-width:0!important}`);
       rules.push(`${ACCOUNT_BTN2} ~ button{margin-inline-start:auto!important}`);
     }
-    if (settings26.store.hideEmail) {
+    if (settings27.store.hideEmail) {
       rules.push(`${STACK}>:nth-child(2){display:none!important}`);
       rules.push(`${MENU_EMAIL},${MENU_EMAIL_LABEL},${MENU_EMAIL_ROW},${MENU_EMAIL_DESKTOP}{display:none!important}`);
     }
-    if (settings26.store.hideUsername && settings26.store.hideEmail) {
+    if (settings27.store.hideUsername && settings27.store.hideEmail) {
       rules.push(`${TEXT_WRAP}{display:none!important}`);
       rules.push(`${FOOTER2} .void-sidebar-info{display:none!important}`);
       rules.push(`${MENU_IDENTITY_GROUP}{display:none!important}`);
@@ -24611,7 +24786,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     authors: [Devs.p],
     tags: ["privacy"],
     enabledByDefault: true,
-    settings: settings26,
+    settings: settings27,
     patches: [
       {
         find: "max-w-[400px] truncate",
@@ -24843,7 +25018,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var HOVER_ARM_PX = 4;
   var EFFECT_GM_KEY = "VoidPP.rt.effect";
   var EFFECT_LS_KEY = "voidpp.rt.v1";
-  var settings27 = definePluginSettings({
+  var settings28 = definePluginSettings({
     maxRecent: {
       type: 4 /* SELECT */,
       description: "How many recently opened conversations to show.",
@@ -24907,13 +25082,13 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return effect.visits;
   }
   function maxCount() {
-    const n2 = Number(settings27.store.maxRecent);
+    const n2 = Number(settings28.store.maxRecent);
     return Number.isFinite(n2) && n2 > 0 ? n2 : 5;
   }
   function capVisits(ids) {
-    const allowHome = settings27.store.includeHome;
+    const allowHome = settings28.store.includeHome;
     const current3 = currentVisit();
-    const dirtyGlobalWs = asWorkspaceId2(settings27.plain.workspaceByConv?.[HOME_KEY]);
+    const dirtyGlobalWs = asWorkspaceId2(settings28.plain.workspaceByConv?.[HOME_KEY]);
     const seen = /* @__PURE__ */ new Set();
     const out = [];
     for (const raw2 of ids) {
@@ -24950,8 +25125,8 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return keys4.every((k4) => src[k4] === b3[k4]);
   }
   function assignRecord(key, next) {
-    if (sameRecord(settings27.plain[key], next)) return false;
-    settings27.store[key] = next;
+    if (sameRecord(settings28.plain[key], next)) return false;
+    settings28.store[key] = next;
     return true;
   }
   function emptyEffect() {
@@ -25127,9 +25302,9 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       effect = disk2;
     } else {
       const fromSettings = {
-        visits: asStringList(settings27.plain.visits),
-        deniedIds: asStringList(settings27.plain.deniedIds),
-        deniedAt: asStringRecord(settings27.plain.deniedAt)
+        visits: asStringList(settings28.plain.visits),
+        deniedIds: asStringList(settings28.plain.deniedIds),
+        deniedAt: asStringRecord(settings28.plain.deniedAt)
       };
       effect = {
         v: 1,
@@ -25169,14 +25344,14 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   function commitVisits(next) {
     const changedVisits = persistEffect(next);
     const visits = readVisits();
-    const rawWs = pruneRecord(settings27.plain.workspaceByConv, visits);
+    const rawWs = pruneRecord(settings28.plain.workspaceByConv, visits);
     const workspaceByConv = {};
     for (const [id, value] of Object.entries(rawWs)) {
       if (id === HOME_KEY) continue;
       const ws = asWorkspaceId2(value);
       if (ws) workspaceByConv[id] = ws;
     }
-    const pages3 = pruneRecord(settings27.plain.pages, visits);
+    const pages3 = pruneRecord(settings28.plain.pages, visits);
     const usedWs = new Set(Object.values(workspaceByConv));
     for (const id of visits) {
       const ws = workspaceFromHomeId(id);
@@ -25187,20 +25362,20 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     const keepProjects = {};
     const keepIcons = {};
     const idx = sidebarIndex();
-    for (const [id, name] of Object.entries(settings27.plain.projectNames ?? {})) {
+    for (const [id, name] of Object.entries(settings28.plain.projectNames ?? {})) {
       const n2 = usableName(name);
       if (!usedWs.has(id) || !n2) continue;
       const side = usableName(idx.nameByWs[id] || "");
       if (isBrandLabel(n2) && side && side !== n2) continue;
       keepProjects[id] = n2;
     }
-    for (const [id, snap] of Object.entries(settings27.plain.projectIcons ?? {})) {
+    for (const [id, snap] of Object.entries(settings28.plain.projectIcons ?? {})) {
       if (!usedWs.has(id) || !snap || isChromeSnap(snap)) continue;
       keepIcons[id] = snap;
     }
     let changed = changedVisits;
     const titles = {};
-    for (const [id, name] of Object.entries(pruneRecord(settings27.plain.titles, visits))) {
+    for (const [id, name] of Object.entries(pruneRecord(settings28.plain.titles, visits))) {
       const t3 = usableTitle(name);
       if (t3) titles[id] = t3;
     }
@@ -25217,9 +25392,9 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     const fromStore = usableTitle(lookup(id)?.title);
     if (!fromStore || fromStore !== t3) return;
     if (id === chatIdFromUrl() && isAccessDeniedPage()) return;
-    const prev = settings27.plain.titles ?? {};
+    const prev = settings28.plain.titles ?? {};
     if (prev[id] === t3) return;
-    settings27.store.titles = { ...prev, [id]: t3 };
+    settings28.store.titles = { ...prev, [id]: t3 };
   }
   function isHomeId(id) {
     return id === HOME_KEY || id.startsWith(HOME_SEP);
@@ -25397,9 +25572,9 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   function titleOf3(id) {
     if (!id || isHomeId(id)) return "New chat";
-    if (isDenied(id)) return usableTitle(settings27.plain.titles?.[id]) || "Untitled";
+    if (isDenied(id)) return usableTitle(settings28.plain.titles?.[id]) || "Untitled";
     const conv = lookup(id);
-    return usableTitle(conv?.title) || usableTitle(settings27.plain.titles?.[id]) || titleFromPage(id) || "Untitled";
+    return usableTitle(conv?.title) || usableTitle(settings28.plain.titles?.[id]) || titleFromPage(id) || "Untitled";
   }
   function liveWorkspaceId() {
     const fromUrl = asWorkspaceId2(projectIdFromUrl());
@@ -25590,17 +25765,17 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   function rememberProjectIcon(ws) {
     if (!ws) return;
     const snap = liveIconSnap(ws);
-    const prev = settings27.plain.projectIcons ?? {};
+    const prev = settings28.plain.projectIcons ?? {};
     if (snap) {
       wsIcons[ws] = snap;
-      if (prev[ws] !== snap) settings27.store.projectIcons = { ...prev, [ws]: snap };
+      if (prev[ws] !== snap) settings28.store.projectIcons = { ...prev, [ws]: snap };
       return;
     }
     if (prev[ws] && isChromeSnap(prev[ws])) {
       const next = { ...prev };
       delete next[ws];
       delete wsIcons[ws];
-      settings27.store.projectIcons = next;
+      settings28.store.projectIcons = next;
     }
   }
   function projectNameFromAncestors(el) {
@@ -25703,11 +25878,11 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return "";
   }
   function dropWorkspace(id) {
-    const prev = settings27.plain.workspaceByConv ?? {};
+    const prev = settings28.plain.workspaceByConv ?? {};
     if (!prev[id]) return;
     const next = { ...prev };
     delete next[id];
-    settings27.store.workspaceByConv = next;
+    settings28.store.workspaceByConv = next;
   }
   function workspaceOf3(id) {
     if (!id) return "";
@@ -25717,7 +25892,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     if (workspaceFetchedEmpty(id)) return "";
     const fromSidebar = sidebarIndex().wsByConv[id] || workspaceFromDom(id);
     if (fromSidebar) return fromSidebar;
-    const cached = asWorkspaceId2(settings27.plain.workspaceByConv?.[id]);
+    const cached = asWorkspaceId2(settings28.plain.workspaceByConv?.[id]);
     if (cached) return cached;
     const fromHist = workspaceFromHistory(id);
     if (fromHist) return fromHist;
@@ -25741,7 +25916,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     const ws = workspaceOf3(id);
     if (!ws) return "";
     const idx = sidebarIndex();
-    const named = usableName(idx.nameByConv[id] || idx.nameByWs[ws] || wsNames[ws] || settings27.plain.projectNames?.[ws] || "");
+    const named = usableName(idx.nameByConv[id] || idx.nameByWs[ws] || wsNames[ws] || settings28.plain.projectNames?.[ws] || "");
     if (!named) return "";
     const live2 = liveWorkspaceId();
     const liveName = readOpenProjectName();
@@ -25752,25 +25927,25 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     if (!id || id === HOME_KEY) return;
     const ws = workspaceOf3(id);
     if (!ws) return;
-    const prevWs = settings27.plain.workspaceByConv ?? {};
-    if (prevWs[id] !== ws) settings27.store.workspaceByConv = { ...prevWs, [id]: ws };
+    const prevWs = settings28.plain.workspaceByConv ?? {};
+    if (prevWs[id] !== ws) settings28.store.workspaceByConv = { ...prevWs, [id]: ws };
     const idx = sidebarIndex();
     const sidebarName = usableName(idx.nameByConv[id] || idx.nameByWs[ws] || "");
     const liveName = ws === liveWorkspaceId() ? readOpenProjectName() : "";
-    const cached = usableName(wsNames[ws] || settings27.plain.projectNames?.[ws] || "");
+    const cached = usableName(wsNames[ws] || settings28.plain.projectNames?.[ws] || "");
     const fallback = !isBrandLabel(liveName) ? usableName(liveName) : "";
     const name = sidebarName || fallback || cached;
     rememberProjectIcon(ws);
     if (!name) return;
     wsNames[ws] = name;
-    const prevNames = settings27.plain.projectNames ?? {};
-    if (prevNames[ws] !== name) settings27.store.projectNames = { ...prevNames, [ws]: name };
+    const prevNames = settings28.plain.projectNames ?? {};
+    if (prevNames[ws] !== name) settings28.store.projectNames = { ...prevNames, [ws]: name };
   }
   function reconcileSidebarCache() {
     const idx = sidebarIndex();
-    const prevWs = { ...settings27.plain.workspaceByConv };
-    const prevNames = { ...settings27.plain.projectNames };
-    const prevIcons = { ...settings27.plain.projectIcons };
+    const prevWs = { ...settings28.plain.workspaceByConv };
+    const prevNames = { ...settings28.plain.projectNames };
+    const prevIcons = { ...settings28.plain.projectIcons };
     let wsChanged = false;
     let namesChanged = false;
     let iconsChanged = false;
@@ -25809,9 +25984,9 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       delete wsNames[ws];
       namesChanged = true;
     }
-    if (wsChanged) settings27.store.workspaceByConv = prevWs;
-    if (namesChanged) settings27.store.projectNames = prevNames;
-    if (iconsChanged) settings27.store.projectIcons = prevIcons;
+    if (wsChanged) settings28.store.workspaceByConv = prevWs;
+    if (namesChanged) settings28.store.projectNames = prevNames;
+    if (iconsChanged) settings28.store.projectIcons = prevIcons;
   }
   function requestWorkspace(id) {
     if (!id || isHomeId(id) || pendingWs.has(id)) return;
@@ -25836,15 +26011,15 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
           maybePaint();
           return;
         }
-        const prev = settings27.plain.workspaceByConv ?? {};
-        if (prev[id] !== ws) settings27.store.workspaceByConv = { ...prev, [id]: ws };
+        const prev = settings28.plain.workspaceByConv ?? {};
+        if (prev[id] !== ws) settings28.store.workspaceByConv = { ...prev, [id]: ws };
         const live2 = liveWorkspaceId();
         const liveName = usableName(readOpenProjectName());
-        const names = settings27.plain.projectNames ?? {};
+        const names = settings28.plain.projectNames ?? {};
         if (live2 && ws !== live2 && liveName && names[ws] === liveName) {
           const next = { ...names };
           delete next[ws];
-          settings27.store.projectNames = next;
+          settings28.store.projectNames = next;
           delete wsNames[ws];
         }
         maybePaint();
@@ -26118,7 +26293,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   function snapOf(id) {
     if (!id || isHomeId(id)) return null;
-    const snap = thumbs.get(id) ?? parseSnap(settings27.plain.pages?.[id]);
+    const snap = thumbs.get(id) ?? parseSnap(settings28.plain.pages?.[id]);
     if (!snap) return null;
     const lines = lastRound(snap.lines);
     if (!lines.length) {
@@ -26129,20 +26304,20 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   function rememberPage(id, snap) {
     const json = JSON.stringify(snap);
-    const prev = settings27.plain.pages ?? {};
+    const prev = settings28.plain.pages ?? {};
     if (prev[id] === json) return;
-    settings27.store.pages = { ...prev, [id]: json };
+    settings28.store.pages = { ...prev, [id]: json };
   }
   function forgetPage(id) {
     thumbs.delete(id);
-    const prev = settings27.plain.pages ?? {};
+    const prev = settings28.plain.pages ?? {};
     if (!(id in prev)) return;
     const next = { ...prev };
     delete next[id];
-    settings27.store.pages = next;
+    settings28.store.pages = next;
   }
   function prunePages() {
-    const prev = settings27.plain.pages ?? {};
+    const prev = settings28.plain.pages ?? {};
     const next = {};
     let changed = false;
     for (const [id, raw2] of Object.entries(prev)) {
@@ -26153,7 +26328,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       }
       next[id] = raw2;
     }
-    if (changed) settings27.store.pages = next;
+    if (changed) settings28.store.pages = next;
   }
   function applyLineStyle(el, role, theme) {
     el.style.display = "-webkit-box";
@@ -26208,7 +26383,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
     const lines = lastRound(betterLines(fromStore, fromDom));
     if (!lines.length) return;
-    const prev = thumbs.get(id) ?? parseSnap(settings27.plain.pages?.[id]);
+    const prev = thumbs.get(id) ?? parseSnap(settings28.plain.pages?.[id]);
     const prevLines = prev ? lastRound(prev.lines) : [];
     const nextRank = linesRank(lines);
     const prevRank = linesRank(prevLines);
@@ -26299,7 +26474,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   function bump(id) {
     if (!id) return;
-    if (isHomeId(id) && !settings27.store.includeHome) return;
+    if (isHomeId(id) && !settings28.store.includeHome) return;
     if (!isHomeId(id) && id === chatIdFromUrl() && isAccessDeniedPage()) {
       dropVisit(id);
       return;
@@ -26707,7 +26882,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return svg4;
   }
   function projectIconOf(ws) {
-    const raw2 = ws ? wsIcons[ws] || settings27.plain.projectIcons?.[ws] || liveIconSnap(ws) || "" : "";
+    const raw2 = ws ? wsIcons[ws] || settings28.plain.projectIcons?.[ws] || liveIconSnap(ws) || "" : "";
     const snap = raw2 && !isChromeSnap(raw2) ? raw2 : "";
     if (snap) {
       wsIcons[ws] = snap;
@@ -26928,7 +27103,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     authors: [Devs.p],
     tags: ["navigation"],
     enabledByDefault: true,
-    settings: settings27,
+    settings: settings28,
     managedStyle: "recentTopics",
     _mark({ response }) {
       try {
@@ -27066,7 +27241,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       )
     );
   }
-  var settings28 = definePluginSettings({
+  var settings29 = definePluginSettings({
     sound: {
       type: 3 /* BOOLEAN */,
       description: "Play a notification sound.",
@@ -27118,7 +27293,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   function onUserGesture() {
     userGestured = true;
-    if (settings28.store.browserNotification && Notification.permission === "default") void Notification.requestPermission();
+    if (settings29.store.browserNotification && Notification.permission === "default") void Notification.requestPermission();
     const ctx = getCtx();
     if (!ctx) return;
     const warm = () => {
@@ -27166,7 +27341,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
     const ctx = getCtx();
     if (!ctx) return;
-    const url = settings28.store.soundUrl?.trim() || DEFAULT_CHIME;
+    const url = settings29.store.soundUrl?.trim() || DEFAULT_CHIME;
     if (ctx.state === "suspended") void ctx.resume().then(() => playUrl(ctx, url), () => logger33.info("AudioContext resume failed"));
     else playUrl(ctx, url);
   }
@@ -27181,9 +27356,9 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   function notify(responseId, state4) {
     logger33.info("notify", responseId, state4 ?? "unset", "permission", Notification.permission);
-    if (settings28.store.onlyWhenHidden && document.visibilityState === "visible") return;
-    if (settings28.store.sound) playSound();
-    if (settings28.store.browserNotification) {
+    if (settings29.store.onlyWhenHidden && document.visibilityState === "visible") return;
+    if (settings29.store.sound) playSound();
+    if (settings29.store.browserNotification) {
       sendBrowserNotification("Grok", state4 === "imagine" ? "Imagine generation complete." : "Response complete.");
     }
   }
@@ -27264,7 +27439,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   }
   function syncImagine2(current3, prev) {
-    if (!settings28.store.imagineGeneration || !prev) return;
+    if (!settings29.store.imagineGeneration || !prev) return;
     if (onImaginePage4()) return;
     const now2 = new Set(current3 ? current3.split(",") : []);
     for (const id of prev.split(",")) {
@@ -27288,7 +27463,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     authors: [Devs.Prism, Devs.p],
     tags: ["notifications"],
     enabledByDefault: true,
-    settings: settings28,
+    settings: settings29,
     startAt: "SiteReady" /* TurbopackReady */,
     start() {
       if (gestureCtrl) return;
@@ -27459,7 +27634,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/responseTimer/index.ts
   var logger34 = new Logger2("ResponseTimer");
-  var settings29 = definePluginSettings({
+  var settings30 = definePluginSettings({
     keepAfterComplete: {
       type: 3 /* BOOLEAN */,
       description: "Keep the final elapsed duration visible once the reply finishes.",
@@ -27472,7 +27647,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   }).withPrivateSettings();
   var started6 = false;
-  var active = null;
+  var active2 = null;
   var domObs2 = null;
   var visCtrl = null;
   var rafId = 0;
@@ -27483,15 +27658,15 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return typeof value === "string" && value.length >= 8 && /^[a-z0-9_-]+$/i.test(value);
   }
   function showTenths() {
-    return settings29.store.showTenths !== false;
+    return settings30.store.showTenths !== false;
   }
   function keepAfterComplete() {
-    return settings29.store.keepAfterComplete !== false;
+    return settings30.store.keepAfterComplete !== false;
   }
   function durations() {
     if (durationCache) return durationCache;
     durationCache = /* @__PURE__ */ new Map();
-    const raw2 = settings29.plain.durations;
+    const raw2 = settings30.plain.durations;
     if (raw2 && typeof raw2 === "object") {
       for (const [k4, v3] of Object.entries(raw2)) {
         if (typeof v3 === "number" && Number.isFinite(v3) && v3 >= 0) durationCache.set(k4, v3);
@@ -27503,7 +27678,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     if (!durationCache) return;
     const next = {};
     for (const [k4, v3] of durationCache) next[k4] = v3;
-    settings29.store.durations = next;
+    settings30.store.durations = next;
   }
   var persistDurations = debounce(persistNow2, 400);
   function saveDuration(keys4, elapsedMs) {
@@ -27712,17 +27887,17 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     badge.textContent = formatElapsed(elapsedMs, showTenths());
     return badge;
   }
-  function clearTimerInterval(timer5 = active) {
+  function clearTimerInterval(timer5 = active2) {
     if (timer5?.intervalId != null) {
       clearInterval(timer5.intervalId);
       timer5.intervalId = null;
     }
   }
   function detachActiveView() {
-    if (!active) return;
-    clearTimerInterval(active);
-    active.badge.remove();
-    active = null;
+    if (!active2) return;
+    clearTimerInterval(active2);
+    active2.badge.remove();
+    active2 = null;
   }
   function attachActiveBadge(timer5) {
     const root2 = latestAssistantDomElement(timer5.responseId);
@@ -27739,38 +27914,38 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return false;
   }
   function tick3() {
-    if (!active) return;
+    if (!active2) return;
     const curIds = currentConvIds();
     const curKey = curIds[0] ?? NEW_CONV_BUCKET;
-    const belongsHere = active.convKey === curKey || active.convKey !== NEW_CONV_BUCKET && curIds.includes(active.convKey);
+    const belongsHere = active2.convKey === curKey || active2.convKey !== NEW_CONV_BUCKET && curIds.includes(active2.convKey);
     if (!belongsHere) {
       detachActiveView();
       return;
     }
-    if (!active.badge.isConnected || !active.anchoredToThinking) {
-      attachActiveBadge(active);
+    if (!active2.badge.isConnected || !active2.anchoredToThinking) {
+      attachActiveBadge(active2);
     }
-    const text = formatElapsed(Date.now() - active.startAt, showTenths());
-    if (active.badge.textContent !== text) {
-      active.badge.textContent = text;
+    const text = formatElapsed(Date.now() - active2.startAt, showTenths());
+    if (active2.badge.textContent !== text) {
+      active2.badge.textContent = text;
     }
   }
   function startInterval() {
-    if (!active || active.intervalId != null || document.hidden) return;
+    if (!active2 || active2.intervalId != null || document.hidden) return;
     const stepMs = showTenths() ? 100 : 1e3;
-    active.intervalId = setInterval(tick3, stepMs);
+    active2.intervalId = setInterval(tick3, stepMs);
   }
   function startActiveView(convKey, responseId, startAt) {
-    if (active && active.convKey === convKey) {
-      if (responseId && !active.responseId) active.responseId = responseId;
+    if (active2 && active2.convKey === convKey) {
+      if (responseId && !active2.responseId) active2.responseId = responseId;
       tick3();
       startInterval();
       return;
     }
-    if (active) detachActiveView();
+    if (active2) detachActiveView();
     pruneOlderBadges();
     const badge = createBadgeEl("running", Math.max(0, Date.now() - startAt));
-    active = {
+    active2 = {
       convKey,
       responseId,
       startAt,
@@ -27778,7 +27953,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       intervalId: null,
       anchoredToThinking: false
     };
-    attachActiveBadge(active);
+    attachActiveBadge(active2);
     startInterval();
   }
   function finishConv(cid, responseId) {
@@ -27788,9 +27963,9 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     const rid = responseId || latestAssistantResponseId(cid);
     const elapsedMs = Math.max(0, Date.now() - startAt);
     const bad = isBadFinish2(cid, rid);
-    const isViewing = active?.convKey === cid || currentConvIds().includes(cid) || cid === NEW_CONV_BUCKET && currentConvKey() === NEW_CONV_BUCKET;
+    const isViewing = active2?.convKey === cid || currentConvIds().includes(cid) || cid === NEW_CONV_BUCKET && currentConvKey() === NEW_CONV_BUCKET;
     if (bad) {
-      if (active?.convKey === cid) detachActiveView();
+      if (active2?.convKey === cid) detachActiveView();
       return;
     }
     const keys4 = [];
@@ -27803,10 +27978,10 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       }
       return;
     }
-    if (active && active.convKey === cid) {
-      const timer5 = active;
+    if (active2 && active2.convKey === cid) {
+      const timer5 = active2;
       clearTimerInterval(timer5);
-      active = null;
+      active2 = null;
       if (!keepAfterComplete()) {
         timer5.badge.remove();
         return;
@@ -27829,8 +28004,8 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     const curIds = currentConvIds();
     const cid = curIds[0] ?? "";
     const cKey = cid || NEW_CONV_BUCKET;
-    if (active && (active.convKey === cKey || curIds.includes(active.convKey))) {
-      pruneOlderBadges(active.badge);
+    if (active2 && (active2.convKey === cKey || curIds.includes(active2.convKey))) {
+      pruneOlderBadges(active2.badge);
       return;
     }
     if (runningByConv.has(cKey) && isLiveCid2(cKey)) {
@@ -27880,8 +28055,8 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     const newStart = runningByConv.get(NEW_CONV_BUCKET);
     runningByConv.delete(NEW_CONV_BUCKET);
     if (!runningByConv.has(realCid2)) runningByConv.set(realCid2, newStart);
-    if (active && active.convKey === NEW_CONV_BUCKET) {
-      active.convKey = realCid2;
+    if (active2 && active2.convKey === NEW_CONV_BUCKET) {
+      active2.convKey = realCid2;
     }
   }
   function syncLive2() {
@@ -27907,7 +28082,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       const rid = latestAssistantResponseId(activeCid);
       startActiveView(activeCid, rid, startAt);
     } else {
-      if (active) detachActiveView();
+      if (active2) detachActiveView();
       restoreCompletedBadge();
     }
   }
@@ -27926,9 +28101,9 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     rafId = requestAnimationFrame(() => {
       rafId = 0;
       if (!started6) return;
-      if (active) {
-        if (!active.badge.isConnected || !active.anchoredToThinking) {
-          attachActiveBadge(active);
+      if (active2) {
+        if (!active2.badge.isConnected || !active2.anchoredToThinking) {
+          attachActiveBadge(active2);
         }
       } else {
         restoreCompletedBadge();
@@ -27972,7 +28147,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     authors: [Devs.p],
     tags: ["messages"],
     enabledByDefault: true,
-    settings: settings29,
+    settings: settings30,
     startAt: "SiteReady" /* TurbopackReady */,
     managedStyle: "responseTimer",
     cleanupSelectors: [`.${TIMER_BADGE_CLASS}`],
@@ -27983,9 +28158,9 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       durations();
       visCtrl = new AbortController();
       document.addEventListener("visibilitychange", () => {
-        if (!active) return;
+        if (!active2) return;
         if (document.hidden) {
-          clearTimerInterval(active);
+          clearTimerInterval(active2);
         } else {
           tick3();
           startInterval();
@@ -28022,8 +28197,8 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     },
     onSettingsChange() {
       if (!started6) return;
-      if (active) {
-        clearTimerInterval(active);
+      if (active2) {
+        clearTimerInterval(active2);
         tick3();
         startInterval();
       }
@@ -28090,7 +28265,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/settingsFlyout/index.tsx
   var cl18 = classNameFactory("void-sf-");
-  var settings30 = definePluginSettings({
+  var settings31 = definePluginSettings({
     showOpenSettings: {
       type: 3 /* BOOLEAN */,
       description: 'Show "Open Settings" (last used tab).',
@@ -28201,7 +28376,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h(Text2, { size: "xs", color: "secondary", className: cl18("group") }, "Void++"), tabItems(tabs, menu2));
   }
   function SettingsMenu({ onOpen }) {
-    const cfg2 = settings30.use([
+    const cfg2 = settings31.use([
       "showOpenSettings",
       "voidppPosition",
       "plugins",
@@ -28233,7 +28408,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     tags: ["navigation"],
     enabledByDefault: true,
     requiresRestart: true,
-    settings: settings30,
+    settings: settings31,
     start() {
       migratePluginSetting("SettingsFlyout", "voidppPosition", "voidPosition");
     },
@@ -28268,7 +28443,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var MIN_POLL_SEC = 5;
   var MENU_ROOTS = '[role="dialog"], [role="menu"], [role="listbox"]';
   var logger35 = new Logger2("SkillBlocker");
-  var settings31 = definePluginSettings({
+  var settings32 = definePluginSettings({
     blockedSkills: {
       type: 0 /* STRING */,
       description: "Private skill names to hide. Separate names with commas or new lines.",
@@ -28294,19 +28469,19 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var scrubTimer = null;
   var observer4 = null;
   var sweeping = false;
-  var active2 = false;
+  var active3 = false;
   var origFetch3 = null;
   var origXhrOpen3 = null;
   var origXhrSend3 = null;
   var xhrMeta3 = /* @__PURE__ */ new WeakMap();
   function blockedNames() {
-    return settings31.store.blockedSkills.split(/[\n,]/).map((name) => name.trim()).filter(Boolean);
+    return settings32.store.blockedSkills.split(/[\n,]/).map((name) => name.trim()).filter(Boolean);
   }
   function blockedSet() {
     return new Set(blockedNames());
   }
   function pollMs() {
-    const sec = settings31.store.pollInterval;
+    const sec = settings32.store.pollInterval;
     const n2 = typeof sec === "number" && Number.isFinite(sec) ? sec : MIN_POLL_SEC;
     return Math.max(MIN_POLL_SEC, n2) * 1e3;
   }
@@ -28392,11 +28567,11 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       return;
     }
     logger35.info(`Removed ${name}`);
-    if (settings31.store.notify) showToast(`Removed skill ${name}.`, ToastType.SUCCESS);
+    if (settings32.store.notify) showToast(`Removed skill ${name}.`, ToastType.SUCCESS);
     scheduleScrub();
   }
   async function sweep() {
-    if (!active2 || sweeping || !origFetch3 || settings31.store.hideOnly) return;
+    if (!active3 || sweeping || !origFetch3 || settings32.store.hideOnly) return;
     const names = blockedNames();
     if (!names.length) return;
     sweeping = true;
@@ -28424,8 +28599,8 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   }
   function skillBlockerFetch(input, init) {
-    const list2 = active2 && requestMethod(input, init) === "GET" && skillListPath(requestUrl3(input));
-    const write3 = active2 && isSkillWrite(input, init);
+    const list2 = active3 && requestMethod(input, init) === "GET" && skillListPath(requestUrl3(input));
+    const write3 = active3 && isSkillWrite(input, init);
     const promise = origFetch3.call(pageWindow, input, init);
     if (!list2 && !write3) return promise;
     return promise.then((res) => {
@@ -28476,7 +28651,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     };
     XHR.prototype.send = function voidSkillBlockerSend(body) {
       const meta = xhrMeta3.get(this);
-      if (active2 && meta?.method === "GET" && skillListPath(meta.url)) {
+      if (active3 && meta?.method === "GET" && skillListPath(meta.url)) {
         let done = false;
         const apply10 = () => {
           if (done || this.readyState !== 4) return;
@@ -28525,7 +28700,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     best.style.setProperty("display", "none", "important");
   }
   function scrubSkills() {
-    if (!active2) return;
+    if (!active3) return;
     const names = blockedNames();
     if (!names.length) return;
     const doc3 = pageWindow.document;
@@ -28570,14 +28745,14 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   function arm() {
     if (timer3 != null) clearInterval(timer3);
     timer3 = null;
-    if (settings31.store.hideOnly) return;
+    if (settings32.store.hideOnly) return;
     timer3 = setInterval(() => {
       void sweep();
     }, pollMs());
     void sweep();
   }
   function start3() {
-    active2 = true;
+    active3 = true;
     if (!origFetch3) {
       origFetch3 = pageWindow.fetch;
       pageWindow.fetch = skillBlockerFetch;
@@ -28595,7 +28770,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   }
   function stop3() {
-    active2 = false;
+    active3 = false;
     if (timer3 != null) {
       clearInterval(timer3);
       timer3 = null;
@@ -28615,12 +28790,12 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     authors: [Devs.p],
     tags: ["privacy"],
     enabledByDefault: true,
-    settings: settings31,
+    settings: settings32,
     startAt: "SiteReady" /* TurbopackReady */,
     start: start3,
     stop: stop3,
     onSettingsChange() {
-      if (!active2) return;
+      if (!active3) return;
       restoreHiddenSkills();
       arm();
       scheduleScrub();
@@ -28691,13 +28866,13 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return [n2 >> 16 & 255, n2 >> 8 & 255, n2 & 255];
   }
   function ColorRow2() {
-    const { starColor } = settings32.use(["starColor"]);
+    const { starColor } = settings33.use(["starColor"]);
     return /* @__PURE__ */ h(
       ColorSettingRow,
       {
         value: starColor,
         onChange: (v3) => {
-          settings32.store.starColor = v3;
+          settings33.store.starColor = v3;
         },
         title: "Star color",
         description: "Color of the twinkling stars."
@@ -28705,11 +28880,11 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     );
   }
   function StarryBackground() {
-    const { starColor } = settings32.use(["starColor"]);
+    const { starColor } = settings33.use(["starColor"]);
     return /* @__PURE__ */ h("div", { "aria-hidden": true, className: "fixed inset-0 -z-10 pointer-events-none" }, /* @__PURE__ */ h(StarsBackground, { starColor: hexToRgb(starColor) }));
   }
   var WrappedStarry = ErrorBoundary3.wrap(StarryBackground);
-  var settings32 = definePluginSettings({
+  var settings33 = definePluginSettings({
     starColor: {
       type: 6 /* COMPONENT */,
       default: DEFAULT_COLOR,
@@ -28722,7 +28897,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     description: "Adds Grok's native twinkling starry background to the main page.",
     authors: [Devs.Prism],
     tags: ["appearance"],
-    settings: settings32,
+    settings: settings33,
     _StarryBg() {
       return /* @__PURE__ */ h(WrappedStarry, { key: "void-starry-bg" });
     },
@@ -28751,7 +28926,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     projects: "void-streamer-projects",
     conversations: "void-streamer-conversations"
   };
-  var settings33 = definePluginSettings({
+  var settings34 = definePluginSettings({
     sidebarAvatar: {
       type: 3 /* BOOLEAN */,
       description: "Blur your avatar in the sidebar.",
@@ -28796,7 +28971,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   function syncClasses() {
     const { classList } = document.documentElement;
     for (const [key, cls] of Object.entries(CSS_CLASSES)) {
-      classList.toggle(cls, !!settings33.store[key]);
+      classList.toggle(cls, !!settings34.store[key]);
     }
   }
   var streamerMode_default = definePlugin({
@@ -28805,7 +28980,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     description: "Blurs personal information for privacy while streaming.",
     authors: [Devs.Prism],
     tags: ["privacy"],
-    settings: settings33,
+    settings: settings34,
     start: syncClasses,
     onSettingsChange: syncClasses,
     stop() {
@@ -29443,7 +29618,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/usageDisplay/index.tsx
   var logger37 = new Logger2("UsageDisplay");
   var cl19 = classNameFactory("void-ud-");
-  var settings34 = definePluginSettings({
+  var settings35 = definePluginSettings({
     usageStats: {
       type: 3 /* BOOLEAN */,
       description: "Record daily usage. Hover shows today after a delay; click opens history.",
@@ -29553,14 +29728,14 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     SettingsStore.markAsChanged();
   }
   function snapshotToday() {
-    if (!settings34.store.usageStats) return;
+    if (!settings35.store.usageStats) return;
     syncAccount();
     if (!state.userId) return;
     recordSnapshot(
       state.userId,
       state.usage?.weekly.usedPercent ?? null,
       state.usage?.weekly.resetAt ?? null,
-      retainDaysOf(settings34.store.retainDays)
+      retainDaysOf(settings35.store.retainDays)
     );
   }
   async function refresh(reason2 = "manual") {
@@ -29655,7 +29830,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   function ButtonIcon() {
     useExternalStore(store2);
-    const { showPercent } = settings34.use(["showPercent"]);
+    const { showPercent } = settings35.use(["showPercent"]);
     const weekly = state.usage?.weekly;
     const percent = weekly?.usedPercent ?? null;
     const tone = usageTone(percent);
@@ -29691,7 +29866,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   function UsagePanel() {
     useExternalStore(store2);
-    const { usageStats, hoverStatsDelay } = settings34.use(["usageStats", "hoverStatsDelay"]);
+    const { usageStats, hoverStatsDelay } = settings35.use(["usageStats", "hoverStatsDelay"]);
     const delay = hoverDelayOf(hoverStatsDelay);
     const [showToday, setShowToday] = useState3(usageStats && delay <= 0);
     const weekly = state.usage?.weekly;
@@ -29719,13 +29894,13 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: 8, className: cl19("panel") }, showToday && /* @__PURE__ */ h(TodayBlock, { isFree, percent }), /* @__PURE__ */ h(WeekBlock, { isFree, percent, resetAt, loading: state.loading, labeled: showToday }));
   }
   function StatsToggle() {
-    const { usageStats } = settings34.use(["usageStats"]);
+    const { usageStats } = settings35.use(["usageStats"]);
     return /* @__PURE__ */ h(Flex, { alignItems: "center", justifyContent: "space-between", gap: "0.75rem", className: cl19("toggle") }, /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0" }, /* @__PURE__ */ h(Text2, { size: "sm", weight: "medium" }, "Daily usage stats"), /* @__PURE__ */ h(Text2, { size: "xs", color: "muted" }, "Record local daily usage on this device.")), /* @__PURE__ */ h(
       Switch,
       {
         checked: !!usageStats,
         onCheckedChange: (value) => {
-          settings34.store.usageStats = value;
+          settings35.store.usageStats = value;
           store2.notify();
           if (value) void refresh("manual");
         }
@@ -29807,7 +29982,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
           writeDay(
             userId,
             repairWipedReset(rec, dayStart, pre, Date.now()),
-            retainDaysOf(settings34.store.retainDays)
+            retainDaysOf(settings35.store.retainDays)
           );
           store2.notify();
         }
@@ -29831,13 +30006,13 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   function StatsModal({ onClose }) {
     useExternalStore(store2);
-    const { usageStats } = settings34.use(["usageStats"]);
+    const { usageStats } = settings35.use(["usageStats"]);
     const days = usageStats && state.userId ? listDays(state.userId) : [];
     const todayKey = localDateKey(Date.now());
     const bars = days.length ? fillChartDays(days) : [];
     const scale = chartScale(bars);
     const [selected2, setSelected] = useState3(todayKey);
-    const active4 = bars.find((d3) => d3.date === selected2) ?? bars.at(-1) ?? null;
+    const active5 = bars.find((d3) => d3.date === selected2) ?? bars.at(-1) ?? null;
     const chartRef = useRef3(null);
     const bindChart = useCallback2((node2) => {
       const prev = chartRef.current;
@@ -29895,7 +30070,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         onKeyDown: (e3) => {
           if (e3.key !== "ArrowLeft" && e3.key !== "ArrowRight") return;
           e3.preventDefault();
-          const i3 = Math.max(0, bars.findIndex((d3) => d3.date === active4?.date));
+          const i3 = Math.max(0, bars.findIndex((d3) => d3.date === active5?.date));
           const next = bars[clamp(i3 + (e3.key === "ArrowRight" ? 1 : -1), 0, bars.length - 1)];
           if (next) setSelected(next.date);
         }
@@ -29903,7 +30078,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       bars.map((rec) => {
         const delta = dayDelta(rec);
         const empty = delta == null;
-        const on2 = rec.date === active4?.date;
+        const on2 = rec.date === active5?.date;
         const pct = empty || !scale ? 0 : clamp(delta / scale * 100, 0, 100);
         return /* @__PURE__ */ h(
           "div",
@@ -29921,11 +30096,11 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
           /* @__PURE__ */ h("span", { className: cl19("bar-label") }, rec.date === todayKey ? "Today" : formatDayNumber(rec.date))
         );
       })
-    ), active4 != null && /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.35rem", className: cl19("detail") }, /* @__PURE__ */ h(Text2, { size: "sm", weight: "semibold" }, active4.date === todayKey ? "Today" : formatDayLabel(active4.date)), /* @__PURE__ */ h(DayFormula, { rec: active4, today: active4.date === todayKey }), state.userId && /* @__PURE__ */ h(
+    ), active5 != null && /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.35rem", className: cl19("detail") }, /* @__PURE__ */ h(Text2, { size: "sm", weight: "semibold" }, active5.date === todayKey ? "Today" : formatDayLabel(active5.date)), /* @__PURE__ */ h(DayFormula, { rec: active5, today: active5.date === todayKey }), state.userId && /* @__PURE__ */ h(
       RepairReset,
       {
-        rec: active4,
-        prev: bars.find((d3) => d3.date === shiftDateKey(active4.date, -1)) ?? null,
+        rec: active5,
+        prev: bars.find((d3) => d3.date === shiftDateKey(active5.date, -1)) ?? null,
         userId: state.userId
       }
     ))));
@@ -29977,7 +30152,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     tags: ["composer"],
     enabledByDefault: true,
     managedStyle: "usageDisplay",
-    settings: settings34,
+    settings: settings35,
     start() {
       migrateUsageStats();
       try {
@@ -29999,14 +30174,14 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       streamEnd: onStreamEnd8
     },
     onSettingsChange() {
-      if (settings34.store.usageStats) void refresh("manual");
+      if (settings35.store.usageStats) void refresh("manual");
     }
   });
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/userQuotes/index.ts
   var STYLE_NAME10 = "userQuotes";
   var SEL = '[data-testid="user-message"] blockquote:not(.twitter-tweet)';
-  var settings35 = definePluginSettings({
+  var settings36 = definePluginSettings({
     italic: {
       type: 3 /* BOOLEAN */,
       description: "Render quoted lines in italic.",
@@ -30023,8 +30198,8 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       `${SEL}{margin:0!important;border-inline-start-color:var(--fg-secondary)!important;border-inline-start-width:0.25rem!important;border-inline-start-style:solid!important;padding-inline-start:0.75rem!important}`,
       `${SEL}>*{margin-block:0!important}`
     ];
-    if (!settings35.store.italic) rules.push(`${SEL}{font-style:inherit!important}`);
-    if (!settings35.store.quotes) {
+    if (!settings36.store.italic) rules.push(`${SEL}{font-style:inherit!important}`);
+    if (!settings36.store.quotes) {
       rules.push(`${SEL}{quotes:none!important}`);
       rules.push(`${SEL}::before,${SEL}::after,${SEL} p::before,${SEL} p::after{content:none!important}`);
     }
@@ -30037,7 +30212,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     authors: [Devs.p],
     tags: ["messages"],
     enabledByDefault: true,
-    settings: settings35,
+    settings: settings36,
     patches: [
       {
         find: '["###### ",',
@@ -30057,7 +30232,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/widerChat/index.ts
   var STYLE_NAME11 = "widerChat";
-  var settings36 = definePluginSettings({
+  var settings37 = definePluginSettings({
     width: {
       type: 1 /* NUMBER */,
       description: "Maximum chat width in rem.",
@@ -30065,7 +30240,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
   function applyWidth() {
-    const w4 = settings36.store.width;
+    const w4 = settings37.store.width;
     registerStyle(
       STYLE_NAME11,
       `.breakout{--content-max-width:${w4}rem!important}.max-w-breakout{max-width:${w4}rem!important}.max-w-breakout [class*="w-4/5"]{width:100%!important}`
@@ -30077,7 +30252,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     description: "Adjustable chat width for big monitors.",
     authors: [Devs.Prism],
     tags: ["appearance"],
-    settings: settings36,
+    settings: settings37,
     start: applyWidth,
     onSettingsChange: applyWidth,
     stop() {
@@ -30209,6 +30384,10 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return d3;
   }), ((U4) => {
     const d3 = typeof inputHistory_default === "function" ? inputHistory_default(U4) : inputHistory_default;
+    d3.site = "grok";
+    return d3;
+  }), ((U4) => {
+    const d3 = typeof lockLanguage_default === "function" ? lockLanguage_default(U4) : lockLanguage_default;
     d3.site = "grok";
     return d3;
   }), ((U4) => {
@@ -30481,7 +30660,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
 
   // core/lib/settings.js
   var logger39 = new Logger("Settings", "#86efac");
-  var STORAGE_KEY2 = "UserscriptPPSettings";
+  var STORAGE_KEY3 = "UserscriptPPSettings";
   var SITE_STORAGE_KEY = `UserscriptPP:${SCRIPT_ID}:settings`;
   var IDB_NAME = `UserscriptPP:${SCRIPT_ID}`;
   var IDB_STORE = "kv";
@@ -30789,7 +30968,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         data = v22.data;
         adoptV2(v22);
       } else {
-        const raw2 = GM2.get(STORAGE_KEY2);
+        const raw2 = GM2.get(STORAGE_KEY3);
         if (raw2 && typeof raw2.then === "function") {
           asyncOnlyGm = true;
           return false;
@@ -30861,7 +31040,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     let v22 = null, legacy = null;
     try {
       v22 = await awaitMaybe(readV2());
-      if (!v22 && GM2.get) legacy = parseStored(await awaitMaybe(GM2.get(STORAGE_KEY2)));
+      if (!v22 && GM2.get) legacy = parseStored(await awaitMaybe(GM2.get(STORAGE_KEY3)));
     } catch (e3) {
       logger39.debug("从 GM 读取失败", e3);
     }
@@ -30929,8 +31108,8 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
     return !!chosen;
   }
-  var META_KEY = `${STORAGE_KEY2}:meta`;
-  var PART_PREFIX = `${STORAGE_KEY2}:p:`;
+  var META_KEY = `${STORAGE_KEY3}:meta`;
+  var PART_PREFIX = `${STORAGE_KEY3}:p:`;
   var META2 = "$meta";
   var FORMAT = 2;
   var partKey = (part) => part === META2 ? META_KEY : PART_PREFIX + part;
@@ -31290,12 +31469,12 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     const L3 = lockManager();
     if (!L3) return fn2(false);
     let granted = false;
-    const ac3 = typeof AbortController === "function" ? new AbortController() : null;
-    const timer5 = ac3 ? setTimeout(() => {
-      if (!granted) ac3.abort();
+    const ac4 = typeof AbortController === "function" ? new AbortController() : null;
+    const timer5 = ac4 ? setTimeout(() => {
+      if (!granted) ac4.abort();
     }, 3e3) : 0;
     try {
-      return await L3.request(LOCK, ac3 ? { signal: ac3.signal } : {}, async () => {
+      return await L3.request(LOCK, ac4 ? { signal: ac4.signal } : {}, async () => {
         granted = true;
         clearTimeout(timer5);
         return fn2(true);
@@ -34781,7 +34960,7 @@ ${orphaned.join("\n")}`);
   }
   function createScope(name) {
     const list2 = /* @__PURE__ */ new Set();
-    const ac3 = typeof AbortController === "function" ? new AbortController() : null;
+    const ac4 = typeof AbortController === "function" ? new AbortController() : null;
     let disposed = false, suspended = false;
     const live2 = () => !disposed && !suspended;
     const register = (fn2) => {
@@ -34847,7 +35026,7 @@ ${orphaned.join("\n")}`);
     const ctx = {
       plugin: name,
       get signal() {
-        return ac3?.signal;
+        return ac4?.signal;
       },
       get disposed() {
         return disposed;
@@ -34906,7 +35085,7 @@ ${orphaned.join("\n")}`);
       if (disposed) return;
       disposed = true;
       try {
-        ac3?.abort();
+        ac4?.abort();
       } catch {
       }
       const fns = [...list2].reverse();
@@ -35194,13 +35373,13 @@ ${orphaned.join("\n")}`);
     }
   };
   var bootTrackingAvailable = () => storageOk;
-  var active3 = false;
+  var active4 = false;
   var reason = null;
   var previous = {};
   var state2 = {};
   var failedThisBoot = false;
   var healthy = false;
-  var isSafeMode = () => active3;
+  var isSafeMode = () => active4;
   var safeModeReason = () => reason;
   var lastBootInfo = () => ({ lastPlugin: previous.lastPlugin ?? null, failed: previous.failed ?? [] });
   var save = (v3) => {
@@ -35224,17 +35403,17 @@ ${orphaned.join("\n")}`);
     const rapid = previous.pending && now2 - (previous.at || 0) < RAPID_MS;
     const pending4 = rapid ? previous.pending || 0 : 0;
     if (previous.force) {
-      active3 = true;
+      active4 = true;
       reason = "manual";
     } else if (hash) {
-      active3 = true;
+      active4 = true;
       reason = "url";
     } else if (pending4 >= 2) {
-      active3 = true;
+      active4 = true;
       reason = "crash";
     }
-    save({ pending: active3 ? 0 : pending4 + 1, at: now2, lastPlugin: null, failed: [] });
-    if (active3) logger54.warn(`已进入安全模式(${reason}):只启动必需插件`);
+    save({ pending: active4 ? 0 : pending4 + 1, at: now2, lastPlugin: null, failed: [] });
+    if (active4) logger54.warn(`已进入安全模式(${reason}):只启动必需插件`);
   }
   function markBootHealthy(delay = 1e4) {
     const done = () => {
@@ -36095,13 +36274,13 @@ ${orphaned.join("\n")}`);
   var BACKUP_FORMAT = "userscript-pp-settings";
   var clone2 = (v3) => parseStored(serialize(v3)) ?? JSON.parse(serialize(v3));
   function exportSettings({ includeSensitive = false } = {}) {
-    const settings38 = clone2(PlainSettings2);
+    const settings39 = clone2(PlainSettings2);
     if (!includeSensitive) {
-      for (const name of Object.keys(settings38.plugins || {})) {
-        for (const k4 of sensitiveKeys(name)) if (settings38.plugins[name] && k4 in settings38.plugins[name]) delete settings38.plugins[name][k4];
+      for (const name of Object.keys(settings39.plugins || {})) {
+        for (const k4 of sensitiveKeys(name)) if (settings39.plugins[name] && k4 in settings39.plugins[name]) delete settings39.plugins[name][k4];
       }
     }
-    return { format: BACKUP_FORMAT, version: VERSION, exportedAt: (/* @__PURE__ */ new Date()).toISOString(), settings: settings38 };
+    return { format: BACKUP_FORMAT, version: VERSION, exportedAt: (/* @__PURE__ */ new Date()).toISOString(), settings: settings39 };
   }
   async function exportSettingsWithData(opts = {}) {
     const out = exportSettings(opts);
@@ -36115,8 +36294,8 @@ ${orphaned.join("\n")}`);
     } catch {
       throw new Error("This file is not valid JSON.");
     }
-    const settings38 = obj && obj.format === BACKUP_FORMAT ? obj.settings : obj;
-    const data = parseStored(settings38);
+    const settings39 = obj && obj.format === BACKUP_FORMAT ? obj.settings : obj;
+    const data = parseStored(settings39);
     if (!data) throw new Error("No Userscript++ settings found in this file.");
     const names = Object.keys(data.plugins);
     const s3 = data.plugins.Settings || {};
@@ -36186,8 +36365,8 @@ ${orphaned.join("\n")}`);
     }
     return invalid;
   }
-  function previewImport(settings38) {
-    const data = clone2(settings38);
+  function previewImport(settings39) {
+    const data = clone2(settings39);
     const invalid = sanitizeImport(data);
     const turnOn = [], turnOff = [];
     let changed = 0;
@@ -36271,8 +36450,8 @@ ${orphaned.join("\n")}`);
   }
   var lastInvalid = [];
   var lastImportInvalid = () => lastInvalid.slice();
-  async function importSettings(settings38, { data: pluginData } = {}) {
-    const data = clone2(settings38);
+  async function importSettings(settings39, { data: pluginData } = {}) {
+    const data = clone2(settings39);
     data.plugins ??= {};
     lastInvalid = sanitizeImport(data);
     if (lastInvalid.length) logger56.warn(`导入时丢掉了 ${lastInvalid.length} 个不合法的设置项`, lastInvalid);
@@ -36794,14 +36973,14 @@ ${orphaned.join("\n")}`);
     }, children),
     "Button"
   );
-  function IconButton({ icon: Icon, label, onClick: onClick3, active: active4, disabled, className, size = 4 }) {
+  function IconButton({ icon: Icon, label, onClick: onClick3, active: active5, disabled, className, size = 4 }) {
     return h("button", {
       type: "button",
       "aria-label": label,
       title: label,
       onClick: onClick3,
       disabled,
-      className: classes2("uspp-voidpp-btn", "uspp-voidpp-btn-icon", active4 && "uspp-voidpp-active", className)
+      className: classes2("uspp-voidpp-btn", "uspp-voidpp-btn-icon", active5 && "uspp-voidpp-active", className)
     }, h(Icon, { size }));
   }
   var Switch2 = withFallback(
@@ -38513,7 +38692,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
     showToast2(ok === false ? "Couldn't copy diagnostic info." : "Diagnostic info copied.", ok === false ? "ERROR" : "SUCCESS");
     return ok;
   }
-  var settings37 = definePluginSettings2({
+  var settings38 = definePluginSettings2({
     showSiteEntry: {
       type: OptionType2.BOOLEAN,
       default: true,
@@ -38576,7 +38755,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
     authors: ["Userscript++"],
     required: true,
     site: "*",
-    settings: settings37,
+    settings: settings38,
     commands: [
       { id: "uspp.palette", name: "Search commands, plugins and settings", keywords: ["palette", "find"], defaultKey: "Alt+Shift+P", run: () => openPalette() },
       { id: "uspp.settings", name: "Open settings", keywords: ["preferences", "options"], run: () => openSettings() },
@@ -38589,7 +38768,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
     ],
     start() {
       migratePluginSetting2(NAME3, "showSiteEntry", "showMenu");
-      setDebugLogs(settings37.store.debugLogs);
+      setDebugLogs(settings38.store.debugLogs);
       lastImport().catch(() => {
       });
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", afterStart, { once: true });
@@ -39134,7 +39313,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       dispatch(Events.PLUGIN_PIN, { name: p3.name, pinned: !pinned });
     };
     const openConfig = () => openModal2(({ onClose }) => h(PluginModal, { plugin: p3, onClose, onRestartChange: tracker.onSettingRestart }), { modalKey: `uspp-voidpp-plugin-${p3.name}` });
-    const btn = (key, icon, label, onClick3, active4) => h(IconButton, { key, icon, label, onClick: onClick3, active: active4, size: 3.5, className: "uspp-voidpp-card-btn" });
+    const btn = (key, icon, label, onClick3, active5) => h(IconButton, { key, icon, label, onClick: onClick3, active: active5, size: 3.5, className: "uspp-voidpp-card-btn" });
     return h(BaseCard, {
       attrs: { "data-failed": String(failed3), "data-required": String(!!p3.required), "data-uspp-voidpp-plugin": p3.name },
       name: p3.name,

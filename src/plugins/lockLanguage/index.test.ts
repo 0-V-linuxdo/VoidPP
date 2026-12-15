@@ -1,0 +1,38 @@
+/*
+ * Void++, a modification for grok.com
+ * Copyright (c) 2026 Void++ Contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+import { describe, expect, test } from "bun:test";
+
+import { normalizeLang, readCookieLang, shouldTriggerReload } from "./index";
+
+describe("LockLanguage helpers", () => {
+    test("normalizeLang maps zh/en variants and rejects other locales", () => {
+        expect(normalizeLang("zh")).toBe("zh");
+        expect(normalizeLang("zh-CN")).toBe("zh");
+        expect(normalizeLang("zh-Hans")).toBe("zh");
+        expect(normalizeLang("en")).toBe("en");
+        expect(normalizeLang("en-US")).toBe("en");
+        expect(normalizeLang("ja")).toBe("");
+        expect(normalizeLang("")).toBe("");
+        expect(normalizeLang(null)).toBe("");
+    });
+
+    test("readCookieLang extracts i18nextLng cookie value", () => {
+        expect(readCookieLang("foo=1; i18nextLng=zh; bar=2")).toBe("zh");
+        expect(readCookieLang("i18nextLng=en-US")).toBe("en-US");
+        expect(readCookieLang("foo=1; bar=2")).toBe("");
+    });
+
+    test("shouldTriggerReload reloads once on mismatch and respects cooldown guard", () => {
+        const now = 1_000_000;
+        expect(shouldTriggerReload("en", "zh", null, now)).toBe(true);
+        expect(shouldTriggerReload("zh", "zh", null, now)).toBe(false);
+        expect(shouldTriggerReload("", "zh", null, now)).toBe(false);
+        expect(shouldTriggerReload("en", "zh", `zh:${now - 2000}`, now)).toBe(false);
+        expect(shouldTriggerReload("en", "zh", `zh:${now - 15_000}`, now)).toBe(true);
+        expect(shouldTriggerReload("en", "zh", `en:${now - 2000}`, now)).toBe(true);
+    });
+});
