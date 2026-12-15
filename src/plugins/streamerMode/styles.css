@@ -1,23 +1,27 @@
 /* stylelint-disable no-descending-specificity */
 
 /* Sidebar avatar */
-html.void-streamer-sidebar-avatar [data-sidebar="footer"] button[data-state]>div {
+html.void-streamer-sidebar-avatar [data-sidebar="footer"] button[data-state]>div,
+html.void-streamer-sidebar-avatar #app-sidebar footer button[data-account-trigger] img {
     filter: blur(6px);
     transition: filter 0.2s ease;
 }
 
 html.void-streamer-sidebar-avatar [data-sidebar="footer"] button[data-state]:hover>div,
-html.void-streamer-sidebar-avatar .void-sidebar-card:hover button[data-state]>div {
+html.void-streamer-sidebar-avatar .void-sidebar-card:hover button[data-state]>div,
+html.void-streamer-sidebar-avatar #app-sidebar footer button[data-account-trigger]:hover img {
     filter: none;
 }
 
 /* Sidebar username */
-html.void-streamer-sidebar-name .void-sidebar-info {
+html.void-streamer-sidebar-name .void-sidebar-info,
+html.void-streamer-sidebar-name #app-sidebar footer button[data-account-trigger] :has(img) + span {
     filter: blur(6px);
     transition: filter 0.2s ease;
 }
 
-html.void-streamer-sidebar-name .void-sidebar-card:hover .void-sidebar-info {
+html.void-streamer-sidebar-name .void-sidebar-card:hover .void-sidebar-info,
+html.void-streamer-sidebar-name #app-sidebar footer button[data-account-trigger]:hover :has(img) + span {
     filter: none;
 }
 
@@ -31,13 +35,15 @@ html.void-streamer-account-avatar [role="dialog"] .w-12.h-12:hover img {
     filter: none;
 }
 
-/* Account tab username */
-html.void-streamer-account-name [role="dialog"] .p-1.min-w-0.text-sm>.text-sm.font-medium {
+/* Account tab username & Base UI account menu username */
+html.void-streamer-account-name [role="dialog"] .p-1.min-w-0.text-sm>.text-sm.font-medium,
+html.void-streamer-account-name [role="menu"] [role="group"]:first-child:not(:has([role="menuitem"],button,a,input)) span > span:first-child {
     filter: blur(6px);
     transition: filter 0.2s ease;
 }
 
-html.void-streamer-account-name [role="dialog"] .p-1.min-w-0.text-sm:hover>.text-sm.font-medium {
+html.void-streamer-account-name [role="dialog"] .p-1.min-w-0.text-sm:hover>.text-sm.font-medium,
+html.void-streamer-account-name [role="menu"] [role="group"]:first-child:not(:has([role="menuitem"],button,a,input)):hover span > span:first-child {
     filter: none;
 }
 
