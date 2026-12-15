@@ -35,6 +35,18 @@ button:has(.void-ud-icon-only) {
     padding-inline: 0 !important;
 }
 
+form[data-composer]:not(:has([data-query-bar-mode-select])) button:has(.void-ud-trigger) {
+    height: var(--grok-control-height-md, 28px) !important;
+    min-height: var(--grok-control-height-md, 28px) !important;
+    max-height: var(--grok-control-height-md, 28px) !important;
+}
+
+form[data-composer]:not(:has([data-query-bar-mode-select])) button:has(.void-ud-icon-only) {
+    width: var(--grok-control-height-md, 28px) !important;
+    min-width: var(--grok-control-height-md, 28px) !important;
+    max-width: var(--grok-control-height-md, 28px) !important;
+}
+
 button:has(.void-ud-trigger > .void-ud-label) {
     width: auto !important;
     max-width: none !important;
