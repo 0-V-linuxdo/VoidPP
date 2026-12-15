@@ -57,8 +57,7 @@ function apply() {
         + "background-image:none!important;"
         + `border-radius:${RADIUS}!important;`
         + frost
-        + "}"
-        + `form[data-composer][data-composer-layout="inline"]{min-height:calc(var(--grok-control-height-lg) + 2*var(--grok-space-3) + 2px)}`,
+        + "}",
     );
 }
 

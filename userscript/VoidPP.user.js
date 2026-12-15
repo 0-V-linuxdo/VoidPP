@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Void++
 // @namespace    https://github.com/0-V-linuxdo/VoidPP/dev
-// @version      20261215.11
+// @version      20261215.12
 // @description  A modification for grok.com
 // @author       Prism & Void++ Contributors
 // @environment  Development
@@ -979,7 +979,7 @@ try {
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "20261215.11" : "0.0.0";
+  var VERSION = true ? "20261215.12" : "0.0.0";
   var IS_DEV2 = true ? false : false;
   var BUILD_TYPE = IS_DEV2 ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -18688,7 +18688,7 @@ html.void-cms-picked .void-cms-ghost {
     const frameShadow = pct < 100 ? "box-shadow:none!important;" : "";
     registerStyle(
       STYLE_NAME3,
-      `${FRAME}{background:transparent!important;background-image:none!important;${frameShadow}${frameFrost}pointer-events:none!important}${FRAME_KIDS}{pointer-events:auto!important}${BACKDROP}{display:none!important}${SHELL}{pointer-events:auto!important;background-color:hsl(from var(--surface-l1) h s l / ${alpha})!important;background-image:none!important;border-radius:${RADIUS}!important;` + frost + `}form[data-composer][data-composer-layout="inline"]{min-height:calc(var(--grok-control-height-lg) + 2*var(--grok-space-3) + 2px)}`
+      `${FRAME}{background:transparent!important;background-image:none!important;${frameShadow}${frameFrost}pointer-events:none!important}${FRAME_KIDS}{pointer-events:auto!important}${BACKDROP}{display:none!important}${SHELL}{pointer-events:auto!important;background-color:hsl(from var(--surface-l1) h s l / ${alpha})!important;background-image:none!important;border-radius:${RADIUS}!important;` + frost + "}"
     );
   }
   var composerOpacity_default = definePlugin({
