@@ -6,9 +6,9 @@
 
 import "../shared.css";
 
-import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@components";
+import { Button } from "@components";
 import { Cross2Icon } from "@components/icons";
-import { React } from "@turbopack/common/react";
+import { React, useEffect } from "@turbopack/common/react";
 import { classes } from "@utils/css";
 import type { ReactNode } from "react";
 
@@ -22,24 +22,39 @@ export function VoidPPDialogShell({ title, subtitle, onClose, children, size = "
     size?: DialogSize;
     nested?: boolean;
 }) {
+    useEffect(() => {
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key !== "Escape") return;
+            e.preventDefault();
+            e.stopPropagation();
+            onClose();
+        };
+        document.addEventListener("keydown", onKeyDown, true);
+        return () => document.removeEventListener("keydown", onKeyDown, true);
+    }, [onClose]);
+
     return (
-        <Dialog open onOpenChange={v => { if (!v) onClose(); }}>
-            <DialogContent
-                className={classes("void-dialog-content", `void-dialog-content-${size}`)}
-                overlayClassname={nested ? "void-dialog-overlay-nested" : undefined}
-                {...(subtitle ? {} : { "aria-describedby": undefined })}
+        <div
+            role="dialog"
+            aria-modal="true"
+            className={classes("void-dialog-content", `void-dialog-content-${size}`, nested && "void-dialog-nested")}
+            onClick={e => e.stopPropagation()}
+        >
+            <Button
+                variant="tertiary"
+                size="sm"
+                shape="square"
+                aria-label="Close"
+                className="void-dialog-close"
+                onClick={onClose}
             >
-                <DialogClose asChild>
-                    <Button variant="tertiary" size="sm" shape="square" aria-label="Close" className="void-dialog-close">
-                        <Cross2Icon />
-                    </Button>
-                </DialogClose>
-                <DialogHeader className="void-dialog-header">
-                    <DialogTitle>{title}</DialogTitle>
-                    {subtitle && <DialogDescription>{subtitle}</DialogDescription>}
-                </DialogHeader>
-                {children}
-            </DialogContent>
-        </Dialog>
+                <Cross2Icon />
+            </Button>
+            <div className="void-dialog-header">
+                <h2 className="void-dialog-title">{title}</h2>
+                {subtitle && <p className="void-dialog-subtitle">{subtitle}</p>}
+            </div>
+            {children}
+        </div>
     );
 }

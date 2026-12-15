@@ -14,7 +14,23 @@
 }
 
 .void-sel-checkbox {
-    border-color: var(--border-l2) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    padding: 0;
+    border-radius: 0.25rem;
+    border: 1px solid var(--border-l2, rgb(255 255 255 / 0.25)) !important;
+    background: transparent;
+    color: var(--fg-invert, #111);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.void-sel-checkbox[data-state="checked"] {
+    background: var(--fg-primary, #fff);
+    border-color: var(--fg-primary, #fff) !important;
 }
 
 .void-sel-action-bar {

@@ -6,18 +6,8 @@
 
 import "./ConfirmDialog.css";
 
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-	Button,
-} from "@turbopack/common/components";
-import { React } from "@turbopack/common/react";
+import { Button } from "@turbopack/common/components";
+import { React, useEffect } from "@turbopack/common/react";
 import type { ReactNode } from "react";
 
 export interface ConfirmDialogProps {
@@ -32,26 +22,51 @@ export interface ConfirmDialogProps {
 }
 
 export function ConfirmDialog({ open, onOpenChange, title, description, confirmText = "Confirm", cancelText = "Cancel", danger, onConfirm }: ConfirmDialogProps) {
+	useEffect(() => {
+		if (!open) return;
+		const onKeyDown = (e: KeyboardEvent) => {
+			if (e.key !== "Escape") return;
+			e.preventDefault();
+			e.stopPropagation();
+			onOpenChange(false);
+		};
+		document.addEventListener("keydown", onKeyDown, true);
+		return () => document.removeEventListener("keydown", onKeyDown, true);
+	}, [open, onOpenChange]);
+
+	if (!open) return null;
+
 	return (
-		<AlertDialog open={open} onOpenChange={onOpenChange}>
-			<AlertDialogContent className="void-confirm-dialog">
-				<AlertDialogHeader>
-					<AlertDialogTitle>{title}</AlertDialogTitle>
-					<AlertDialogDescription>{description}</AlertDialogDescription>
-				</AlertDialogHeader>
-				<AlertDialogFooter>
-					<AlertDialogCancel asChild>
-						<Button variant="secondary" size="sm">
-							{cancelText}
-						</Button>
-					</AlertDialogCancel>
-					<AlertDialogAction asChild>
-						<Button variant={danger ? "danger" : "primary"} size="sm" onClick={onConfirm}>
-							{confirmText}
-						</Button>
-					</AlertDialogAction>
-				</AlertDialogFooter>
-			</AlertDialogContent>
-		</AlertDialog>
+		<div
+			className="void-confirm-backdrop"
+			onClick={() => onOpenChange(false)}
+		>
+			<div
+				role="alertdialog"
+				aria-modal="true"
+				className="void-confirm-dialog"
+				onClick={e => e.stopPropagation()}
+			>
+				<div className="void-confirm-header">
+					<h2 className="void-confirm-title">{title}</h2>
+					<div className="void-confirm-description">{description}</div>
+				</div>
+				<div className="void-confirm-footer">
+					<Button variant="secondary" size="sm" onClick={() => onOpenChange(false)}>
+						{cancelText}
+					</Button>
+					<Button
+						variant={danger ? "danger" : "primary"}
+						size="sm"
+						onClick={() => {
+							onOpenChange(false);
+							onConfirm();
+						}}
+					>
+						{confirmText}
+					</Button>
+				</div>
+			</div>
+		</div>
 	);
 }

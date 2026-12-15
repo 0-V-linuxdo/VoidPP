@@ -5,13 +5,17 @@
  */
 
 .void-dialog-content {
+    position: relative;
+    pointer-events: auto;
     width: 32rem;
     max-width: calc(100vw - 2rem);
     max-height: calc(100vh - 2rem);
     padding: 1.5rem;
     border-radius: 1rem;
-    border: 1px solid var(--border-l1);
-    background: var(--surface-l1);
+    border: 1px solid var(--border-l1, rgb(255 255 255 / 0.12));
+    background: var(--surface-l1, #1c1c1e);
+    color: var(--fg-primary, inherit);
+    box-shadow: 0 20px 50px rgb(0 0 0 / 0.45);
     display: flex;
     flex-direction: column;
     gap: 1rem;
@@ -43,6 +47,24 @@
 }
 
 .void-dialog-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
     text-align: left;
     padding-right: 2.5rem;
+}
+
+.void-dialog-title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--fg-primary, inherit);
+}
+
+.void-dialog-subtitle {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--fg-secondary, rgb(255 255 255 / 0.65));
 }

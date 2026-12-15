@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Void++
 // @namespace    https://github.com/0-V-linuxdo/VoidPP/dev
-// @version      20261215.5
+// @version      20261215.6
 // @description  A modification for grok.com
 // @author       Prism & Void++ Contributors
 // @environment  Development
@@ -979,7 +979,7 @@ try {
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "20261215.5" : "0.0.0";
+  var VERSION = true ? "20261215.6" : "0.0.0";
   var IS_DEV2 = true ? false : false;
   var BUILD_TYPE = IS_DEV2 ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -1327,8 +1327,8 @@ try {
   var R3 = () => U3.findReact();
   var Fragment2 = Symbol.for("react.fragment");
   function h4(type, props, ...children) {
-    const React13 = R3();
-    return React13.createElement(type === Fragment2 ? React13.Fragment : type, props, ...children);
+    const React15 = R3();
+    return React15.createElement(type === Fragment2 ? React15.Fragment : type, props, ...children);
   }
   var hook2 = (name) => (...args) => R3()[name](...args);
   var useState2 = hook2("useState");
@@ -1344,8 +1344,8 @@ try {
   var EB = null;
   function boundaryClass() {
     if (EB) return EB;
-    const React13 = R3();
-    EB = class UsppGrokBoundary extends React13.Component {
+    const React15 = R3();
+    EB = class UsppGrokBoundary extends React15.Component {
       constructor(props) {
         super(props);
         this.state = { error: null };
@@ -2700,9 +2700,9 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
       legacySettings: true,
       theme: () => document.documentElement.classList.contains("dark") ? "dark" : "light",
       renderer() {
-        const React13 = common.React, client = common.ReactDOMClient, dom = common.ReactDOM;
-        if (!React13 || typeof client?.createRoot !== "function") return null;
-        return { React: React13, createRoot: (el) => client.createRoot(el), createPortal: dom?.createPortal, flushSync: dom?.flushSync ?? ((fn2) => fn2()) };
+        const React15 = common.React, client = common.ReactDOMClient, dom = common.ReactDOM;
+        if (!React15 || typeof client?.createRoot !== "function") return null;
+        return { React: React15, createRoot: (el) => client.createRoot(el), createPortal: dom?.createPortal, flushSync: dom?.flushSync ?? ((fn2) => fn2()) };
       },
       components: (name) => (name === "toast" ? common.Toaster : common[name]) ?? null,
       common,
@@ -3763,10 +3763,10 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
         return api3().PlainSettings.plugins[this.pluginName] ??= {};
       },
       use(keys4) {
-        const React13 = api3().findReact?.() || api3().react;
-        const [, force] = React13.useReducer((x4) => x4 + 1, 0);
+        const React15 = api3().findReact?.() || api3().react;
+        const [, force] = React15.useReducer((x4) => x4 + 1, 0);
         const name = this.pluginName;
-        React13.useEffect(() => {
+        React15.useEffect(() => {
           const prefix = `plugins.${name}.`;
           const fn2 = (_3, path2) => {
             const key = path2.slice(prefix.length).split(".")[0];
@@ -4977,7 +4977,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
   }
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/ConfirmDialog.css
-  registerStyle("ConfirmDialog", ".void-confirm-dialog {\n    width: 100%;\n    max-width: 28rem;\n    padding: 1.5rem;\n    border-radius: 1rem;\n    border: 1px solid var(--border-l1);\n    background: var(--surface-l1);\n    display: flex;\n    flex-direction: column;\n    gap: 1.5rem;\n}\n");
+  registerStyle("ConfirmDialog", ".void-confirm-backdrop {\n    position: fixed;\n    inset: 0;\n    z-index: 2147483500;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    padding: 1rem;\n    background: rgb(0 0 0 / 0.55);\n    pointer-events: auto;\n}\n\n.void-confirm-dialog {\n    width: 100%;\n    max-width: 28rem;\n    padding: 1.5rem;\n    border-radius: 1rem;\n    border: 1px solid var(--border-l1, rgb(255 255 255 / 0.12));\n    background: var(--surface-l1, #1c1c1e);\n    color: var(--fg-primary, inherit);\n    box-shadow: 0 20px 50px rgb(0 0 0 / 0.45);\n    display: flex;\n    flex-direction: column;\n    gap: 1.25rem;\n}\n\n.void-confirm-header {\n    display: flex;\n    flex-direction: column;\n    gap: 0.5rem;\n}\n\n.void-confirm-title {\n    margin: 0;\n    font-size: 1.0625rem;\n    font-weight: 600;\n    line-height: 1.4;\n}\n\n.void-confirm-description {\n    font-size: 0.875rem;\n    line-height: 1.5;\n    color: var(--fg-secondary, rgb(255 255 255 / 0.7));\n}\n\n.void-confirm-footer {\n    display: flex;\n    justify-content: flex-end;\n    gap: 0.5rem;\n}\n");
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/turbopack/common/settingsPrimitives.ts
   var cl2 = classNameFactory("void-settings-");
@@ -5200,7 +5200,10 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     return moduleByDisplayNames('displayName="CardContent"', CARD_PARTS, cardCache);
   }
   function cardPart(name) {
-    return LazyComponent(name, () => cardModule()?.[name] ?? findExportedComponent(name));
+    return LazyComponent(name, () => {
+      const found = cardModule()?.[name] ?? findExportedComponent(name);
+      return isReactElementType2(found) ? found : FallbackCard;
+    });
   }
   var Card = cardPart("Card");
   function componentSource(value) {
@@ -5377,9 +5380,76 @@ ${root2}::-webkit-scrollbar-thumb:hover {
   var Tooltip = tooltipPart("Tooltip");
   var TooltipTrigger = tooltipPart("TooltipTrigger");
   var TooltipContent = tooltipPart("TooltipContent");
-  var Textarea = lazyExport("Textarea");
+  function isReactElementType2(v3) {
+    if (typeof v3 === "function" || typeof v3 === "string") return true;
+    return typeof v3 === "object" && v3 !== null && "$$typeof" in v3;
+  }
+  function lazyExportWithFallback(name, fallback) {
+    return LazyComponent(name, () => {
+      const found = findExportedComponent(name);
+      return isReactElementType2(found) ? found : fallback;
+    });
+  }
+  var FallbackTextarea = ({ className, style, ...rest }) => createElement ? createElement("textarea", {
+    ...rest,
+    className,
+    style: {
+      width: "100%",
+      minHeight: "4.5rem",
+      padding: "0.5rem 0.75rem",
+      borderRadius: "0.5rem",
+      border: "1px solid var(--border-l2, rgb(255 255 255 / 0.16))",
+      background: "var(--surface-l2, rgb(255 255 255 / 0.04))",
+      color: "var(--fg-primary, inherit)",
+      font: "inherit",
+      resize: "vertical",
+      ...style
+    }
+  }) : null;
+  var FallbackBadge = ({ className, style, variant, children, ...rest }) => createElement ? createElement("span", {
+    ...rest,
+    className,
+    style: {
+      display: "inline-flex",
+      alignItems: "center",
+      padding: "0.125rem 0.5rem",
+      borderRadius: "9999px",
+      fontSize: "0.75rem",
+      fontWeight: 500,
+      lineHeight: 1.4,
+      background: variant === "accent" ? "rgb(59 130 246 / 0.2)" : "var(--surface-l2, rgb(255 255 255 / 0.1))",
+      color: "var(--fg-primary, inherit)",
+      ...style
+    }
+  }, children) : null;
+  var FallbackSpinner = ({ className, style, size }) => createElement ? createElement("span", {
+    role: "status",
+    "aria-label": "Loading",
+    className,
+    style: {
+      display: "inline-block",
+      width: size === "sm" ? "0.875rem" : "1.125rem",
+      height: size === "sm" ? "0.875rem" : "1.125rem",
+      borderRadius: "9999px",
+      border: "2px solid currentColor",
+      borderRightColor: "transparent",
+      ...style
+    }
+  }) : null;
+  var FallbackCard = ({ className, style, variant, children, ...rest }) => createElement ? createElement("div", {
+    ...rest,
+    className,
+    style: {
+      padding: "0.75rem 1rem",
+      borderRadius: "0.75rem",
+      border: "1px solid var(--border-l1, rgb(255 255 255 / 0.12))",
+      background: variant === "ghost" ? "var(--surface-l2, rgb(255 255 255 / 0.04))" : "var(--surface-l1, transparent)",
+      ...style
+    }
+  }, children) : null;
+  var Textarea = lazyExportWithFallback("Textarea", FallbackTextarea);
   var Checkbox = lazyExport("Checkbox");
-  var Spinner = lazyExport("Spinner");
+  var Spinner = lazyExportWithFallback("Spinner", FallbackSpinner);
   var popoverLazy = createModuleLazy("Popover", "PopoverContent", "PopoverTrigger");
   var Popover2 = popoverLazy("Popover");
   var PopoverTrigger = popoverLazy("PopoverTrigger");
@@ -5394,7 +5464,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     );
   }
   var ButtonWithPopover = buttonWithPopover;
-  var Badge = lazyExport("Badge");
+  var Badge = lazyExportWithFallback("Badge", FallbackBadge);
   var alertDialogLazy = createModuleLazy("AlertDialog", "AlertDialogContent", "AlertDialogAction");
   var AlertDialog = alertDialogLazy("AlertDialog");
   var AlertDialogContent = alertDialogLazy("AlertDialogContent");
@@ -5408,7 +5478,47 @@ ${root2}::-webkit-scrollbar-thumb:hover {
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/ConfirmDialog.tsx
   function ConfirmDialog({ open: open4, onOpenChange, title, description, confirmText = "Confirm", cancelText = "Cancel", danger, onConfirm }) {
-    return /* @__PURE__ */ h(AlertDialog, { open: open4, onOpenChange }, /* @__PURE__ */ h(AlertDialogContent, { className: "void-confirm-dialog" }, /* @__PURE__ */ h(AlertDialogHeader, null, /* @__PURE__ */ h(AlertDialogTitle, null, title), /* @__PURE__ */ h(AlertDialogDescription, null, description)), /* @__PURE__ */ h(AlertDialogFooter, null, /* @__PURE__ */ h(AlertDialogCancel, { asChild: true }, /* @__PURE__ */ h(Button, { variant: "secondary", size: "sm" }, cancelText)), /* @__PURE__ */ h(AlertDialogAction, { asChild: true }, /* @__PURE__ */ h(Button, { variant: danger ? "danger" : "primary", size: "sm", onClick: onConfirm }, confirmText)))));
+    useEffect3(() => {
+      if (!open4) return;
+      const onKeyDown7 = (e3) => {
+        if (e3.key !== "Escape") return;
+        e3.preventDefault();
+        e3.stopPropagation();
+        onOpenChange(false);
+      };
+      document.addEventListener("keydown", onKeyDown7, true);
+      return () => document.removeEventListener("keydown", onKeyDown7, true);
+    }, [open4, onOpenChange]);
+    if (!open4) return null;
+    return /* @__PURE__ */ h(
+      "div",
+      {
+        className: "void-confirm-backdrop",
+        onClick: () => onOpenChange(false)
+      },
+      /* @__PURE__ */ h(
+        "div",
+        {
+          role: "alertdialog",
+          "aria-modal": "true",
+          className: "void-confirm-dialog",
+          onClick: (e3) => e3.stopPropagation()
+        },
+        /* @__PURE__ */ h("div", { className: "void-confirm-header" }, /* @__PURE__ */ h("h2", { className: "void-confirm-title" }, title), /* @__PURE__ */ h("div", { className: "void-confirm-description" }, description)),
+        /* @__PURE__ */ h("div", { className: "void-confirm-footer" }, /* @__PURE__ */ h(Button, { variant: "secondary", size: "sm", onClick: () => onOpenChange(false) }, cancelText), /* @__PURE__ */ h(
+          Button,
+          {
+            variant: danger ? "danger" : "primary",
+            size: "sm",
+            onClick: () => {
+              onOpenChange(false);
+              onConfirm();
+            }
+          },
+          confirmText
+        ))
+      )
+    );
   }
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/ErrorBoundary.tsx
@@ -5537,7 +5647,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
   }
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/SelectionUI.css
-  registerStyle("SelectionUI", '/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-sel-wrap {\n    display: none;\n    align-items: center;\n}\n\n.void-sel-wrap:has([data-state="checked"]) {\n    display: inline-flex;\n}\n\n.void-sel-checkbox {\n    border-color: var(--border-l2) !important;\n}\n\n.void-sel-action-bar {\n    display: flex;\n    flex-direction: column;\n    gap: 0.5rem;\n    padding: 0.75rem;\n}\n\n.void-sel-count {\n    font-size: 0.75rem;\n    font-weight: 600;\n    color: var(--fg-tertiary);\n}\n\n.void-sel-buttons {\n    display: flex;\n    gap: 0.75rem;\n}\n\n.void-sel-buttons > button {\n    flex: 1;\n}\n');
+  registerStyle("SelectionUI", '/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-sel-wrap {\n    display: none;\n    align-items: center;\n}\n\n.void-sel-wrap:has([data-state="checked"]) {\n    display: inline-flex;\n}\n\n.void-sel-checkbox {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    width: 1rem;\n    height: 1rem;\n    padding: 0;\n    border-radius: 0.25rem;\n    border: 1px solid var(--border-l2, rgb(255 255 255 / 0.25)) !important;\n    background: transparent;\n    color: var(--fg-invert, #111);\n    cursor: pointer;\n    flex-shrink: 0;\n}\n\n.void-sel-checkbox[data-state="checked"] {\n    background: var(--fg-primary, #fff);\n    border-color: var(--fg-primary, #fff) !important;\n}\n\n.void-sel-action-bar {\n    display: flex;\n    flex-direction: column;\n    gap: 0.5rem;\n    padding: 0.75rem;\n}\n\n.void-sel-count {\n    font-size: 0.75rem;\n    font-weight: 600;\n    color: var(--fg-tertiary);\n}\n\n.void-sel-buttons {\n    display: flex;\n    gap: 0.75rem;\n}\n\n.void-sel-buttons > button {\n    flex: 1;\n}\n');
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/utils/react.ts
   function findFiberKey(el) {
@@ -5624,12 +5734,16 @@ ${root2}::-webkit-scrollbar-thumb:hover {
       e3.stopPropagation();
       e3.preventDefault();
     }, className: cl3("wrap") }, /* @__PURE__ */ h(
-      Checkbox,
+      "button",
       {
-        checked,
-        onCheckedChange: () => selection3.toggle(id),
+        type: "button",
+        role: "checkbox",
+        "aria-checked": checked,
+        "data-state": checked ? "checked" : "unchecked",
+        onClick: () => selection3.toggle(id),
         className: cl3("checkbox")
-      }
+      },
+      checked && /* @__PURE__ */ h("svg", { viewBox: "0 0 12 12", width: "10", height: "10", "aria-hidden": "true" }, /* @__PURE__ */ h("path", { d: "M2.2 6.3 4.8 8.9 9.8 3.4", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" }))
     ));
   }
   function SelectionActionBar({ selection: selection3, noun, title, onDelete }) {
@@ -20663,23 +20777,43 @@ html.void-cms-picked .void-cms-ghost {
   }
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/settings/shared.css
-  registerStyle("shared", "/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-dialog-content {\n    width: 32rem;\n    max-width: calc(100vw - 2rem);\n    max-height: calc(100vh - 2rem);\n    padding: 1.5rem;\n    border-radius: 1rem;\n    border: 1px solid var(--border-l1);\n    background: var(--surface-l1);\n    display: flex;\n    flex-direction: column;\n    gap: 1rem;\n    overflow: hidden;\n}\n\n.void-dialog-content-sm {\n    width: 28rem;\n}\n\n.void-dialog-content-md {\n    width: 32rem;\n}\n\n.void-dialog-content-lg {\n    width: 37.5rem;\n    min-height: 26.25rem;\n}\n\n.void-dialog-overlay-nested {\n    background: transparent;\n}\n\n.void-dialog-close {\n    position: absolute;\n    right: 1rem;\n    top: 1rem;\n    z-index: 10;\n}\n\n.void-dialog-header {\n    text-align: left;\n    padding-right: 2.5rem;\n}\n");
+  registerStyle("shared", "/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-dialog-content {\n    position: relative;\n    pointer-events: auto;\n    width: 32rem;\n    max-width: calc(100vw - 2rem);\n    max-height: calc(100vh - 2rem);\n    padding: 1.5rem;\n    border-radius: 1rem;\n    border: 1px solid var(--border-l1, rgb(255 255 255 / 0.12));\n    background: var(--surface-l1, #1c1c1e);\n    color: var(--fg-primary, inherit);\n    box-shadow: 0 20px 50px rgb(0 0 0 / 0.45);\n    display: flex;\n    flex-direction: column;\n    gap: 1rem;\n    overflow: hidden;\n}\n\n.void-dialog-content-sm {\n    width: 28rem;\n}\n\n.void-dialog-content-md {\n    width: 32rem;\n}\n\n.void-dialog-content-lg {\n    width: 37.5rem;\n    min-height: 26.25rem;\n}\n\n.void-dialog-overlay-nested {\n    background: transparent;\n}\n\n.void-dialog-close {\n    position: absolute;\n    right: 1rem;\n    top: 1rem;\n    z-index: 10;\n}\n\n.void-dialog-header {\n    display: flex;\n    flex-direction: column;\n    gap: 0.25rem;\n    text-align: left;\n    padding-right: 2.5rem;\n}\n\n.void-dialog-title {\n    margin: 0;\n    font-size: 1.0625rem;\n    font-weight: 600;\n    line-height: 1.4;\n    color: var(--fg-primary, inherit);\n}\n\n.void-dialog-subtitle {\n    margin: 0;\n    font-size: 0.8125rem;\n    line-height: 1.4;\n    color: var(--fg-secondary, rgb(255 255 255 / 0.65));\n}\n");
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/settings/tabs/VoidPPDialogShell.tsx
   function VoidPPDialogShell({ title, subtitle, onClose, children, size = "md", nested }) {
-    return /* @__PURE__ */ h(Dialog, { open: true, onOpenChange: (v3) => {
-      if (!v3) onClose();
-    } }, /* @__PURE__ */ h(
-      DialogContent,
+    useEffect3(() => {
+      const onKeyDown7 = (e3) => {
+        if (e3.key !== "Escape") return;
+        e3.preventDefault();
+        e3.stopPropagation();
+        onClose();
+      };
+      document.addEventListener("keydown", onKeyDown7, true);
+      return () => document.removeEventListener("keydown", onKeyDown7, true);
+    }, [onClose]);
+    return /* @__PURE__ */ h(
+      "div",
       {
-        className: classes("void-dialog-content", `void-dialog-content-${size}`),
-        overlayClassname: nested ? "void-dialog-overlay-nested" : void 0,
-        ...subtitle ? {} : { "aria-describedby": void 0 }
+        role: "dialog",
+        "aria-modal": "true",
+        className: classes("void-dialog-content", `void-dialog-content-${size}`, nested && "void-dialog-nested"),
+        onClick: (e3) => e3.stopPropagation()
       },
-      /* @__PURE__ */ h(DialogClose, { asChild: true }, /* @__PURE__ */ h(Button, { variant: "tertiary", size: "sm", shape: "square", "aria-label": "Close", className: "void-dialog-close" }, /* @__PURE__ */ h(Cross2Icon, null))),
-      /* @__PURE__ */ h(DialogHeader, { className: "void-dialog-header" }, /* @__PURE__ */ h(DialogTitle, null, title), subtitle && /* @__PURE__ */ h(DialogDescription, null, subtitle)),
+      /* @__PURE__ */ h(
+        Button,
+        {
+          variant: "tertiary",
+          size: "sm",
+          shape: "square",
+          "aria-label": "Close",
+          className: "void-dialog-close",
+          onClick: onClose
+        },
+        /* @__PURE__ */ h(Cross2Icon, null)
+      ),
+      /* @__PURE__ */ h("div", { className: "void-dialog-header" }, /* @__PURE__ */ h("h2", { className: "void-dialog-title" }, title), subtitle && /* @__PURE__ */ h("p", { className: "void-dialog-subtitle" }, subtitle)),
       children
-    ));
+    );
   }
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/inputHistory/index.tsx
@@ -32650,8 +32784,8 @@ ${orphaned.join("\n")}`);
     const Lazy = (props) => {
       const C4 = get();
       if (!C4) return null;
-      const React13 = getReact3();
-      return React13 ? React13.createElement(C4, props) : null;
+      const React15 = getReact3();
+      return React15 ? React15.createElement(C4, props) : null;
     };
     Lazy.displayName = `UsppLazy(${label})`;
     Lazy.$$uspp_voidpp_Resolve = get;
@@ -34666,10 +34800,10 @@ ${orphaned.join("\n")}`);
         return PlainSettings2.plugins[this.pluginName] ??= {};
       },
       use(keys4) {
-        const React13 = getReact();
-        const [, force] = React13.useReducer((x4) => x4 + 1, 0);
+        const React15 = getReact();
+        const [, force] = React15.useReducer((x4) => x4 + 1, 0);
         const name = this.pluginName;
-        React13.useEffect(() => {
+        React15.useEffect(() => {
           const prefix = `plugins.${name}.`;
           const fn2 = (_3, path2) => {
             const key = path2.slice(prefix.length).split(".")[0];

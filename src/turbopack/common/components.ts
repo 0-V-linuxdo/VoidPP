@@ -65,7 +65,7 @@ function readStyledDropdown(mod: Record<string, unknown>): Record<string, Compon
         }
         if (src.includes("__scopeDropdownMenu") || src.includes("__scopeMenu")) continue;
         const fromCall = /name:"(DropdownMenu[A-Za-z]*)",Legacy:/.exec(src)?.[1];
-        const {displayName} = (value as { displayName?: unknown });
+        const { displayName } = (value as { displayName?: unknown });
         const fromName = typeof displayName === "string" && /^DropdownMenu[A-Za-z]*$/.test(displayName)
             && (src.includes("keepLegacy") || src.includes("menu:"))
             ? displayName
@@ -103,7 +103,7 @@ function dropdownModule(): Record<string, ComponentType> | null {
         } catch {}
     }
     legacyDropdown = legacy;
-    const {size} = getModuleCache();
+    const { size } = getModuleCache();
     if (legacy && size === dropdownCacheSize) return legacy;
     dropdownCacheSize = size;
     return null;
@@ -271,7 +271,10 @@ function cardModule(): Record<string, AnyComponent> | null {
 }
 
 function cardPart<P = {}>(name: string): ComponentType<P> {
-    return LazyComponent(name, () => (cardModule()?.[name] ?? findExportedComponent(name)) as AnyComponent | null) as unknown as ComponentType<P>;
+    return LazyComponent(name, () => {
+        const found = cardModule()?.[name] ?? findExportedComponent(name);
+        return isReactElementType(found) ? found : FallbackCard;
+    }) as unknown as ComponentType<P>;
 }
 
 export const Card = cardPart<CardProps>("Card");
@@ -474,9 +477,86 @@ export const Tooltip = tooltipPart<TooltipProps>("Tooltip");
 export const TooltipTrigger = tooltipPart<TooltipTriggerProps>("TooltipTrigger");
 export const TooltipContent = tooltipPart<TooltipContentProps>("TooltipContent");
 
-export const Textarea = lazyExport<TextareaProps>("Textarea");
+function isReactElementType(v: unknown): v is AnyComponent {
+    if (typeof v === "function" || typeof v === "string") return true;
+    return typeof v === "object" && v !== null && "$$typeof" in v;
+}
+
+function lazyExportWithFallback<P = {}>(name: string, fallback: AnyComponent): ComponentType<P> {
+    return LazyComponent(name, () => {
+        const found = findExportedComponent(name);
+        return isReactElementType(found) ? found : fallback;
+    }) as unknown as ComponentType<P>;
+}
+
+const FallbackTextarea: AnyComponent = ({ className, style, ...rest }: Record<string, any>) =>
+    createElement ? createElement("textarea", {
+        ...rest,
+        className,
+        style: {
+            width: "100%",
+            minHeight: "4.5rem",
+            padding: "0.5rem 0.75rem",
+            borderRadius: "0.5rem",
+            border: "1px solid var(--border-l2, rgb(255 255 255 / 0.16))",
+            background: "var(--surface-l2, rgb(255 255 255 / 0.04))",
+            color: "var(--fg-primary, inherit)",
+            font: "inherit",
+            resize: "vertical",
+            ...style,
+        },
+    }) : null;
+
+const FallbackBadge: AnyComponent = ({ className, style, variant, children, ...rest }: Record<string, any>) =>
+    createElement ? createElement("span", {
+        ...rest,
+        className,
+        style: {
+            display: "inline-flex",
+            alignItems: "center",
+            padding: "0.125rem 0.5rem",
+            borderRadius: "9999px",
+            fontSize: "0.75rem",
+            fontWeight: 500,
+            lineHeight: 1.4,
+            background: variant === "accent" ? "rgb(59 130 246 / 0.2)" : "var(--surface-l2, rgb(255 255 255 / 0.1))",
+            color: "var(--fg-primary, inherit)",
+            ...style,
+        },
+    }, children) : null;
+
+const FallbackSpinner: AnyComponent = ({ className, style, size }: Record<string, any>) =>
+    createElement ? createElement("span", {
+        role: "status",
+        "aria-label": "Loading",
+        className,
+        style: {
+            display: "inline-block",
+            width: size === "sm" ? "0.875rem" : "1.125rem",
+            height: size === "sm" ? "0.875rem" : "1.125rem",
+            borderRadius: "9999px",
+            border: "2px solid currentColor",
+            borderRightColor: "transparent",
+            ...style,
+        },
+    }) : null;
+
+const FallbackCard: AnyComponent = ({ className, style, variant, children, ...rest }: Record<string, any>) =>
+    createElement ? createElement("div", {
+        ...rest,
+        className,
+        style: {
+            padding: "0.75rem 1rem",
+            borderRadius: "0.75rem",
+            border: "1px solid var(--border-l1, rgb(255 255 255 / 0.12))",
+            background: variant === "ghost" ? "var(--surface-l2, rgb(255 255 255 / 0.04))" : "var(--surface-l1, transparent)",
+            ...style,
+        },
+    }, children) : null;
+
+export const Textarea = lazyExportWithFallback<TextareaProps>("Textarea", FallbackTextarea);
 export const Checkbox = lazyExport<CheckboxProps>("Checkbox");
-export const Spinner = lazyExport<SpinnerProps>("Spinner");
+export const Spinner = lazyExportWithFallback<SpinnerProps>("Spinner", FallbackSpinner);
 
 const popoverLazy = createModuleLazy("Popover", "PopoverContent", "PopoverTrigger");
 const Popover = popoverLazy<PopoverProps>("Popover");
@@ -495,7 +575,7 @@ function buttonWithPopover({ popoverContent, popoverProps, popoverContentProps, 
 
 export const ButtonWithPopover = buttonWithPopover as ComponentType<ButtonWithPopoverProps>;
 
-export const Badge = lazyExport<BadgeProps>("Badge");
+export const Badge = lazyExportWithFallback<BadgeProps>("Badge", FallbackBadge);
 
 const alertDialogLazy = createModuleLazy("AlertDialog", "AlertDialogContent", "AlertDialogAction");
 export const AlertDialog = alertDialogLazy<AlertDialogProps>("AlertDialog");

@@ -6,7 +6,7 @@
 
 import "./SelectionUI.css";
 
-import { Button, Checkbox, ConfirmDialog } from "@components";
+import { Button, ConfirmDialog } from "@components";
 import { Fragment, React, useState } from "@turbopack/common/react";
 import { classNameFactory } from "@utils/css";
 import type { SelectionStore } from "@utils/misc";
@@ -20,11 +20,20 @@ export function SelectionCheckbox({ selection, id }: { selection: SelectionStore
 
     return (
         <div onClick={e => { e.stopPropagation(); e.preventDefault(); }} className={cl("wrap")}>
-            <Checkbox
-                checked={checked}
-                onCheckedChange={() => selection.toggle(id)}
+            <button
+                type="button"
+                role="checkbox"
+                aria-checked={checked}
+                data-state={checked ? "checked" : "unchecked"}
+                onClick={() => selection.toggle(id)}
                 className={cl("checkbox")}
-            />
+            >
+                {checked && (
+                    <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+                        <path d="M2.2 6.3 4.8 8.9 9.8 3.4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                )}
+            </button>
         </div>
     );
 }
