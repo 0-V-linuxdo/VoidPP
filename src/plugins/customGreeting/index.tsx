@@ -738,7 +738,7 @@ export default definePlugin({
             },
         },
         {
-            find: "desktop-shell.home.greeting-explore",
+            find: ["What should we explore?", "showingAlternate"],
             all: true,
             replacement: {
                 match: /\(0,(\i)\.jsx\)\((\i),\{alternate:(\i),current:(\i),showingAlternate:(\i)\}\)/,
