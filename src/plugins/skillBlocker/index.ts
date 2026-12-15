@@ -268,6 +268,17 @@ function unhookXhr() {
     origXhrSend = null;
 }
 
+const UNSAFE_HIDE_ANCESTOR = 'form, [data-composer], [contenteditable="true"], [role="menu"], [role="listbox"], [role="dialog"], [role="tablist"], [role="tabpanel"], main, nav, ul, ol';
+const UNSAFE_HIDE_DESCENDANT = 'form, [data-composer], [contenteditable="true"], [role="tablist"]';
+const ITEM_BOUNDARY = '[role="menuitem"], [role="option"], [role="listitem"], li';
+
+export function isUnsafeSkillHideContainer(node: Element, hasCandidate: boolean): boolean {
+    if (node.matches(UNSAFE_HIDE_ANCESTOR)) return true;
+    if (node.querySelector(UNSAFE_HIDE_DESCENDANT)) return true;
+    if (hasCandidate && node.querySelectorAll(ITEM_BOUNDARY).length > 1) return true;
+    return false;
+}
+
 function hideCard(text: Text, root: Element, names: string[]) {
     let node = text.parentElement;
     let best: HTMLElement | null = null;
@@ -277,6 +288,7 @@ function hideCard(text: Text, root: Element, names: string[]) {
         if (!names.some(name => content.includes(name))) break;
         const role = node.getAttribute("role");
         if (role === "tab" || role === "tablist") break;
+        if (isUnsafeSkillHideContainer(node, best !== null)) break;
         if (node instanceof HTMLElement) best = node;
         if (role === "menuitem" || role === "option" || role === "listitem" || node.tagName === "LI" || node.tagName === "BUTTON") break;
         node = node.parentElement;

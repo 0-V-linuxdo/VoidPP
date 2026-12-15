@@ -15,12 +15,12 @@ const STYLE_NAME = "noSidebarIdentity";
 const FOOTER = '[data-sidebar="footer"], #app-sidebar footer';
 const STACK = `${FOOTER} button[data-slot="button"] div.flex.flex-col.items-start.min-w-0.text-left`;
 const TEXT_WRAP = `${FOOTER} button[data-slot="button"]>div.min-w-0.flex-1.overflow-hidden,${FOOTER} button[data-state]>div.min-w-0.flex-1.overflow-hidden`;
-const ACCOUNT_BTN = '#app-sidebar footer button[data-account-trigger]';
+const ACCOUNT_BTN = "#app-sidebar footer button[data-account-trigger]";
 const ACCOUNT_CLUSTER = `${ACCOUNT_BTN} > span`;
 const ACCOUNT_NAME = `${ACCOUNT_BTN} :has(> img) + span`;
 const MENU_EMAIL = '[role="menu"] [class*="max-w-[400px]"].truncate';
 // The label (and the group that only wraps it) keeps pt-2/pb-1 after the span is display:none.
-const MENU_EMAIL_LABEL = '[role="menu"] :has(> [class*="max-w-[400px]"].truncate)';
+export const MENU_EMAIL_LABEL = '[role="menu"] :has(> [class*="max-w-[400px]"].truncate:only-child):not(:has([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"]))';
 const MENU_EMAIL_ROW = '[role="menu"] > :has([class*="max-w-[400px]"].truncate):not(:has([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"]))';
 const MENU_IDENTITY_GROUP = '[role="menu"] [role="group"]:not(:has([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"]))';
 // Desktop Base UI menu: identity is a [role=group] with no menuitems. Email is the

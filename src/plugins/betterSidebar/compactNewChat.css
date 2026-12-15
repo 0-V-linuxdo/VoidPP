@@ -71,7 +71,7 @@
     border: 0;
 }
 
-#app-sidebar div:has(> button:is([aria-keyshortcuts="Meta+J"], [aria-keyshortcuts="Control+J"])) {
+#app-sidebar div:has(> button:is([aria-keyshortcuts="Meta+J"], [aria-keyshortcuts="Control+J"]):only-child) {
     position: relative !important;
     height: 0 !important;
     min-height: 0 !important;

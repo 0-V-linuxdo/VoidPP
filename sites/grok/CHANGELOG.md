@@ -1,3 +1,7 @@
+## 20261215.2
+
+- Declutter & Safety: Follow-up full-codebase audit for unguarded ancestor-hiding/collapsing rules. Guard `NoSidebarIdentity` `MENU_EMAIL_LABEL` with `:only-child` and `:not(:has([role="menuitem"],...))`, guard `BetterSidebar` `compactNewChat` parent `height: 0` and `CustomSidebarIdentity` avatar wrapper `:has(> img)` rules with `:only-child`, and stop `SkillBlocker` `hideCard()` from climbing into shared list, tablist, dialog, or composer containers.
+
 ## 20261215.1
 
 - Typing: Typing on the New Chat page caused the composer to flash hidden (`0×0`), lose focus to `<body>`, and drop/scramble characters every ~60ms. `NoComposerSuggestions` used an unguarded `div:has(> [data-slot="composer-suggestions"])` rule that matched the composer's own parent `<div>` as soon as Grok mounted autocomplete suggestions alongside `<form data-composer>`. Restrict parent-wrapper hiding to `:only-child` and exclude composer containers (`:not(:has(form, [data-composer], [contenteditable="true"]))`), and apply the same `:only-child` / container guard to `NoDictation`, `NoGrokBot`, and `NoMergeSubscription`.
