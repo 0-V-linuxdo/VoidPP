@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Void++
 // @namespace    https://github.com/0-V-linuxdo/VoidPP/dev
-// @version      20261215.7
+// @version      20261215.8
 // @description  A modification for grok.com
 // @author       Prism & Void++ Contributors
 // @environment  Development
@@ -979,7 +979,7 @@ try {
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "20261215.7" : "0.0.0";
+  var VERSION = true ? "20261215.8" : "0.0.0";
   var IS_DEV2 = true ? false : false;
   var BUILD_TYPE = IS_DEV2 ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -4980,7 +4980,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
   registerStyle("ConfirmDialog", ".void-confirm-backdrop,\n.void-confirm-backdrop * {\n    box-sizing: border-box;\n}\n\n.void-confirm-backdrop {\n    position: fixed;\n    inset: 0;\n    z-index: 2147483500;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    padding: 1rem;\n    background: rgb(0 0 0 / 0.55);\n    pointer-events: auto;\n}\n\n.void-confirm-dialog {\n    width: 100%;\n    max-width: 28rem;\n    padding: 1.5rem;\n    border-radius: 1rem;\n    border: 1px solid var(--border-l1, rgb(255 255 255 / 0.12));\n    background: var(--surface-l1, #1c1c1e);\n    color: var(--fg-primary, inherit);\n    box-shadow: 0 20px 50px rgb(0 0 0 / 0.45);\n    display: flex;\n    flex-direction: column;\n    gap: 1.25rem;\n}\n\n.void-confirm-header {\n    display: flex;\n    flex-direction: column;\n    gap: 0.5rem;\n}\n\n.void-confirm-title {\n    margin: 0;\n    font-size: 1.0625rem;\n    font-weight: 600;\n    line-height: 1.4;\n}\n\n.void-confirm-description {\n    font-size: 0.875rem;\n    line-height: 1.5;\n    color: var(--fg-secondary, rgb(255 255 255 / 0.7));\n}\n\n.void-confirm-footer {\n    display: flex;\n    justify-content: flex-end;\n    gap: 0.5rem;\n}\n");
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/turbopack/common/fallbackControls.css
-  registerStyle("fallbackControls", '/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-btn {\n    box-sizing: border-box;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 0.375rem;\n    margin: 0;\n    padding: 0 0.75rem;\n    height: 2.25rem;\n    border-radius: 0.5rem;\n    border: 1px solid transparent;\n    background: transparent;\n    color: var(--fg-primary, inherit);\n    font-family: inherit;\n    font-size: 0.875rem;\n    font-weight: 500;\n    line-height: 1;\n    white-space: nowrap;\n    cursor: pointer;\n    user-select: none;\n    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, opacity 120ms ease;\n}\n\n.void-btn:focus-visible {\n    outline: 2px solid var(--fg-primary, currentcolor);\n    outline-offset: 2px;\n}\n\n.void-btn:disabled {\n    opacity: 0.45;\n    cursor: not-allowed;\n    pointer-events: none;\n}\n\n.void-btn-primary {\n    background: var(--fg-primary, #f5f5f5);\n    color: var(--surface-l1, #181716);\n}\n\n.void-btn-primary:hover {\n    opacity: 0.88;\n}\n\n.void-btn-secondary {\n    background: var(--surface-l2, rgb(255 255 255 / 0.08));\n    border-color: var(--border-l2, rgb(255 255 255 / 0.14));\n    color: var(--fg-primary, inherit);\n}\n\n.void-btn-secondary:hover {\n    background: var(--surface-l3, rgb(255 255 255 / 0.14));\n}\n\n.void-btn-tertiary,\n.void-btn-ghost {\n    background: transparent;\n    color: var(--fg-secondary, rgb(255 255 255 / 0.72));\n}\n\n.void-btn-tertiary:hover,\n.void-btn-ghost:hover {\n    background: var(--surface-l2, rgb(255 255 255 / 0.08));\n    color: var(--fg-primary, inherit);\n}\n\n.void-btn-danger,\n.void-btn-destructive {\n    background: var(--fg-danger, #ef4444);\n    color: #fff;\n}\n\n.void-btn-danger:hover,\n.void-btn-destructive:hover {\n    opacity: 0.88;\n}\n\n.void-btn-sm {\n    height: 2rem;\n    padding: 0 0.625rem;\n    font-size: 0.8125rem;\n}\n\n.void-btn-lg {\n    height: 2.5rem;\n    padding: 0 1rem;\n    font-size: 0.9375rem;\n}\n\n.void-btn-xl {\n    height: 2.25rem;\n    padding: 0 0.75rem;\n}\n\n.void-btn-square {\n    width: 2rem;\n    height: 2rem;\n    padding: 0;\n    border-radius: 0.5rem;\n}\n\n.void-btn-circle {\n    width: 2rem;\n    height: 2rem;\n    padding: 0;\n    border-radius: 9999px;\n}\n\n.void-switch {\n    box-sizing: border-box;\n    position: relative;\n    display: inline-flex;\n    align-items: center;\n    flex-shrink: 0;\n    width: 2.25rem;\n    height: 1.25rem;\n    padding: 2px;\n    margin: 0;\n    border: 1px solid var(--border-l2, rgb(255 255 255 / 0.16));\n    border-radius: 9999px;\n    background: var(--surface-l2, rgb(255 255 255 / 0.14));\n    cursor: pointer;\n    transition: background-color 150ms ease, border-color 150ms ease;\n}\n\n.void-switch[data-state="checked"] {\n    background: var(--fg-primary, #f5f5f5);\n    border-color: var(--fg-primary, #f5f5f5);\n}\n\n.void-switch:focus-visible {\n    outline: 2px solid var(--fg-primary, currentcolor);\n    outline-offset: 2px;\n}\n\n.void-switch:disabled {\n    opacity: 0.45;\n    cursor: not-allowed;\n}\n\n.void-switch-thumb {\n    box-sizing: border-box;\n    display: block;\n    width: 0.875rem;\n    height: 0.875rem;\n    border-radius: 9999px;\n    background: var(--fg-primary, #f5f5f5);\n    transform: translateX(0);\n    transition: transform 150ms ease, background-color 150ms ease;\n}\n\n.void-switch[data-state="checked"] .void-switch-thumb {\n    background: var(--surface-l1, #181716);\n    transform: translateX(1rem);\n}\n\n.void-native-input {\n    box-sizing: border-box;\n    height: 2rem;\n    padding: 0 0.625rem;\n    border-radius: 0.5rem;\n    border: 1px solid var(--border-l2, rgb(255 255 255 / 0.16));\n    background: var(--surface-l2, rgb(255 255 255 / 0.06));\n    color: var(--fg-primary, inherit);\n    font-family: inherit;\n    font-size: 0.875rem;\n    line-height: 1.25;\n    outline: none;\n    transition: border-color 120ms ease, background-color 120ms ease;\n}\n\n.void-native-input:focus {\n    border-color: var(--fg-primary, rgb(255 255 255 / 0.45));\n}\n\n.void-native-input::placeholder {\n    color: var(--fg-secondary, rgb(255 255 255 / 0.5));\n}\n\n.void-select {\n    position: relative;\n    display: inline-flex;\n    align-items: center;\n}\n\n.void-select-trigger {\n    box-sizing: border-box;\n    display: inline-flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.5rem;\n    min-width: 7rem;\n    height: 2rem;\n    padding: 0 0.625rem;\n    border-radius: 0.5rem;\n    border: 1px solid var(--border-l2, rgb(255 255 255 / 0.16));\n    background: var(--surface-l2, rgb(255 255 255 / 0.06));\n    color: var(--fg-primary, inherit);\n    font-family: inherit;\n    font-size: 0.8125rem;\n    cursor: pointer;\n}\n\n.void-select-trigger:hover {\n    background: var(--surface-l3, rgb(255 255 255 / 0.12));\n}\n\n.void-select-content {\n    box-sizing: border-box;\n    position: absolute;\n    top: calc(100% + 4px);\n    left: 0;\n    z-index: 2147483600;\n    min-width: 100%;\n    max-height: 16rem;\n    overflow-y: auto;\n    padding: 0.25rem;\n    border-radius: 0.625rem;\n    border: 1px solid var(--border-l2, rgb(255 255 255 / 0.16));\n    background: var(--surface-l1, #1c1c1e);\n    color: var(--fg-primary, inherit);\n    box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);\n    display: flex;\n    flex-direction: column;\n    gap: 2px;\n}\n\n.void-select-item {\n    box-sizing: border-box;\n    display: flex;\n    align-items: center;\n    width: 100%;\n    padding: 0.375rem 0.625rem;\n    border: 0;\n    border-radius: 0.375rem;\n    background: transparent;\n    color: inherit;\n    font-family: inherit;\n    font-size: 0.8125rem;\n    text-align: left;\n    white-space: nowrap;\n    cursor: pointer;\n}\n\n.void-select-item:hover,\n.void-select-item[data-selected="true"] {\n    background: var(--surface-l2, rgb(255 255 255 / 0.1));\n}\n');
+  registerStyle("fallbackControls", '/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-btn {\n    box-sizing: border-box;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 0.375rem;\n    margin: 0;\n    padding: 0 0.75rem;\n    height: 2.25rem;\n    border-radius: 0.5rem;\n    border: 1px solid transparent;\n    background: transparent;\n    color: var(--fg-primary, inherit);\n    font-family: inherit;\n    font-size: 0.875rem;\n    font-weight: 500;\n    line-height: 1;\n    white-space: nowrap;\n    cursor: pointer;\n    user-select: none;\n    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, opacity 120ms ease;\n}\n\n.void-btn:focus-visible {\n    outline: 2px solid var(--fg-primary, currentcolor);\n    outline-offset: 2px;\n}\n\n.void-btn:disabled {\n    opacity: 0.45;\n    cursor: not-allowed;\n    pointer-events: none;\n}\n\n.void-btn-primary {\n    background: var(--fg-primary, #f5f5f5);\n    color: var(--surface-l1, #181716);\n}\n\n.void-btn-primary:hover {\n    opacity: 0.88;\n}\n\n.void-btn-secondary {\n    background: var(--surface-l2, rgb(255 255 255 / 0.08));\n    border-color: var(--border-l2, rgb(255 255 255 / 0.14));\n    color: var(--fg-primary, inherit);\n}\n\n.void-btn-secondary:hover {\n    background: var(--surface-l3, rgb(255 255 255 / 0.14));\n}\n\n.void-btn-tertiary,\n.void-btn-ghost {\n    background: transparent;\n    color: var(--fg-secondary, rgb(255 255 255 / 0.72));\n}\n\n.void-btn-tertiary:hover,\n.void-btn-ghost:hover {\n    background: var(--surface-l2, rgb(255 255 255 / 0.08));\n    color: var(--fg-primary, inherit);\n}\n\n.void-btn-danger,\n.void-btn-destructive {\n    background: var(--fg-danger, #ef4444);\n    color: #fff;\n}\n\n.void-btn-danger:hover,\n.void-btn-destructive:hover {\n    opacity: 0.88;\n}\n\n.void-btn-xs {\n    height: 1.625rem;\n    padding: 0 0.5rem;\n    font-size: 0.75rem;\n}\n\n.void-btn-sm {\n    height: 2rem;\n    padding: 0 0.625rem;\n    font-size: 0.8125rem;\n}\n\n.void-btn-lg {\n    height: 2.5rem;\n    padding: 0 1rem;\n    font-size: 0.9375rem;\n}\n\n.void-btn-xl {\n    height: 2.25rem;\n    padding: 0 0.75rem;\n}\n\n.void-btn-square {\n    width: 2rem;\n    height: 2rem;\n    padding: 0;\n    border-radius: 0.5rem;\n}\n\n.void-btn-xs.void-btn-square {\n    width: 1.625rem;\n    height: 1.625rem;\n}\n\n.void-btn svg {\n    flex-shrink: 0;\n}\n\n.void-btn-circle {\n    width: 2rem;\n    height: 2rem;\n    padding: 0;\n    border-radius: 9999px;\n}\n\n.void-switch {\n    box-sizing: border-box;\n    position: relative;\n    display: inline-flex;\n    align-items: center;\n    flex-shrink: 0;\n    width: 2.25rem;\n    height: 1.25rem;\n    padding: 2px;\n    margin: 0;\n    border: 1px solid var(--border-l2, rgb(255 255 255 / 0.16));\n    border-radius: 9999px;\n    background: var(--surface-l2, rgb(255 255 255 / 0.14));\n    cursor: pointer;\n    transition: background-color 150ms ease, border-color 150ms ease;\n}\n\n.void-switch[data-state="checked"] {\n    background: var(--fg-primary, #f5f5f5);\n    border-color: var(--fg-primary, #f5f5f5);\n}\n\n.void-switch:focus-visible {\n    outline: 2px solid var(--fg-primary, currentcolor);\n    outline-offset: 2px;\n}\n\n.void-switch:disabled {\n    opacity: 0.45;\n    cursor: not-allowed;\n}\n\n.void-switch-thumb {\n    box-sizing: border-box;\n    display: block;\n    width: 0.875rem;\n    height: 0.875rem;\n    border-radius: 9999px;\n    background: var(--fg-primary, #f5f5f5);\n    transform: translateX(0);\n    transition: transform 150ms ease, background-color 150ms ease;\n}\n\n.void-switch[data-state="checked"] .void-switch-thumb {\n    background: var(--surface-l1, #181716);\n    transform: translateX(1rem);\n}\n\n.void-native-input {\n    box-sizing: border-box;\n    height: 2rem;\n    padding: 0 0.625rem;\n    border-radius: 0.5rem;\n    border: 1px solid var(--border-l2, rgb(255 255 255 / 0.16));\n    background: var(--surface-l2, rgb(255 255 255 / 0.06));\n    color: var(--fg-primary, inherit);\n    font-family: inherit;\n    font-size: 0.875rem;\n    line-height: 1.25;\n    outline: none;\n    transition: border-color 120ms ease, background-color 120ms ease;\n}\n\n.void-native-input:focus {\n    border-color: var(--fg-primary, rgb(255 255 255 / 0.45));\n}\n\n.void-native-input::placeholder {\n    color: var(--fg-secondary, rgb(255 255 255 / 0.5));\n}\n\n.void-select {\n    position: relative;\n    display: inline-flex;\n    align-items: center;\n}\n\n.void-select-trigger {\n    box-sizing: border-box;\n    display: inline-flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.5rem;\n    min-width: 7rem;\n    height: 2rem;\n    padding: 0 0.625rem;\n    border-radius: 0.5rem;\n    border: 1px solid var(--border-l2, rgb(255 255 255 / 0.16));\n    background: var(--surface-l2, rgb(255 255 255 / 0.06));\n    color: var(--fg-primary, inherit);\n    font-family: inherit;\n    font-size: 0.8125rem;\n    cursor: pointer;\n}\n\n.void-select-trigger:hover {\n    background: var(--surface-l3, rgb(255 255 255 / 0.12));\n}\n\n.void-select-content {\n    box-sizing: border-box;\n    position: absolute;\n    top: calc(100% + 4px);\n    left: 0;\n    z-index: 2147483600;\n    min-width: 100%;\n    max-height: 16rem;\n    overflow-y: auto;\n    padding: 0.25rem;\n    border-radius: 0.625rem;\n    border: 1px solid var(--border-l2, rgb(255 255 255 / 0.16));\n    background: var(--surface-l1, #1c1c1e);\n    color: var(--fg-primary, inherit);\n    box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);\n    display: flex;\n    flex-direction: column;\n    gap: 2px;\n}\n\n.void-select-item {\n    box-sizing: border-box;\n    display: flex;\n    align-items: center;\n    width: 100%;\n    padding: 0.375rem 0.625rem;\n    border: 0;\n    border-radius: 0.375rem;\n    background: transparent;\n    color: inherit;\n    font-family: inherit;\n    font-size: 0.8125rem;\n    text-align: left;\n    white-space: nowrap;\n    cursor: pointer;\n}\n\n.void-select-item:hover,\n.void-select-item[data-selected="true"] {\n    background: var(--surface-l2, rgb(255 255 255 / 0.1));\n}\n\n.void-settings-row {\n    box-sizing: border-box;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.75rem;\n    width: 100%;\n    padding: 0.25rem 0;\n}\n\n.void-settings-row-body {\n    display: flex;\n    flex-direction: column;\n    gap: 0.125rem;\n    min-width: 0;\n    flex: 1;\n}\n\n.void-settings-title {\n    font-size: 0.875rem;\n    font-weight: 500;\n    line-height: 1.4;\n    color: var(--fg-primary, inherit);\n}\n\n.void-settings-description {\n    font-size: 0.75rem;\n    font-weight: 400;\n    line-height: 1.35;\n    color: var(--fg-secondary, rgb(255 255 255 / 0.65));\n}\n\n.void-checkbox {\n    box-sizing: border-box;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    width: 1rem;\n    height: 1rem;\n    padding: 0;\n    border-radius: 0.25rem;\n    border: 1.5px solid var(--border-l2, rgb(255 255 255 / 0.35));\n    background: transparent;\n    color: var(--surface-l1, #181716);\n    cursor: pointer;\n    flex-shrink: 0;\n    transition: background-color 120ms ease, border-color 120ms ease;\n}\n\n.void-checkbox[data-state="checked"] {\n    background: var(--fg-primary, #f5f5f5);\n    border-color: var(--fg-primary, #f5f5f5);\n}\n\n.void-checkbox:disabled {\n    opacity: 0.45;\n    cursor: not-allowed;\n}\n\n.void-tooltip-wrap,\n.void-popover-wrap {\n    position: relative;\n    display: inline-flex;\n    align-items: center;\n}\n\n.void-tooltip-content,\n.void-popover-content {\n    box-sizing: border-box;\n    position: absolute;\n    z-index: 2147483600;\n    padding: 0.5rem 0.625rem;\n    border-radius: 0.625rem;\n    border: 1px solid var(--border-l2, rgb(255 255 255 / 0.14));\n    background: var(--surface-l1, #1c1c1e);\n    color: var(--fg-primary, inherit);\n    box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);\n    font-size: 0.75rem;\n    line-height: 1.4;\n    width: max-content;\n    max-width: min(20rem, calc(100vw - 2rem));\n}\n\n.void-tooltip-content {\n    pointer-events: none;\n}\n\n.void-tooltip-content[data-side="bottom"],\n.void-popover-content[data-side="bottom"] {\n    top: calc(100% + 6px);\n    left: 50%;\n    transform: translateX(-50%);\n}\n\n.void-tooltip-content[data-side="bottom"][data-align="end"],\n.void-popover-content[data-side="bottom"][data-align="end"] {\n    left: auto;\n    right: 0;\n    transform: none;\n}\n\n.void-tooltip-content[data-side="top"],\n.void-popover-content[data-side="top"] {\n    bottom: calc(100% + 6px);\n    left: 50%;\n    transform: translateX(-50%);\n}\n\n/* Minimal Shadow-DOM utility bridge for plugin settings rendered inside <uspp-voidpp-root> */\n.uspp-voidpp-shadow-mount,\n.uspp-voidpp-shadow-mount * {\n    box-sizing: border-box;\n}\n\n.uspp-voidpp-shadow-mount .size-3\\.5 {\n    width: 0.875rem;\n    height: 0.875rem;\n}\n\n.uspp-voidpp-shadow-mount .size-4 {\n    width: 1rem;\n    height: 1rem;\n}\n\n.uspp-voidpp-shadow-mount .shrink-0 {\n    flex-shrink: 0;\n}\n\n.uspp-voidpp-shadow-mount .min-w-0 {\n    min-width: 0;\n}\n\n.uspp-voidpp-shadow-mount .max-w-sm {\n    max-width: 24rem;\n}\n\n.uspp-voidpp-shadow-mount .text-secondary {\n    color: var(--fg-secondary, rgb(255 255 255 / 0.65));\n}\n');
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/turbopack/common/settingsPrimitives.ts
   var cl2 = classNameFactory("void-settings-");
@@ -5004,9 +5004,6 @@ ${root2}::-webkit-scrollbar-thumb:hover {
       mod = m3;
     });
     return (name) => LazyComponent(name, () => mod?.[name] ?? findExportedComponent(name));
-  }
-  function lazyExport(name) {
-    return LazyComponent(name, () => findExportedComponent(name));
   }
   var DROPDOWN_ROOTS = ["DropdownMenu", "DropdownMenuContent", "DropdownMenuTrigger"];
   function isDropdownModule(mod) {
@@ -5551,8 +5548,49 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     }
     return null;
   }
+  var fallbackTooltipContext = null;
+  function getFallbackTooltipContext() {
+    if (!fallbackTooltipContext) fallbackTooltipContext = React.createContext(null);
+    return fallbackTooltipContext;
+  }
+  var FallbackTooltip = ({ children }) => {
+    if (!createElement) return null;
+    const [open4, setOpen2] = React.useState(false);
+    const Ctx = getFallbackTooltipContext();
+    return createElement(
+      Ctx.Provider,
+      { value: { open: open4, setOpen: setOpen2 } },
+      createElement(
+        "span",
+        {
+          className: "void-tooltip-wrap",
+          onMouseEnter: () => setOpen2(true),
+          onMouseLeave: () => setOpen2(false),
+          onFocus: () => setOpen2(true),
+          onBlur: () => setOpen2(false)
+        },
+        children
+      )
+    );
+  };
+  var FallbackTooltipTrigger = ({ children }) => children ?? null;
+  var FallbackTooltipContent = ({ side = "top", align = "center", className, children }) => {
+    if (!createElement) return null;
+    const ctx = React.useContext(getFallbackTooltipContext());
+    if (!ctx?.open) return null;
+    const cls = ["void-tooltip-content", className].filter(Boolean).join(" ");
+    return createElement("div", { role: "tooltip", "data-side": side, "data-align": align, className: cls }, children);
+  };
+  var FALLBACK_TOOLTIP_PARTS = {
+    Tooltip: FallbackTooltip,
+    TooltipTrigger: FallbackTooltipTrigger,
+    TooltipContent: FallbackTooltipContent
+  };
   function tooltipPart(name) {
-    return LazyComponent(name, () => tooltipModule()?.[name] ?? findExportedComponent(name));
+    return LazyComponent(name, () => {
+      const found = tooltipModule()?.[name] ?? findExportedComponent(name);
+      return isReactElementType2(found) ? found : FALLBACK_TOOLTIP_PARTS[name];
+    });
   }
   var Tooltip = tooltipPart("Tooltip");
   var TooltipTrigger = tooltipPart("TooltipTrigger");
@@ -5624,13 +5662,101 @@ ${root2}::-webkit-scrollbar-thumb:hover {
       ...style
     }
   }, children) : null;
+  var FallbackCheckbox = ({ checked, defaultChecked, onCheckedChange, disabled, className, ...rest }) => {
+    if (!createElement) return null;
+    const [internal, setInternal] = React.useState(Boolean(defaultChecked));
+    const isChecked = checked !== void 0 ? Boolean(checked) : internal;
+    const cls = ["void-checkbox", className].filter(Boolean).join(" ");
+    return createElement(
+      "button",
+      {
+        ...rest,
+        type: "button",
+        role: "checkbox",
+        "aria-checked": isChecked,
+        "data-state": isChecked ? "checked" : "unchecked",
+        disabled,
+        className: cls,
+        onClick: (e3) => {
+          rest.onClick?.(e3);
+          if (disabled) return;
+          const next = !isChecked;
+          if (checked === void 0) setInternal(next);
+          onCheckedChange?.(next);
+        }
+      },
+      isChecked ? createElement(
+        "svg",
+        { width: 10, height: 10, viewBox: "0 0 12 12", fill: "none", "aria-hidden": "true" },
+        createElement("path", { d: "M2.5 6.2L5 8.7L9.5 3.5", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" })
+      ) : null
+    );
+  };
   var Textarea = lazyExportWithFallback("Textarea", FallbackTextarea);
-  var Checkbox = lazyExport("Checkbox");
+  var Checkbox = lazyExportWithFallback("Checkbox", FallbackCheckbox);
   var Spinner = lazyExportWithFallback("Spinner", FallbackSpinner);
-  var popoverLazy = createModuleLazy("Popover", "PopoverContent", "PopoverTrigger");
-  var Popover2 = popoverLazy("Popover");
-  var PopoverTrigger = popoverLazy("PopoverTrigger");
-  var PopoverContent = popoverLazy("PopoverContent");
+  var fallbackPopoverContext = null;
+  function getFallbackPopoverContext() {
+    if (!fallbackPopoverContext) fallbackPopoverContext = React.createContext(null);
+    return fallbackPopoverContext;
+  }
+  var FallbackPopover = ({ open: controlledOpen, defaultOpen, onOpenChange, children }) => {
+    if (!createElement) return null;
+    const [internalOpen, setInternalOpen] = React.useState(Boolean(defaultOpen));
+    const rootRef = React.useRef(null);
+    const open4 = controlledOpen !== void 0 ? Boolean(controlledOpen) : internalOpen;
+    const setOpen2 = (next) => {
+      if (controlledOpen === void 0) setInternalOpen(next);
+      onOpenChange?.(next);
+    };
+    React.useEffect(() => {
+      if (!open4) return;
+      const onDocClick = (e3) => {
+        if (rootRef.current && !rootRef.current.contains(e3.target)) setOpen2(false);
+      };
+      const onKeyDown7 = (e3) => {
+        if (e3.key === "Escape") setOpen2(false);
+      };
+      document.addEventListener("mousedown", onDocClick, true);
+      document.addEventListener("keydown", onKeyDown7, true);
+      return () => {
+        document.removeEventListener("mousedown", onDocClick, true);
+        document.removeEventListener("keydown", onKeyDown7, true);
+      };
+    }, [open4]);
+    const Ctx = getFallbackPopoverContext();
+    return createElement(
+      Ctx.Provider,
+      { value: { open: open4, setOpen: setOpen2 } },
+      createElement("span", { ref: rootRef, className: "void-popover-wrap" }, children)
+    );
+  };
+  var FallbackPopoverTrigger = ({ children }) => {
+    if (!createElement) return null;
+    const ctx = React.useContext(getFallbackPopoverContext());
+    return createElement("span", { onClick: () => ctx?.setOpen(!ctx.open) }, children);
+  };
+  var FallbackPopoverContent = ({ side = "top", align = "center", className, children }) => {
+    if (!createElement) return null;
+    const ctx = React.useContext(getFallbackPopoverContext());
+    if (!ctx?.open) return null;
+    const cls = ["void-popover-content", className].filter(Boolean).join(" ");
+    return createElement("div", { "data-side": side, "data-align": align, className: cls }, children);
+  };
+  var FALLBACK_POPOVER_PARTS = {
+    Popover: FallbackPopover,
+    PopoverTrigger: FallbackPopoverTrigger,
+    PopoverContent: FallbackPopoverContent
+  };
+  function popoverPart(name) {
+    return LazyComponent(name, () => {
+      const found = findExportedComponent(name);
+      return isReactElementType2(found) ? found : FALLBACK_POPOVER_PARTS[name];
+    });
+  }
+  var Popover2 = popoverPart("Popover");
+  var PopoverTrigger = popoverPart("PopoverTrigger");
+  var PopoverContent = popoverPart("PopoverContent");
   function buttonWithPopover({ popoverContent, popoverProps, popoverContentProps, children, ...rest }) {
     if (!createElement) return null;
     return createElement(

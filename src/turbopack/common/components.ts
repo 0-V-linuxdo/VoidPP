@@ -37,10 +37,6 @@ function createModuleLazy(...filterProps: string[]) {
         LazyComponent(name, () => (mod?.[name] ?? findExportedComponent(name)) as AnyComponent | null) as unknown as ComponentType<P>;
 }
 
-function lazyExport<P = {}>(name: string): ComponentType<P> {
-    return LazyComponent(name, () => findExportedComponent(name)) as unknown as ComponentType<P>;
-}
-
 const DROPDOWN_ROOTS = ["DropdownMenu", "DropdownMenuContent", "DropdownMenuTrigger"] as const;
 
 function isDropdownModule(mod: unknown): mod is Record<string, ComponentType> {
@@ -663,8 +659,59 @@ function tooltipModule(): Record<string, AnyComponent> | null {
     return null;
 }
 
+interface FallbackOpenCtx {
+    open: boolean;
+    setOpen(open: boolean): void;
+}
+
+let fallbackTooltipContext: ReturnType<typeof React.createContext<FallbackOpenCtx | null>> | null = null;
+function getFallbackTooltipContext() {
+    if (!fallbackTooltipContext) fallbackTooltipContext = React.createContext<FallbackOpenCtx | null>(null);
+    return fallbackTooltipContext;
+}
+
+const FallbackTooltip: AnyComponent = ({ children }: Record<string, any>) => {
+    if (!createElement) return null;
+    const [open, setOpen] = React.useState(false);
+    const Ctx = getFallbackTooltipContext();
+    return createElement(
+        Ctx.Provider,
+        { value: { open, setOpen } },
+        createElement(
+            "span",
+            {
+                className: "void-tooltip-wrap",
+                onMouseEnter: () => setOpen(true),
+                onMouseLeave: () => setOpen(false),
+                onFocus: () => setOpen(true),
+                onBlur: () => setOpen(false),
+            },
+            children,
+        ),
+    );
+};
+
+const FallbackTooltipTrigger: AnyComponent = ({ children }: Record<string, any>) => children ?? null;
+
+const FallbackTooltipContent: AnyComponent = ({ side = "top", align = "center", className, children }: Record<string, any>) => {
+    if (!createElement) return null;
+    const ctx = React.useContext(getFallbackTooltipContext());
+    if (!ctx?.open) return null;
+    const cls = ["void-tooltip-content", className].filter(Boolean).join(" ");
+    return createElement("div", { role: "tooltip", "data-side": side, "data-align": align, className: cls }, children);
+};
+
+const FALLBACK_TOOLTIP_PARTS: Record<string, AnyComponent> = {
+    Tooltip: FallbackTooltip,
+    TooltipTrigger: FallbackTooltipTrigger,
+    TooltipContent: FallbackTooltipContent,
+};
+
 function tooltipPart<P = {}>(name: string): ComponentType<P> {
-    return LazyComponent(name, () => (tooltipModule()?.[name] ?? findExportedComponent(name)) as AnyComponent | null) as unknown as ComponentType<P>;
+    return LazyComponent(name, () => {
+        const found = tooltipModule()?.[name] ?? findExportedComponent(name);
+        return isReactElementType(found) ? found : FALLBACK_TOOLTIP_PARTS[name];
+    }) as unknown as ComponentType<P>;
 }
 
 export const Tooltip = tooltipPart<TooltipProps>("Tooltip");
@@ -748,14 +795,108 @@ const FallbackCard: AnyComponent = ({ className, style, variant, children, ...re
         },
     }, children) : null;
 
+const FallbackCheckbox: AnyComponent = ({ checked, defaultChecked, onCheckedChange, disabled, className, ...rest }: Record<string, any>) => {
+    if (!createElement) return null;
+    const [internal, setInternal] = React.useState(Boolean(defaultChecked));
+    const isChecked = checked !== undefined ? Boolean(checked) : internal;
+    const cls = ["void-checkbox", className].filter(Boolean).join(" ");
+    return createElement(
+        "button",
+        {
+            ...rest,
+            type: "button",
+            role: "checkbox",
+            "aria-checked": isChecked,
+            "data-state": isChecked ? "checked" : "unchecked",
+            disabled,
+            className: cls,
+            onClick: (e: MouseEvent) => {
+                rest.onClick?.(e);
+                if (disabled) return;
+                const next = !isChecked;
+                if (checked === undefined) setInternal(next);
+                onCheckedChange?.(next);
+            },
+        },
+        isChecked
+            ? createElement("svg", { width: 10, height: 10, viewBox: "0 0 12 12", fill: "none", "aria-hidden": "true" },
+                createElement("path", { d: "M2.5 6.2L5 8.7L9.5 3.5", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" }))
+            : null,
+    );
+};
+
 export const Textarea = lazyExportWithFallback<TextareaProps>("Textarea", FallbackTextarea);
-export const Checkbox = lazyExport<CheckboxProps>("Checkbox");
+export const Checkbox = lazyExportWithFallback<CheckboxProps>("Checkbox", FallbackCheckbox);
 export const Spinner = lazyExportWithFallback<SpinnerProps>("Spinner", FallbackSpinner);
 
-const popoverLazy = createModuleLazy("Popover", "PopoverContent", "PopoverTrigger");
-const Popover = popoverLazy<PopoverProps>("Popover");
-const PopoverTrigger = popoverLazy<PopoverTriggerProps>("PopoverTrigger");
-const PopoverContent = popoverLazy<PopoverContentProps>("PopoverContent");
+let fallbackPopoverContext: ReturnType<typeof React.createContext<FallbackOpenCtx | null>> | null = null;
+function getFallbackPopoverContext() {
+    if (!fallbackPopoverContext) fallbackPopoverContext = React.createContext<FallbackOpenCtx | null>(null);
+    return fallbackPopoverContext;
+}
+
+const FallbackPopover: AnyComponent = ({ open: controlledOpen, defaultOpen, onOpenChange, children }: Record<string, any>) => {
+    if (!createElement) return null;
+    const [internalOpen, setInternalOpen] = React.useState(Boolean(defaultOpen));
+    const rootRef = React.useRef<HTMLSpanElement | null>(null);
+    const open = controlledOpen !== undefined ? Boolean(controlledOpen) : internalOpen;
+    const setOpen = (next: boolean) => {
+        if (controlledOpen === undefined) setInternalOpen(next);
+        onOpenChange?.(next);
+    };
+    React.useEffect(() => {
+        if (!open) return;
+        const onDocClick = (e: MouseEvent) => {
+            if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+        };
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setOpen(false);
+        };
+        document.addEventListener("mousedown", onDocClick, true);
+        document.addEventListener("keydown", onKeyDown, true);
+        return () => {
+            document.removeEventListener("mousedown", onDocClick, true);
+            document.removeEventListener("keydown", onKeyDown, true);
+        };
+    }, [open]);
+    const Ctx = getFallbackPopoverContext();
+    return createElement(
+        Ctx.Provider,
+        { value: { open, setOpen } },
+        createElement("span", { ref: rootRef, className: "void-popover-wrap" }, children),
+    );
+};
+
+const FallbackPopoverTrigger: AnyComponent = ({ children }: Record<string, any>) => {
+    if (!createElement) return null;
+    const ctx = React.useContext(getFallbackPopoverContext());
+    return createElement("span", { onClick: () => ctx?.setOpen(!ctx.open) }, children);
+};
+
+const FallbackPopoverContent: AnyComponent = ({ side = "top", align = "center", className, children }: Record<string, any>) => {
+    if (!createElement) return null;
+    const ctx = React.useContext(getFallbackPopoverContext());
+    if (!ctx?.open) return null;
+    const cls = ["void-popover-content", className].filter(Boolean).join(" ");
+    return createElement("div", { "data-side": side, "data-align": align, className: cls }, children);
+};
+
+const FALLBACK_POPOVER_PARTS: Record<string, AnyComponent> = {
+    Popover: FallbackPopover,
+    PopoverTrigger: FallbackPopoverTrigger,
+    PopoverContent: FallbackPopoverContent,
+};
+
+function popoverPart<P = {}>(name: string): ComponentType<P> {
+    return LazyComponent(name, () => {
+        const found = findExportedComponent(name);
+        return isReactElementType(found) ? found : FALLBACK_POPOVER_PARTS[name];
+    }) as unknown as ComponentType<P>;
+}
+
+const Popover = popoverPart<PopoverProps>("Popover");
+const PopoverTrigger = popoverPart<PopoverTriggerProps>("PopoverTrigger");
+const PopoverContent = popoverPart<PopoverContentProps>("PopoverContent");
 
 function buttonWithPopover({ popoverContent, popoverProps, popoverContentProps, children, ...rest }: ButtonWithPopoverProps) {
     if (!createElement) return null;
