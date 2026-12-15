@@ -19,12 +19,17 @@ export function setCreateElement(fn: CreateElementFn) {
 
 const LAZY_MAX_RETRIES = 200;
 
+function isReactElementType(v: unknown): boolean {
+    if (typeof v === "function" || typeof v === "string") return true;
+    return typeof v === "object" && v !== null && "$$typeof" in v;
+}
+
 export function LazyComponent<T extends AnyComponent = AnyComponent>(name: string, factory: () => T | null): T {
     const resolve = makeLazy(factory, LAZY_MAX_RETRIES);
 
     const wrapper = ((props: Record<string, any>) => {
         const cached = resolve();
-        if (!cached || !_createElement) return null;
+        if (!isReactElementType(cached) || !_createElement) return null;
         return _createElement(cached, props);
     }) as unknown as T;
 

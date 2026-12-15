@@ -174,6 +174,16 @@ form[data-composer] .void-cms-pin-host :is(button, [role="button"], [data-icon-b
     box-shadow: none !important;
 }
 
+form[data-composer] .void-cms-pin-host:not(.void-cms-on):is(:hover, :focus-visible, :focus-within) :is(button, [role="button"], [data-icon-button]),
+.query-bar .void-cms-pin-host:not(.void-cms-on):is(:hover, :focus-visible, :focus-within) :is(button, [role="button"], [data-icon-button]) {
+    background-color: var(--button-ghost-hover, var(--grok-bg-hover, rgb(255 255 255 / 8%))) !important;
+}
+
+form[data-composer] .void-cms-pin-host:not(.void-cms-on):active :is(button, [role="button"], [data-icon-button]),
+.query-bar .void-cms-pin-host:not(.void-cms-on):active :is(button, [role="button"], [data-icon-button]) {
+    background-color: var(--button-ghost-active, var(--grok-bg-secondary, rgb(255 255 255 / 12%))) !important;
+}
+
 .query-bar .void-cms-pin-host.void-cms-on :is(button, [role="button"], [data-icon-button]),
 form[data-composer] .void-cms-pin-host.void-cms-on :is(button, [role="button"], [data-icon-button]) {
     background-color: var(--grok-bg-secondary, rgb(255 255 255 / 8%)) !important;

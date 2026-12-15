@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Void++
 // @namespace    https://github.com/0-V-linuxdo/VoidPP/dev
-// @version      20261215.4
+// @version      20261215.5
 // @description  A modification for grok.com
 // @author       Prism & Void++ Contributors
 // @environment  Development
@@ -979,7 +979,7 @@ try {
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "20261215.4" : "0.0.0";
+  var VERSION = true ? "20261215.5" : "0.0.0";
   var IS_DEV2 = true ? false : false;
   var BUILD_TYPE = IS_DEV2 ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -1606,18 +1606,18 @@ try {
     if (!data || !pickList(data).length) data = subscriptionsFromQueryCache() ?? data;
     if (!data) return {};
     const list2 = pickList(data);
-    const active3 = list2.filter((s3) => !INACTIVE.test(String(s3?.status ?? s3?.state ?? "")));
-    const tiers = active3.map(tierOf).filter((t3) => t3 != null);
+    const active4 = list2.filter((s3) => !INACTIVE.test(String(s3?.status ?? s3?.state ?? "")));
+    const tiers = active4.map(tierOf).filter((t3) => t3 != null);
     const best = data.bestSubscription;
     const bestTier = typeof best === "string" ? best : tierOf(best);
     const highest = bestTier ?? (tiers.length ? tiers.slice().sort((a3, b3) => rank(a3) - rank(b3))[0] : data.highestTier ?? data.tier ?? null);
     return {
       highestTier: highest,
-      highestTierName: subscriptionTierName(highest, active3.find((s3) => tierOf(s3) === highest)),
-      isSubscribed: active3.length > 0 || highest != null && !/free|basic/i.test(String(highest)),
-      isEnterprise: !!(data.isEnterpriseUser ?? data.isEnterprise ?? data.enterprise ?? active3.some((s3) => /enterprise|team|business/i.test(String(tierOf(s3))))),
-      hasXSubscription: !!(data.hasXSubscription ?? active3.some(isX)),
-      active: active3,
+      highestTierName: subscriptionTierName(highest, active4.find((s3) => tierOf(s3) === highest)),
+      isSubscribed: active4.length > 0 || highest != null && !/free|basic/i.test(String(highest)),
+      isEnterprise: !!(data.isEnterpriseUser ?? data.isEnterprise ?? data.enterprise ?? active4.some((s3) => /enterprise|team|business/i.test(String(tierOf(s3))))),
+      hasXSubscription: !!(data.hasXSubscription ?? active4.some(isX)),
+      active: active4,
       raw: data
     };
   }
@@ -2015,13 +2015,13 @@ try {
     }
   }
   function openPluginOverSettings(plugin) {
-    const started6 = Date.now();
-    const tick3 = () => {
+    const started7 = Date.now();
+    const tick4 = () => {
       const dlg = document.querySelector('[role="dialog"][data-state="open"]');
-      if (dlg || Date.now() - started6 > 1500) U3.openPluginSettings(plugin);
-      else setTimeout(tick3, 50);
+      if (dlg || Date.now() - started7 > 1500) U3.openPluginSettings(plugin);
+      else setTimeout(tick4, 50);
     };
-    setTimeout(tick3, 30);
+    setTimeout(tick4, 30);
   }
   function open({ tab, plugin } = {}) {
     if (!openSettingsTab(pageId(plugin ? "plugins" : tab || "plugins"))) return false;
@@ -2768,7 +2768,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     const ref = useRef2(null);
     const hoverTimer2 = useRef2(0);
     const disabled = !!val(def2.disabled);
-    const active3 = !!val(def2.active);
+    const active4 = !!val(def2.active);
     const icon = nodeOf(def2.icon);
     const tooltip = nodeOf(def2.tooltip);
     const tooltipNode = tooltip != null && typeof tooltip !== "string";
@@ -2795,7 +2795,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
       ref,
       type: "button",
       className: U3.classes("uspp-voidpp-chatbar-btn", def2.className),
-      "data-active": String(active3),
+      "data-active": String(active4),
       "aria-label": label,
       title: typeof tooltip === "string" ? tooltip : void 0,
       disabled,
@@ -2810,7 +2810,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
       tooltip: typeof tooltip === "string" ? { content: tooltip } : void 0,
       disabled,
       onClick: onClick3,
-      "aria-pressed": active3 || void 0,
+      "aria-pressed": active4 || void 0,
       className: def2.className,
       "data-uspp-voidpp-chatbar-button": def2.id
     }, icon ?? def2.label))) : fallback;
@@ -3047,11 +3047,15 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     _createElement = fn2;
   }
   var LAZY_MAX_RETRIES = 200;
+  function isReactElementType(v3) {
+    if (typeof v3 === "function" || typeof v3 === "string") return true;
+    return typeof v3 === "object" && v3 !== null && "$$typeof" in v3;
+  }
   function LazyComponent(name, factory) {
     const resolve = makeLazy(factory, LAZY_MAX_RETRIES);
     const wrapper = ((props) => {
       const cached = resolve();
-      if (!cached || !_createElement) return null;
+      if (!isReactElementType(cached) || !_createElement) return null;
       return _createElement(cached, props);
     });
     Object.defineProperty(wrapper, "name", { value: name });
@@ -4339,9 +4343,9 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     if (composerPointerDown) return true;
     if (composerPointerStamp() < composerPointerHoldUntil) return true;
     if (typeof document === "undefined") return false;
-    const active3 = document.activeElement;
-    if (!(active3 instanceof HTMLElement)) return false;
-    return !!active3.closest(COMPOSER_FOCUS_SEL);
+    const active4 = document.activeElement;
+    if (!(active4 instanceof HTMLElement)) return false;
+    return !!active4.closest(COMPOSER_FOCUS_SEL);
   }
   function shouldIgnoreComposerMutations(list2) {
     if (mutationsAreEditorOnly(list2)) return true;
@@ -4913,11 +4917,11 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     size = "xl",
     shape = "circle",
     disabled,
-    active: active3,
+    active: active4,
     className,
     "aria-label": ariaLabel
   }) {
-    const cls = classes(active3 && "bg-button-secondary-fill", className);
+    const cls = classes(active4 && "bg-button-secondary-fill", className);
     const label = ariaLabel ?? (typeof tooltip === "string" ? tooltip : void 0);
     if (popover) {
       return /* @__PURE__ */ h(
@@ -6680,6 +6684,16 @@ form[data-composer] .void-cms-pin-host :is(button, [role="button"], [data-icon-b
     box-shadow: none !important;
 }
 
+form[data-composer] .void-cms-pin-host:not(.void-cms-on):is(:hover, :focus-visible, :focus-within) :is(button, [role="button"], [data-icon-button]),
+.query-bar .void-cms-pin-host:not(.void-cms-on):is(:hover, :focus-visible, :focus-within) :is(button, [role="button"], [data-icon-button]) {
+    background-color: var(--button-ghost-hover, var(--grok-bg-hover, rgb(255 255 255 / 8%))) !important;
+}
+
+form[data-composer] .void-cms-pin-host:not(.void-cms-on):active :is(button, [role="button"], [data-icon-button]),
+.query-bar .void-cms-pin-host:not(.void-cms-on):active :is(button, [role="button"], [data-icon-button]) {
+    background-color: var(--button-ghost-active, var(--grok-bg-secondary, rgb(255 255 255 / 12%))) !important;
+}
+
 .query-bar .void-cms-pin-host.void-cms-on :is(button, [role="button"], [data-icon-button]),
 form[data-composer] .void-cms-pin-host.void-cms-on :is(button, [role="button"], [data-icon-button]) {
     background-color: var(--grok-bg-secondary, rgb(255 255 255 / 8%)) !important;
@@ -7553,7 +7567,7 @@ html.void-cms-picked .void-cms-ghost {
   function waitUntil(ok) {
     const start4 = performance.now();
     return new Promise((resolve) => {
-      const tick3 = () => {
+      const tick4 = () => {
         if (ok()) {
           resolve(true);
           return;
@@ -7562,9 +7576,9 @@ html.void-cms-picked .void-cms-ghost {
           resolve(false);
           return;
         }
-        requestAnimationFrame(tick3);
+        requestAnimationFrame(tick4);
       };
-      requestAnimationFrame(tick3);
+      requestAnimationFrame(tick4);
     });
   }
   async function waitForMenu() {
@@ -8189,10 +8203,10 @@ html.void-cms-picked .void-cms-ghost {
     return [...document.querySelectorAll(TICK_SEL)].filter(isVisible);
   }
   function nativeSlot() {
-    const tick3 = document.querySelector(TICK_SEL);
+    const tick4 = document.querySelector(TICK_SEL);
     const prev = document.querySelector(PREV_SEL);
     const next = document.querySelector(NEXT_SEL);
-    const start4 = tick3 ?? prev ?? next;
+    const start4 = tick4 ?? prev ?? next;
     const slot = start4?.closest(".absolute") ?? null;
     if (!slot || !isVisible(slot)) return null;
     return slot;
@@ -8744,10 +8758,10 @@ html.void-cms-picked .void-cms-ghost {
     const n2 = pos + 1;
     return list2.find((t3) => labelOrdinal(t3) === n2) ?? list2[pos];
   }
-  function navIndexFromTick(tick3, tickIndex) {
+  function navIndexFromTick(tick4, tickIndex) {
     const list2 = nativeTicks();
     const pool = assistantPool(list2.length);
-    const n2 = labelOrdinal(tick3);
+    const n2 = labelOrdinal(tick4);
     if (n2 != null && pool[n2 - 1] != null) return pool[n2 - 1];
     if (pool[tickIndex] != null) return pool[tickIndex];
     return Math.min(tickIndex, Math.max(0, lastNav.length - 1));
@@ -9019,8 +9033,8 @@ html.void-cms-picked .void-cms-ghost {
         } else if (!clicked) {
           clicked = true;
           hunt.tickTop = box.scrollTop;
-          const tick3 = tickForIndex(index);
-          if (tick3) tick3.click();
+          const tick4 = tickForIndex(index);
+          if (tick4) tick4.click();
           else hunt.tickPhase = false;
         } else if (hunt.tickPhase) {
           const top = box.scrollTop;
@@ -9426,19 +9440,19 @@ html.void-cms-picked .void-cms-ghost {
     const wrap2 = document.createElement("div");
     wrap2.className = cl6("ticks", { dense: nav.length > DENSE_N });
     nav.forEach((item, i3) => {
-      const tick3 = document.createElement("button");
-      tick3.type = "button";
-      tick3.className = cl6("tick", item.role === "user" ? "tick-user" : "tick-asst", { "tick-live": item.live });
-      tick3.dataset.voidBnI = String(i3);
-      if (item.id) tick3.dataset.responseId = item.id;
-      tick3.setAttribute("aria-label", `Go to message ${i3 + 1} of ${nav.length}`);
-      tick3.addEventListener("click", (e3) => {
+      const tick4 = document.createElement("button");
+      tick4.type = "button";
+      tick4.className = cl6("tick", item.role === "user" ? "tick-user" : "tick-asst", { "tick-live": item.live });
+      tick4.dataset.voidBnI = String(i3);
+      if (item.id) tick4.dataset.responseId = item.id;
+      tick4.setAttribute("aria-label", `Go to message ${i3 + 1} of ${nav.length}`);
+      tick4.addEventListener("click", (e3) => {
         e3.preventDefault();
         e3.stopPropagation();
         jump(item, i3);
       });
-      tick3.addEventListener("pointerenter", () => alignMenu(i3));
-      wrap2.appendChild(tick3);
+      tick4.addEventListener("pointerenter", () => alignMenu(i3));
+      wrap2.appendChild(tick4);
     });
     return wrap2;
   }
@@ -11245,13 +11259,13 @@ html.void-cms-picked .void-cms-ghost {
   function scheduleAlign() {
     if (alignTimer) clearTimeout(alignTimer);
     alignN = 0;
-    const tick3 = () => {
+    const tick4 = () => {
       alignTimer = null;
       if (onImaginePage()) return;
       followModelMode();
-      if (alignN++ < 12) alignTimer = setTimeout(tick3, alignN < 4 ? 50 : 200);
+      if (alignN++ < 12) alignTimer = setTimeout(tick4, alignN < 4 ? 50 : 200);
     };
-    tick3();
+    tick4();
   }
   function watchNewChat() {
     if (alignOff.length) return;
@@ -15826,18 +15840,18 @@ html.void-cms-picked .void-cms-ghost {
     if (!settings9.store.chatsDefaultExpanded) return;
     resetChatsCollapsedStorage();
     let done = false;
-    const tick3 = () => {
+    const tick4 = () => {
       if (done) return;
       if (expandChatsSection()) {
         done = true;
         stopChatsExpand();
       }
     };
-    tick3();
+    tick4();
     if (done) return;
     chatsExpandObserver = new MutationObserver((list2) => {
       if (shouldIgnoreComposerMutations(list2)) return;
-      tick3();
+      tick4();
     });
     chatsExpandObserver.observe(document.documentElement, { childList: true, subtree: true });
     chatsExpandTimer = setTimeout(() => {
@@ -15885,18 +15899,18 @@ html.void-cms-picked .void-cms-ghost {
     if (!settings9.store.projectsDefaultCollapsed) return;
     resetProjectsCollapsedStorage();
     let done = false;
-    const tick3 = () => {
+    const tick4 = () => {
       if (done) return;
       if (collapseProjectsSection()) {
         done = true;
         stopProjectsCollapse();
       }
     };
-    tick3();
+    tick4();
     if (done) return;
     projectsCollapseObserver = new MutationObserver((list2) => {
       if (shouldIgnoreComposerMutations(list2)) return;
-      tick3();
+      tick4();
     });
     projectsCollapseObserver.observe(document.documentElement, { childList: true, subtree: true });
     projectsCollapseTimer = setTimeout(() => {
@@ -16311,8 +16325,8 @@ html.void-cms-picked .void-cms-ghost {
   function isVisible2(el) {
     if (!(el instanceof HTMLElement) || !el.isConnected) return false;
     if (el.hidden || el.getAttribute("aria-hidden") === "true") return false;
-    const active3 = document.activeElement;
-    if (active3 instanceof Node && (el === active3 || el.contains(active3))) return true;
+    const active4 = document.activeElement;
+    if (active4 instanceof Node && (el === active4 || el.contains(active4))) return true;
     if (isComposerInteractionBusy()) {
       if (el.closest(".query-bar, form[data-composer], .tiptap")) return true;
       const label = el.getAttribute("aria-label") ?? "";
@@ -16331,9 +16345,9 @@ html.void-cms-picked .void-cms-ghost {
     return /stop|停止/i.test(label) || /\bstop\b/i.test(text) || text.includes("停止");
   }
   function getActiveEditor() {
-    const active3 = document.activeElement;
-    if (active3 instanceof HTMLElement) {
-      const hit = active3.matches(EDITOR_SEL) ? active3 : active3.closest(EDITOR_SEL);
+    const active4 = document.activeElement;
+    if (active4 instanceof HTMLElement) {
+      const hit = active4.matches(EDITOR_SEL) ? active4 : active4.closest(EDITOR_SEL);
       if (hit instanceof HTMLElement) return hit;
     }
     if (isComposerInteractionBusy()) {
@@ -26665,6 +26679,746 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/responseTimer/styles.css
+  registerStyle("responseTimer", '.void-response-timer {\n    display: inline-flex;\n    align-items: center;\n    margin-inline-start: 0.5rem;\n    padding: 1px 7px;\n    border-radius: 9999px;\n    font-size: 12px;\n    line-height: 18px;\n    font-weight: 500;\n    font-variant-numeric: tabular-nums;\n    letter-spacing: 0.01em;\n    color: var(--fg-secondary, #9aa0a6);\n    background: color-mix(in srgb, currentColor 8%, transparent);\n    white-space: nowrap;\n    user-select: none;\n    pointer-events: none;\n    vertical-align: middle;\n    flex-shrink: 0;\n}\n\n.void-response-timer[data-state="running"] {\n    color: var(--fg-primary, #e5e7eb);\n    background: color-mix(in srgb, currentColor 11%, transparent);\n}\n\n.void-response-timer[data-placement="top"] {\n    margin-inline-start: 0;\n    margin-bottom: 0.25rem;\n    align-self: flex-start;\n}\n\n@media (max-width: 560px) {\n    .void-response-timer {\n        margin-inline-start: 0.375rem;\n        padding: 1px 6px;\n        font-size: 11px;\n    }\n\n    .void-response-timer[data-placement="top"] {\n        margin-inline-start: 0;\n    }\n}\n\n@media print {\n    .void-response-timer {\n        display: none;\n    }\n}\n');
+
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/responseTimer/helpers.ts
+  var TIMER_BADGE_CLASS = "void-response-timer";
+  var MAX_STORED_DURATIONS = 5e3;
+  var NEW_CONV_BUCKET = "__new__";
+  var LIVE_RESP_STATES = /* @__PURE__ */ new Set(["streaming", "optimistic", "reconnecting"]);
+  var LIVE_PHASE_STATES = /* @__PURE__ */ new Set(["sending", "streaming"]);
+  var LIVE_NODE_STATES = /* @__PURE__ */ new Set(["skeleton", "send-queued", "send-sent", "ack-pending", "streaming"]);
+  var DEAD_NODE_ERR = /* @__PURE__ */ new Set(["error", "stream-error", "send-error"]);
+  var USER_INTERRUPT_RE = /interrupted by the user|user[- ]interrupt|aborted by the user|cancelled by the user|canceled by the user|请求被用户中断|被用户打断/i;
+  var THINKING_LABEL_RE = /^(?:thinking|thought(?:\s+for)?|worked(?:\s+for)?|searching|analyzing|reasoning|show thinking|hide thinking|finished thinking|思考|正在思考|思考过程|思考中|思考了|思考用时|工作了|推理)/i;
+  var ACTION_BUTTON_IGNORE = "[data-user-message-row], pre, code, .void-response-timer, .void-timestamp";
+  function formatElapsed(ms, showTenths2 = true) {
+    const clamped = Number.isFinite(ms) && ms > 0 ? ms : 0;
+    if (showTenths2 && clamped < 6e4) {
+      const tenths = Math.round(clamped / 100);
+      if (tenths < 600) {
+        return `${(tenths / 10).toFixed(1)}s`;
+      }
+      const mins2 = Math.floor(tenths / 600);
+      const secs2 = Math.floor(tenths % 600 / 10);
+      return `${mins2}m ${secs2}s`;
+    }
+    const totalSec = Math.floor(clamped / 1e3);
+    if (totalSec < 60) return `${totalSec}s`;
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor(totalSec % 3600 / 60);
+    const secs = totalSec % 60;
+    return hrs > 0 ? `${hrs}h ${mins}m ${secs}s` : `${mins}m ${secs}s`;
+  }
+  function errorBlob4(value) {
+    if (value == null) return "";
+    if (typeof value === "string") return value;
+    if (typeof value !== "object") return String(value);
+    const rec = value;
+    return [rec.message, rec.code, rec.type, rec.name].filter(Boolean).map(String).join(" ");
+  }
+  function isUserInterrupt5(r3) {
+    if (!r3) return false;
+    const state4 = (r3.state ?? "").trim().toLowerCase();
+    if (state4 === "interrupted" || state4 === "stopped") return true;
+    return USER_INTERRUPT_RE.test(errorBlob4(r3.error)) || USER_INTERRUPT_RE.test(String(r3.message ?? ""));
+  }
+  function isLiveResponse3(r3) {
+    if (!r3 || isUserInterrupt5(r3)) return false;
+    if (r3.partial) return true;
+    const state4 = (r3.state ?? "").trim().toLowerCase();
+    return !!state4 && LIVE_RESP_STATES.has(state4);
+  }
+  function isErrorResponse3(r3) {
+    return !!r3 && !isUserInterrupt5(r3) && (r3.state === "error" || r3.error != null);
+  }
+  function normalizedText(el) {
+    return (el.textContent ?? "").replaceAll(/\s+/g, " ").trim();
+  }
+  function isColumnParent(el) {
+    const parent = el.parentElement;
+    if (!parent || typeof getComputedStyle !== "function") return false;
+    try {
+      const cs = getComputedStyle(parent);
+      return cs.display.includes("flex") && cs.flexDirection.startsWith("column");
+    } catch {
+      return false;
+    }
+  }
+  function findTimerAnchor(root2) {
+    if (!root2 || typeof root2.querySelectorAll !== "function") return null;
+    for (const el of root2.querySelectorAll("button, [role='button']")) {
+      if (el.closest?.(ACTION_BUTTON_IGNORE)) continue;
+      const text = normalizedText(el);
+      if (text && text.length <= 80 && THINKING_LABEL_RE.test(text)) {
+        return {
+          el,
+          mode: isColumnParent(el) ? "inside" : "after",
+          isThinking: true
+        };
+      }
+    }
+    for (const el of root2.querySelectorAll("span, div, p")) {
+      if ((el.childElementCount ?? 0) > 2) continue;
+      if (el.closest?.(ACTION_BUTTON_IGNORE)) continue;
+      const text = normalizedText(el);
+      if (text && text.length <= 80 && THINKING_LABEL_RE.test(text)) {
+        return {
+          el,
+          mode: isColumnParent(el) ? "inside" : "after",
+          isThinking: true
+        };
+      }
+    }
+    return { el: root2, mode: "prepend", isThinking: false };
+  }
+  function placeTimerBadge(anchor, badge) {
+    const { el, mode } = anchor;
+    if (mode === "after") {
+      badge.dataset.placement = "thinking";
+      if (el.nextSibling === badge) return true;
+      if (typeof el.after === "function") {
+        el.after(badge);
+        return true;
+      }
+      if (el.parentNode) {
+        el.parentNode.insertBefore(badge, el.nextSibling);
+        return true;
+      }
+      return false;
+    }
+    if (mode === "inside") {
+      badge.dataset.placement = "thinking";
+      if (badge.parentNode === el && el.lastChild === badge) return true;
+      el.appendChild(badge);
+      return true;
+    }
+    badge.dataset.placement = "top";
+    const ts = el.querySelector?.(":scope > .void-timestamp") ?? null;
+    if (ts) {
+      if (ts.nextSibling === badge) return true;
+      if (typeof ts.after === "function") {
+        ts.after(badge);
+        return true;
+      }
+      if (ts.nextSibling) {
+        ts.nextSibling.before(badge);
+        return true;
+      }
+      el.appendChild(badge);
+      return true;
+    }
+    if (el.firstChild === badge) return true;
+    el.prepend(badge);
+    return true;
+  }
+
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/responseTimer/index.ts
+  var logger34 = new Logger2("ResponseTimer");
+  var settings29 = definePluginSettings({
+    keepAfterComplete: {
+      type: 3 /* BOOLEAN */,
+      description: "Keep the final elapsed duration visible once the reply finishes.",
+      default: true
+    },
+    showTenths: {
+      type: 3 /* BOOLEAN */,
+      description: "Display one decimal place under one minute (e.g. 4.2s instead of 4s).",
+      default: true
+    }
+  }).withPrivateSettings();
+  var started6 = false;
+  var active = null;
+  var domObs2 = null;
+  var visCtrl = null;
+  var rafId = 0;
+  var durationCache = null;
+  var runningByConv = /* @__PURE__ */ new Map();
+  var pendingCompletedByConv = /* @__PURE__ */ new Map();
+  function isConvId2(value) {
+    return typeof value === "string" && value.length >= 8 && /^[a-z0-9_-]+$/i.test(value);
+  }
+  function showTenths() {
+    return settings29.store.showTenths !== false;
+  }
+  function keepAfterComplete() {
+    return settings29.store.keepAfterComplete !== false;
+  }
+  function durations() {
+    if (durationCache) return durationCache;
+    durationCache = /* @__PURE__ */ new Map();
+    const raw2 = settings29.plain.durations;
+    if (raw2 && typeof raw2 === "object") {
+      for (const [k4, v3] of Object.entries(raw2)) {
+        if (typeof v3 === "number" && Number.isFinite(v3) && v3 >= 0) durationCache.set(k4, v3);
+      }
+    }
+    return durationCache;
+  }
+  function persistNow2() {
+    if (!durationCache) return;
+    const next = {};
+    for (const [k4, v3] of durationCache) next[k4] = v3;
+    settings29.store.durations = next;
+  }
+  var persistDurations = debounce(persistNow2, 400);
+  function saveDuration(keys4, elapsedMs) {
+    const map = durations();
+    const ms = Math.max(0, Math.round(elapsedMs));
+    let changed = false;
+    for (const key of keys4) {
+      if (!key) continue;
+      if (map.get(key) === ms) continue;
+      if (map.has(key)) map.delete(key);
+      map.set(key, ms);
+      changed = true;
+    }
+    while (map.size > MAX_STORED_DURATIONS) {
+      const oldest = map.keys().next().value;
+      if (oldest == null) break;
+      map.delete(oldest);
+      changed = true;
+    }
+    if (changed) persistDurations();
+  }
+  function chatPage2() {
+    try {
+      return readStoreState(ChatPageStore.useChatPageStore);
+    } catch {
+      return;
+    }
+  }
+  function responseState2() {
+    try {
+      return readStoreState(ResponseStore.useResponseStore);
+    } catch {
+      return;
+    }
+  }
+  function gatewayOf3(cid) {
+    try {
+      return MessageStore.useMessageStore.getState().conversations?.[cid];
+    } catch {
+      return;
+    }
+  }
+  function currentConvIds() {
+    const ids = [];
+    const add = (value) => {
+      if (isConvId2(value) && !ids.includes(value)) ids.push(value);
+    };
+    const page2 = chatPage2();
+    if (page2) {
+      add(page2.conversationId);
+      add(page2.optimisticConversationId);
+    }
+    try {
+      const { route } = RoutingStore.useRoutingStore.getState();
+      add(route.conversationId);
+      add(route.chat);
+    } catch {
+    }
+    try {
+      const url = new URL(location.href);
+      add(url.searchParams.get("chat"));
+      add(url.searchParams.get("conversationId"));
+      add(url.pathname.match(/^\/(?:c|chat)\/([^/?#]+)/i)?.[1]);
+    } catch {
+    }
+    return ids;
+  }
+  function currentConvKey() {
+    return currentConvIds()[0] ?? NEW_CONV_BUCKET;
+  }
+  function lastAssistant2(cid, byConversationId) {
+    const list2 = byConversationId?.[cid];
+    if (!list2?.length) return;
+    for (let i3 = list2.length - 1; i3 >= 0; i3--) {
+      if (String(list2[i3].sender ?? "").toLowerCase() !== "human") return list2[i3];
+    }
+    return;
+  }
+  function lastAssistantNode2(gw) {
+    if (!gw) return;
+    const leaf = gw.defaultLeafId ? gw.nodes?.[gw.defaultLeafId] : void 0;
+    if (leaf?.role === "assistant") return leaf;
+    let best;
+    for (const node2 of Object.values(gw.nodes ?? {})) {
+      if (node2.role !== "assistant") continue;
+      if (!best || (node2.createdAt ?? 0) > (best.createdAt ?? 0)) best = node2;
+    }
+    return best;
+  }
+  function isLiveCid2(cid) {
+    const gw = gatewayOf3(cid);
+    if ((gw?.queue?.length ?? 0) > 0) return true;
+    const phase = String(gw?.activeGeneration?.phase ?? "").trim().toLowerCase();
+    if (LIVE_PHASE_STATES.has(phase)) return true;
+    const node2 = lastAssistantNode2(gw);
+    if (node2 && LIVE_NODE_STATES.has(node2.status)) return true;
+    if (isLiveResponse3(node2?.content)) return true;
+    const liveResp = responseState2();
+    if (liveResp && isLiveResponse3(lastAssistant2(cid, liveResp.byConversationId))) return true;
+    return false;
+  }
+  function liveCids2() {
+    const live2 = /* @__PURE__ */ new Set();
+    try {
+      const convs = MessageStore.useMessageStore.getState().conversations ?? {};
+      for (const cid of Object.keys(convs)) {
+        if (isLiveCid2(cid)) live2.add(cid);
+      }
+    } catch {
+    }
+    try {
+      const byConv = responseState2()?.byConversationId ?? {};
+      for (const cid of Object.keys(byConv)) {
+        if (!live2.has(cid) && isLiveResponse3(lastAssistant2(cid, byConv))) live2.add(cid);
+      }
+    } catch {
+    }
+    const page2 = chatPage2();
+    if (page2?.streamedMessageId) {
+      const cid = page2.conversationId || page2.optimisticConversationId || NEW_CONV_BUCKET;
+      live2.add(cid);
+    }
+    return live2;
+  }
+  function latestAssistantResponseId(cid) {
+    const gw = gatewayOf3(cid);
+    const gen3 = gw?.activeGeneration;
+    if (gen3?.responseId) return gen3.responseId;
+    if (gen3?.assistantId) {
+      const node3 = gw?.nodes?.[gen3.assistantId];
+      return node3?.content?.responseId || gen3.assistantId;
+    }
+    const node2 = lastAssistantNode2(gw);
+    if (node2) return node2.content?.responseId || node2.id || "";
+    const resp = lastAssistant2(cid, responseState2()?.byConversationId);
+    if (resp?.responseId) return resp.responseId;
+    return "";
+  }
+  function cidOfResponse(responseId) {
+    if (!responseId) return "";
+    try {
+      const convs = MessageStore.useMessageStore.getState().conversations ?? {};
+      for (const [cid, gw] of Object.entries(convs)) {
+        const gen3 = gw.activeGeneration;
+        if (gen3?.responseId === responseId || gen3?.assistantId === responseId) return cid;
+        if (gw.nodes?.[responseId]) return cid;
+        for (const node2 of Object.values(gw.nodes ?? {})) {
+          if (node2.content?.responseId === responseId) return cid;
+        }
+      }
+    } catch {
+    }
+    try {
+      const r3 = responseState2()?.byId?.[responseId];
+      if (r3?.conversationId) return r3.conversationId;
+      for (const [cid, list2] of Object.entries(responseState2()?.byConversationId ?? {})) {
+        if (list2?.some((item) => item.responseId === responseId)) return cid;
+      }
+    } catch {
+    }
+    return "";
+  }
+  function isBadFinish2(cid, rid) {
+    try {
+      const resp = responseState2();
+      const response = rid ? resp?.byId?.[rid] : lastAssistant2(cid, resp?.byConversationId);
+      if (isUserInterrupt5(response) || isErrorResponse3(response)) return true;
+    } catch {
+    }
+    const node2 = lastAssistantNode2(gatewayOf3(cid));
+    if (node2 && (DEAD_NODE_ERR.has(node2.status) || isUserInterrupt5(node2.content) || isErrorResponse3(node2.content))) return true;
+    return false;
+  }
+  function latestAssistantDomElement(preferredId) {
+    if (preferredId) {
+      const exact = document.getElementById(`response-${preferredId}`);
+      if (exact && !exact.hasAttribute("data-user-message-row")) return exact;
+    }
+    const rows = document.querySelectorAll("[id^='response-']:not([data-user-message-row])");
+    if (rows.length === 0) return null;
+    const last2 = rows[rows.length - 1];
+    const userRows = document.querySelectorAll("[data-user-message-row]");
+    if (userRows.length > 0) {
+      const lastUser = userRows[userRows.length - 1];
+      if (last2.compareDocumentPosition(lastUser) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        return null;
+      }
+    }
+    return last2;
+  }
+  function responseIdFromElement(el) {
+    if (!el?.id) return "";
+    return el.id.startsWith("response-") ? el.id.slice("response-".length) : "";
+  }
+  function pruneOlderBadges(keepBadge) {
+    document.querySelectorAll(`.${TIMER_BADGE_CLASS}`).forEach((el) => {
+      if (el !== keepBadge) el.remove();
+    });
+  }
+  function createBadgeEl(state4, elapsedMs) {
+    const badge = document.createElement("span");
+    badge.className = TIMER_BADGE_CLASS;
+    badge.dataset.state = state4;
+    if (state4 === "done") badge.dataset.elapsedMs = String(Math.max(0, Math.round(elapsedMs)));
+    badge.setAttribute("aria-live", "off");
+    badge.textContent = formatElapsed(elapsedMs, showTenths());
+    return badge;
+  }
+  function clearTimerInterval(timer5 = active) {
+    if (timer5?.intervalId != null) {
+      clearInterval(timer5.intervalId);
+      timer5.intervalId = null;
+    }
+  }
+  function detachActiveView() {
+    if (!active) return;
+    clearTimerInterval(active);
+    active.badge.remove();
+    active = null;
+  }
+  function attachActiveBadge(timer5) {
+    const root2 = latestAssistantDomElement(timer5.responseId);
+    if (!root2) return false;
+    const domRid = responseIdFromElement(root2);
+    if (domRid && !timer5.responseId) timer5.responseId = domRid;
+    const anchor = findTimerAnchor(root2);
+    if (!anchor) return false;
+    if (placeTimerBadge(anchor, timer5.badge)) {
+      timer5.anchoredToThinking = anchor.isThinking;
+      pruneOlderBadges(timer5.badge);
+      return true;
+    }
+    return false;
+  }
+  function tick3() {
+    if (!active) return;
+    const curIds = currentConvIds();
+    const curKey = curIds[0] ?? NEW_CONV_BUCKET;
+    const belongsHere = active.convKey === curKey || active.convKey !== NEW_CONV_BUCKET && curIds.includes(active.convKey);
+    if (!belongsHere) {
+      detachActiveView();
+      return;
+    }
+    if (!active.badge.isConnected || !active.anchoredToThinking) {
+      attachActiveBadge(active);
+    }
+    const text = formatElapsed(Date.now() - active.startAt, showTenths());
+    if (active.badge.textContent !== text) {
+      active.badge.textContent = text;
+    }
+  }
+  function startInterval() {
+    if (!active || active.intervalId != null || document.hidden) return;
+    const stepMs = showTenths() ? 100 : 1e3;
+    active.intervalId = setInterval(tick3, stepMs);
+  }
+  function startActiveView(convKey, responseId, startAt) {
+    if (active && active.convKey === convKey) {
+      if (responseId && !active.responseId) active.responseId = responseId;
+      tick3();
+      startInterval();
+      return;
+    }
+    if (active) detachActiveView();
+    pruneOlderBadges();
+    const badge = createBadgeEl("running", Math.max(0, Date.now() - startAt));
+    active = {
+      convKey,
+      responseId,
+      startAt,
+      badge,
+      intervalId: null,
+      anchoredToThinking: false
+    };
+    attachActiveBadge(active);
+    startInterval();
+  }
+  function finishConv(cid, responseId) {
+    const startAt = runningByConv.get(cid);
+    if (startAt == null) return;
+    runningByConv.delete(cid);
+    const rid = responseId || latestAssistantResponseId(cid);
+    const elapsedMs = Math.max(0, Date.now() - startAt);
+    const bad = isBadFinish2(cid, rid);
+    const isViewing = active?.convKey === cid || currentConvIds().includes(cid) || cid === NEW_CONV_BUCKET && currentConvKey() === NEW_CONV_BUCKET;
+    if (bad) {
+      if (active?.convKey === cid) detachActiveView();
+      return;
+    }
+    const keys4 = [];
+    if (rid) keys4.push(`r:${rid}`);
+    if (cid && cid !== NEW_CONV_BUCKET) keys4.push(`c:${cid}`);
+    if (keys4.length) saveDuration(keys4, elapsedMs);
+    if (!isViewing) {
+      if (cid && cid !== NEW_CONV_BUCKET) {
+        pendingCompletedByConv.set(cid, { elapsedMs, responseId: rid });
+      }
+      return;
+    }
+    if (active && active.convKey === cid) {
+      const timer5 = active;
+      clearTimerInterval(timer5);
+      active = null;
+      if (!keepAfterComplete()) {
+        timer5.badge.remove();
+        return;
+      }
+      timer5.badge.dataset.state = "done";
+      timer5.badge.dataset.elapsedMs = String(Math.round(elapsedMs));
+      timer5.badge.textContent = formatElapsed(elapsedMs, showTenths());
+      if (!timer5.badge.isConnected || !timer5.anchoredToThinking) {
+        const root2 = latestAssistantDomElement(rid || timer5.responseId);
+        const anchor = findTimerAnchor(root2);
+        if (anchor) placeTimerBadge(anchor, timer5.badge);
+      }
+      pruneOlderBadges(timer5.badge);
+      return;
+    }
+    if (keepAfterComplete()) restoreCompletedBadge();
+  }
+  function restoreCompletedBadge() {
+    if (!started6 || !keepAfterComplete()) return;
+    const curIds = currentConvIds();
+    const cid = curIds[0] ?? "";
+    const cKey = cid || NEW_CONV_BUCKET;
+    if (active && (active.convKey === cKey || curIds.includes(active.convKey))) {
+      pruneOlderBadges(active.badge);
+      return;
+    }
+    if (runningByConv.has(cKey) && isLiveCid2(cKey)) {
+      pruneOlderBadges();
+      return;
+    }
+    const root2 = latestAssistantDomElement();
+    if (!root2) {
+      pruneOlderBadges();
+      return;
+    }
+    const rid = responseIdFromElement(root2);
+    if (cid && pendingCompletedByConv.has(cid) && !isLiveCid2(cid)) {
+      const pending4 = pendingCompletedByConv.get(cid);
+      pendingCompletedByConv.delete(cid);
+      const keys4 = [`c:${cid}`];
+      if (rid) keys4.push(`r:${rid}`);
+      if (pending4.responseId && pending4.responseId !== rid) keys4.push(`r:${pending4.responseId}`);
+      saveDuration(keys4, pending4.elapsedMs);
+    }
+    const existing = root2.querySelector(`.${TIMER_BADGE_CLASS}[data-state="done"]`);
+    if (existing) {
+      pruneOlderBadges(existing);
+      const saved2 = Number(existing.dataset.elapsedMs);
+      if (Number.isFinite(saved2)) {
+        const text = formatElapsed(saved2, showTenths());
+        if (existing.textContent !== text) existing.textContent = text;
+      }
+      return;
+    }
+    const map = durations();
+    const elapsedMs = (rid ? map.get(`r:${rid}`) : void 0) ?? (cid ? map.get(`c:${cid}`) : void 0);
+    if (elapsedMs == null) {
+      pruneOlderBadges();
+      return;
+    }
+    const anchor = findTimerAnchor(root2);
+    if (!anchor) return;
+    const badge = createBadgeEl("done", elapsedMs);
+    placeTimerBadge(anchor, badge);
+    pruneOlderBadges(badge);
+  }
+  function promoteNewConvIfNeeded() {
+    const curIds = currentConvIds();
+    const realCid2 = curIds[0];
+    if (!realCid2 || !runningByConv.has(NEW_CONV_BUCKET)) return;
+    const newStart = runningByConv.get(NEW_CONV_BUCKET);
+    runningByConv.delete(NEW_CONV_BUCKET);
+    if (!runningByConv.has(realCid2)) runningByConv.set(realCid2, newStart);
+    if (active && active.convKey === NEW_CONV_BUCKET) {
+      active.convKey = realCid2;
+    }
+  }
+  function syncLive2() {
+    if (!started6) return;
+    promoteNewConvIfNeeded();
+    const nowLive = liveCids2();
+    const curIds = currentConvIds();
+    const curKey = curIds[0] ?? NEW_CONV_BUCKET;
+    for (const cid of nowLive) {
+      if (!runningByConv.has(cid)) {
+        runningByConv.set(cid, Date.now());
+        pendingCompletedByConv.delete(cid);
+      }
+    }
+    for (const cid of Array.from(runningByConv.keys())) {
+      if (!nowLive.has(cid)) {
+        finishConv(cid);
+      }
+    }
+    const activeCid = curIds.find((id) => runningByConv.has(id)) ?? (runningByConv.has(curKey) ? curKey : "");
+    if (activeCid) {
+      const startAt = runningByConv.get(activeCid);
+      const rid = latestAssistantResponseId(activeCid);
+      startActiveView(activeCid, rid, startAt);
+    } else {
+      if (active) detachActiveView();
+      restoreCompletedBadge();
+    }
+  }
+  function onStreamEnd7({ responseId }) {
+    if (!started6) return;
+    const cid = cidOfResponse(responseId) || currentConvKey();
+    if (!cid) return;
+    if (runningByConv.has(cid) && !isLiveCid2(cid)) {
+      finishConv(cid, responseId);
+    } else {
+      scheduleDomSync();
+    }
+  }
+  function scheduleDomSync() {
+    if (!started6 || rafId) return;
+    rafId = requestAnimationFrame(() => {
+      rafId = 0;
+      if (!started6) return;
+      if (active) {
+        if (!active.badge.isConnected || !active.anchoredToThinking) {
+          attachActiveBadge(active);
+        }
+      } else {
+        restoreCompletedBadge();
+      }
+    });
+  }
+  function onRouteOrPageChange() {
+    if (!started6) return;
+    syncLive2();
+    scheduleDomSync();
+  }
+  function messageKey3(s3) {
+    const bits = [];
+    for (const [id, gw] of Object.entries(s3.conversations ?? {})) {
+      const gen3 = gw.activeGeneration;
+      const node2 = lastAssistantNode2(gw);
+      bits.push(`${id}:${gw.queue?.length ?? 0}:${gen3?.phase ?? ""}:${gen3?.assistantId ?? gen3?.responseId ?? ""}:${node2?.status ?? ""}:${node2?.id ?? ""}`);
+    }
+    return bits.join(",");
+  }
+  function responseKey3(s3) {
+    const bits = [];
+    for (const id of Object.keys(s3.byConversationId ?? {})) {
+      const last2 = lastAssistant2(id, s3.byConversationId);
+      if (!last2) continue;
+      bits.push(`${id}:${last2.responseId}:${last2.state ?? ""}:${last2.partial ? 1 : 0}`);
+    }
+    return bits.join(",");
+  }
+  function pageKey3(s3) {
+    return `${s3.conversationId ?? ""}|${s3.optimisticConversationId ?? ""}|${s3.streamedMessageId ?? ""}|${s3.lastMessageId ?? ""}`;
+  }
+  function routeKey3(s3) {
+    const { route } = s3;
+    return `${route.page ?? ""}|${route.conversationId ?? ""}|${route.chat ?? ""}`;
+  }
+  var responseTimer_default = definePlugin({
+    name: "ResponseTimer",
+    icon: ClockIcon,
+    description: "Show a live elapsed timer next to Grok's thinking or response header while generating a reply.",
+    authors: [Devs.p],
+    tags: ["messages"],
+    enabledByDefault: true,
+    settings: settings29,
+    startAt: "SiteReady" /* TurbopackReady */,
+    managedStyle: "responseTimer",
+    cleanupSelectors: [`.${TIMER_BADGE_CLASS}`],
+    start() {
+      started6 = true;
+      runningByConv.clear();
+      pendingCompletedByConv.clear();
+      durations();
+      visCtrl = new AbortController();
+      document.addEventListener("visibilitychange", () => {
+        if (!active) return;
+        if (document.hidden) {
+          clearTimerInterval(active);
+        } else {
+          tick3();
+          startInterval();
+        }
+      }, { signal: visCtrl.signal });
+      domObs2 = new MutationObserver((muts) => {
+        if (mutationsAreEditorOnly(muts)) return;
+        scheduleDomSync();
+      });
+      if (document.body) {
+        domObs2.observe(document.body, { childList: true, subtree: true });
+      }
+      try {
+        syncLive2();
+      } catch (e3) {
+        logger34.debug("initial syncLive failed", e3);
+      }
+    },
+    stop() {
+      started6 = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      domObs2?.disconnect();
+      domObs2 = null;
+      visCtrl?.abort();
+      visCtrl = null;
+      detachActiveView();
+      runningByConv.clear();
+      pendingCompletedByConv.clear();
+      persistNow2();
+      pruneOlderBadges();
+    },
+    onSettingsChange() {
+      if (!started6) return;
+      if (active) {
+        clearTimerInterval(active);
+        tick3();
+        startInterval();
+      }
+      const keep = keepAfterComplete();
+      const tenths = showTenths();
+      document.querySelectorAll(`.${TIMER_BADGE_CLASS}[data-state="done"]`).forEach((el) => {
+        if (!keep) {
+          el.remove();
+          return;
+        }
+        const saved2 = Number(el.dataset.elapsedMs);
+        if (Number.isFinite(saved2)) {
+          el.textContent = formatElapsed(saved2, tenths);
+        }
+      });
+      if (keep) restoreCompletedBadge();
+    },
+    events: {
+      streamEnd: onStreamEnd7
+    },
+    zustand: {
+      MessageStore: {
+        selector: messageKey3,
+        handler: syncLive2
+      },
+      ResponseStore: {
+        selector: responseKey3,
+        handler: syncLive2
+      },
+      ChatPageStore: {
+        selector: pageKey3,
+        handler: onRouteOrPageChange
+      },
+      RoutingStore: {
+        selector: routeKey3,
+        handler: onRouteOrPageChange
+      }
+    }
+  });
+
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/settingsFlyout/styles.css
   registerStyle("settingsFlyout", "/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-sf-menu-icon {\n    width: var(--grok-icon-size, 16px);\n    height: var(--grok-icon-size, 16px);\n    color: var(--fg-secondary);\n    flex-shrink: 0;\n}\n\n.void-sf-group {\n    padding: 0.25rem 0.5rem 0.125rem;\n    pointer-events: none;\n}\n");
 
@@ -26691,7 +27445,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/settingsFlyout/index.tsx
   var cl18 = classNameFactory("void-sf-");
-  var settings29 = definePluginSettings({
+  var settings30 = definePluginSettings({
     showOpenSettings: {
       type: 3 /* BOOLEAN */,
       description: 'Show "Open Settings" (last used tab).',
@@ -26802,7 +27556,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h(Text2, { size: "xs", color: "secondary", className: cl18("group") }, "Void++"), tabItems(tabs, menu2));
   }
   function SettingsMenu({ onOpen }) {
-    const cfg2 = settings29.use([
+    const cfg2 = settings30.use([
       "showOpenSettings",
       "voidppPosition",
       "plugins",
@@ -26834,7 +27588,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     tags: ["navigation"],
     enabledByDefault: true,
     requiresRestart: true,
-    settings: settings29,
+    settings: settings30,
     start() {
       migratePluginSetting("SettingsFlyout", "voidppPosition", "voidPosition");
     },
@@ -26868,8 +27622,8 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var SKILLS_PATH = "/rest/user-skills";
   var MIN_POLL_SEC = 5;
   var MENU_ROOTS = '[role="dialog"], [role="menu"], [role="listbox"]';
-  var logger34 = new Logger2("SkillBlocker");
-  var settings30 = definePluginSettings({
+  var logger35 = new Logger2("SkillBlocker");
+  var settings31 = definePluginSettings({
     blockedSkills: {
       type: 0 /* STRING */,
       description: "Private skill names to hide. Separate names with commas or new lines.",
@@ -26895,19 +27649,19 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var scrubTimer = null;
   var observer4 = null;
   var sweeping = false;
-  var active = false;
+  var active2 = false;
   var origFetch3 = null;
   var origXhrOpen3 = null;
   var origXhrSend3 = null;
   var xhrMeta3 = /* @__PURE__ */ new WeakMap();
   function blockedNames() {
-    return settings30.store.blockedSkills.split(/[\n,]/).map((name) => name.trim()).filter(Boolean);
+    return settings31.store.blockedSkills.split(/[\n,]/).map((name) => name.trim()).filter(Boolean);
   }
   function blockedSet() {
     return new Set(blockedNames());
   }
   function pollMs() {
-    const sec = settings30.store.pollInterval;
+    const sec = settings31.store.pollInterval;
     const n2 = typeof sec === "number" && Number.isFinite(sec) ? sec : MIN_POLL_SEC;
     return Math.max(MIN_POLL_SEC, n2) * 1e3;
   }
@@ -26966,12 +27720,12 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     try {
       data = await res.clone().json();
     } catch (e3) {
-      logger34.warn("Skill list was not JSON", e3);
+      logger35.warn("Skill list was not JSON", e3);
       return res;
     }
     const stripped = stripSkills(data, blocked2);
     if (!stripped) return res;
-    logger34.info(`Hid ${stripped.removed.join(", ")}`);
+    logger35.info(`Hid ${stripped.removed.join(", ")}`);
     const headers = new Headers(res.headers);
     headers.delete("content-length");
     headers.delete("content-encoding");
@@ -26989,15 +27743,15 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       credentials: "include"
     });
     if (!res.ok) {
-      logger34.warn(`Delete ${name} failed`, res.status);
+      logger35.warn(`Delete ${name} failed`, res.status);
       return;
     }
-    logger34.info(`Removed ${name}`);
-    if (settings30.store.notify) showToast(`Removed skill ${name}.`, ToastType.SUCCESS);
+    logger35.info(`Removed ${name}`);
+    if (settings31.store.notify) showToast(`Removed skill ${name}.`, ToastType.SUCCESS);
     scheduleScrub();
   }
   async function sweep() {
-    if (!active || sweeping || !origFetch3 || settings30.store.hideOnly) return;
+    if (!active2 || sweeping || !origFetch3 || settings31.store.hideOnly) return;
     const names = blockedNames();
     if (!names.length) return;
     sweeping = true;
@@ -27008,7 +27762,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       try {
         data = await res.json();
       } catch (e3) {
-        logger34.warn("Skill list was not JSON", e3);
+        logger35.warn("Skill list was not JSON", e3);
         return;
       }
       const blocked2 = new Set(names);
@@ -27019,14 +27773,14 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       if (!hits.length) return;
       await Promise.all(hits.map((name) => removeSkill(name)));
     } catch (e3) {
-      logger34.error("Skill sweep failed", e3);
+      logger35.error("Skill sweep failed", e3);
     } finally {
       sweeping = false;
     }
   }
   function skillBlockerFetch(input, init) {
-    const list2 = active && requestMethod(input, init) === "GET" && skillListPath(requestUrl3(input));
-    const write3 = active && isSkillWrite(input, init);
+    const list2 = active2 && requestMethod(input, init) === "GET" && skillListPath(requestUrl3(input));
+    const write3 = active2 && isSkillWrite(input, init);
     const promise = origFetch3.call(pageWindow, input, init);
     if (!list2 && !write3) return promise;
     return promise.then((res) => {
@@ -27044,12 +27798,12 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       else if (type === "json") data = xhr.response;
       else return;
     } catch (e3) {
-      logger34.warn("xhr skill list was not JSON", e3);
+      logger35.warn("xhr skill list was not JSON", e3);
       return;
     }
     const stripped = stripSkills(data, blocked2);
     if (!stripped) return;
-    logger34.info(`Hid ${stripped.removed.join(", ")}`);
+    logger35.info(`Hid ${stripped.removed.join(", ")}`);
     const parsed = JSON.parse(stripped.body);
     try {
       Object.defineProperty(xhr, "responseText", { configurable: true, get: () => stripped.body });
@@ -27058,7 +27812,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         get: () => type === "json" ? parsed : stripped.body
       });
     } catch (e3) {
-      logger34.warn("xhr skill list patch failed", e3);
+      logger35.warn("xhr skill list patch failed", e3);
     }
     scheduleScrub();
   }
@@ -27071,13 +27825,13 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       try {
         xhrMeta3.set(this, { method: String(method).toUpperCase(), url: requestUrl3(url) });
       } catch (e3) {
-        logger34.debug("xhr open failed", e3);
+        logger35.debug("xhr open failed", e3);
       }
       return origXhrOpen3.call(this, method, url, ...rest);
     };
     XHR.prototype.send = function voidSkillBlockerSend(body) {
       const meta = xhrMeta3.get(this);
-      if (active && meta?.method === "GET" && skillListPath(meta.url)) {
+      if (active2 && meta?.method === "GET" && skillListPath(meta.url)) {
         let done = false;
         const apply10 = () => {
           if (done || this.readyState !== 4) return;
@@ -27126,7 +27880,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     best.style.setProperty("display", "none", "important");
   }
   function scrubSkills() {
-    if (!active) return;
+    if (!active2) return;
     const names = blockedNames();
     if (!names.length) return;
     const doc3 = pageWindow.document;
@@ -27171,14 +27925,14 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   function arm() {
     if (timer3 != null) clearInterval(timer3);
     timer3 = null;
-    if (settings30.store.hideOnly) return;
+    if (settings31.store.hideOnly) return;
     timer3 = setInterval(() => {
       void sweep();
     }, pollMs());
     void sweep();
   }
   function start3() {
-    active = true;
+    active2 = true;
     if (!origFetch3) {
       origFetch3 = pageWindow.fetch;
       pageWindow.fetch = skillBlockerFetch;
@@ -27196,7 +27950,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   }
   function stop3() {
-    active = false;
+    active2 = false;
     if (timer3 != null) {
       clearInterval(timer3);
       timer3 = null;
@@ -27216,12 +27970,12 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     authors: [Devs.p],
     tags: ["privacy"],
     enabledByDefault: true,
-    settings: settings30,
+    settings: settings31,
     startAt: "SiteReady" /* TurbopackReady */,
     start: start3,
     stop: stop3,
     onSettingsChange() {
-      if (!active) return;
+      if (!active2) return;
       restoreHiddenSkills();
       arm();
       scheduleScrub();
@@ -27292,13 +28046,13 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return [n2 >> 16 & 255, n2 >> 8 & 255, n2 & 255];
   }
   function ColorRow2() {
-    const { starColor } = settings31.use(["starColor"]);
+    const { starColor } = settings32.use(["starColor"]);
     return /* @__PURE__ */ h(
       ColorSettingRow,
       {
         value: starColor,
         onChange: (v3) => {
-          settings31.store.starColor = v3;
+          settings32.store.starColor = v3;
         },
         title: "Star color",
         description: "Color of the twinkling stars."
@@ -27306,11 +28060,11 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     );
   }
   function StarryBackground() {
-    const { starColor } = settings31.use(["starColor"]);
+    const { starColor } = settings32.use(["starColor"]);
     return /* @__PURE__ */ h("div", { "aria-hidden": true, className: "fixed inset-0 -z-10 pointer-events-none" }, /* @__PURE__ */ h(StarsBackground, { starColor: hexToRgb(starColor) }));
   }
   var WrappedStarry = ErrorBoundary3.wrap(StarryBackground);
-  var settings31 = definePluginSettings({
+  var settings32 = definePluginSettings({
     starColor: {
       type: 6 /* COMPONENT */,
       default: DEFAULT_COLOR,
@@ -27323,7 +28077,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     description: "Adds Grok's native twinkling starry background to the main page.",
     authors: [Devs.Prism],
     tags: ["appearance"],
-    settings: settings31,
+    settings: settings32,
     _StarryBg() {
       return /* @__PURE__ */ h(WrappedStarry, { key: "void-starry-bg" });
     },
@@ -27352,7 +28106,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     projects: "void-streamer-projects",
     conversations: "void-streamer-conversations"
   };
-  var settings32 = definePluginSettings({
+  var settings33 = definePluginSettings({
     sidebarAvatar: {
       type: 3 /* BOOLEAN */,
       description: "Blur your avatar in the sidebar.",
@@ -27397,7 +28151,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   function syncClasses() {
     const { classList } = document.documentElement;
     for (const [key, cls] of Object.entries(CSS_CLASSES)) {
-      classList.toggle(cls, !!settings32.store[key]);
+      classList.toggle(cls, !!settings33.store[key]);
     }
   }
   var streamerMode_default = definePlugin({
@@ -27406,7 +28160,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     description: "Blurs personal information for privacy while streaming.",
     authors: [Devs.Prism],
     tags: ["privacy"],
-    settings: settings32,
+    settings: settings33,
     start: syncClasses,
     onSettingsChange: syncClasses,
     stop() {
@@ -27781,7 +28535,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var CHART_SCALE_MIN = 20;
   var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   var DAY_MS2 = 864e5;
-  var logger35 = new Logger2("UsageDisplay");
+  var logger36 = new Logger2("UsageDisplay");
   function isRecord2(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
   }
@@ -27835,7 +28589,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     try {
       return localStorage.getItem(key);
     } catch (error) {
-      logger35.debug("Failed to read usage stats", error);
+      logger36.debug("Failed to read usage stats", error);
       return memory3.get(key) ?? null;
     }
   }
@@ -27847,7 +28601,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     try {
       localStorage.setItem(key, value);
     } catch (error) {
-      logger35.debug("Failed to persist usage stats", error);
+      logger36.debug("Failed to persist usage stats", error);
       memory3.set(key, value);
     }
   }
@@ -27859,7 +28613,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     try {
       localStorage.removeItem(key);
     } catch (error) {
-      logger35.debug("Failed to clear usage stats", error);
+      logger36.debug("Failed to clear usage stats", error);
       memory3.delete(key);
     }
   }
@@ -27877,7 +28631,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       }
       return { version: STATS_VERSION, userId, days };
     } catch (error) {
-      logger35.debug("Failed to read usage stats", error);
+      logger36.debug("Failed to read usage stats", error);
       return emptyStore(userId);
     }
   }
@@ -28042,9 +28796,9 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/usageDisplay/index.tsx
-  var logger36 = new Logger2("UsageDisplay");
+  var logger37 = new Logger2("UsageDisplay");
   var cl19 = classNameFactory("void-ud-");
-  var settings33 = definePluginSettings({
+  var settings34 = definePluginSettings({
     usageStats: {
       type: 3 /* BOOLEAN */,
       description: "Record daily usage. Hover shows today after a delay; click opens history.",
@@ -28142,7 +28896,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       await hook3.getState().refreshUsage();
       return normalizeBotUsage(hook3.getState().usage);
     } catch (error) {
-      logger36.warn("Failed to fetch Grok Bot usage", error);
+      logger37.warn("Failed to fetch Grok Bot usage", error);
       return null;
     }
   }
@@ -28154,14 +28908,14 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     SettingsStore.markAsChanged();
   }
   function snapshotToday() {
-    if (!settings33.store.usageStats) return;
+    if (!settings34.store.usageStats) return;
     syncAccount();
     if (!state.userId) return;
     recordSnapshot(
       state.userId,
       state.usage?.weekly.usedPercent ?? null,
       state.usage?.weekly.resetAt ?? null,
-      retainDaysOf(settings33.store.retainDays)
+      retainDaysOf(settings34.store.retainDays)
     );
   }
   async function refresh(reason2 = "manual") {
@@ -28187,7 +28941,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         }
         const pageUsage = readNativeUsage();
         const remote = await fetchOfficialUsage().then((usage) => ({ ok: true, usage })).catch((error) => {
-          logger36.warn("Failed to fetch official usage", error);
+          logger37.warn("Failed to fetch official usage", error);
           return { ok: false };
         });
         if (currentPoolId() !== poolId) return false;
@@ -28209,7 +28963,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   function onVisibility2() {
     if (!document.hidden && Date.now() - state.lastFetchAt > STALE_MS2) void refresh("visible");
   }
-  function onStreamEnd7() {
+  function onStreamEnd8() {
     void refresh("stream");
   }
   function readPlan() {
@@ -28256,7 +29010,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   function ButtonIcon() {
     useExternalStore(store2);
-    const { showPercent } = settings33.use(["showPercent"]);
+    const { showPercent } = settings34.use(["showPercent"]);
     const weekly = state.usage?.weekly;
     const percent = weekly?.usedPercent ?? null;
     const tone = usageTone(percent);
@@ -28292,7 +29046,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   function UsagePanel() {
     useExternalStore(store2);
-    const { usageStats, hoverStatsDelay } = settings33.use(["usageStats", "hoverStatsDelay"]);
+    const { usageStats, hoverStatsDelay } = settings34.use(["usageStats", "hoverStatsDelay"]);
     const delay = hoverDelayOf(hoverStatsDelay);
     const [showToday, setShowToday] = useState3(usageStats && delay <= 0);
     const weekly = state.usage?.weekly;
@@ -28320,13 +29074,13 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: 8, className: cl19("panel") }, showToday && /* @__PURE__ */ h(TodayBlock, { isFree, percent }), /* @__PURE__ */ h(WeekBlock, { isFree, percent, resetAt, loading: state.loading, labeled: showToday }));
   }
   function StatsToggle() {
-    const { usageStats } = settings33.use(["usageStats"]);
+    const { usageStats } = settings34.use(["usageStats"]);
     return /* @__PURE__ */ h(Flex, { alignItems: "center", justifyContent: "space-between", gap: "0.75rem", className: cl19("toggle") }, /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0" }, /* @__PURE__ */ h(Text2, { size: "sm", weight: "medium" }, "Daily usage stats"), /* @__PURE__ */ h(Text2, { size: "xs", color: "muted" }, "Record local daily usage on this device.")), /* @__PURE__ */ h(
       Switch,
       {
         checked: !!usageStats,
         onCheckedChange: (value) => {
-          settings33.store.usageStats = value;
+          settings34.store.usageStats = value;
           store2.notify();
           if (value) void refresh("manual");
         }
@@ -28408,7 +29162,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
           writeDay(
             userId,
             repairWipedReset(rec, dayStart, pre, Date.now()),
-            retainDaysOf(settings33.store.retainDays)
+            retainDaysOf(settings34.store.retainDays)
           );
           store2.notify();
         }
@@ -28432,13 +29186,13 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   function StatsModal({ onClose }) {
     useExternalStore(store2);
-    const { usageStats } = settings33.use(["usageStats"]);
+    const { usageStats } = settings34.use(["usageStats"]);
     const days = usageStats && state.userId ? listDays(state.userId) : [];
     const todayKey = localDateKey(Date.now());
     const bars = days.length ? fillChartDays(days) : [];
     const scale = chartScale(bars);
     const [selected2, setSelected] = useState3(todayKey);
-    const active3 = bars.find((d3) => d3.date === selected2) ?? bars.at(-1) ?? null;
+    const active4 = bars.find((d3) => d3.date === selected2) ?? bars.at(-1) ?? null;
     const chartRef = useRef3(null);
     const bindChart = useCallback2((node2) => {
       const prev = chartRef.current;
@@ -28496,7 +29250,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         onKeyDown: (e3) => {
           if (e3.key !== "ArrowLeft" && e3.key !== "ArrowRight") return;
           e3.preventDefault();
-          const i3 = Math.max(0, bars.findIndex((d3) => d3.date === active3?.date));
+          const i3 = Math.max(0, bars.findIndex((d3) => d3.date === active4?.date));
           const next = bars[clamp(i3 + (e3.key === "ArrowRight" ? 1 : -1), 0, bars.length - 1)];
           if (next) setSelected(next.date);
         }
@@ -28504,7 +29258,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       bars.map((rec) => {
         const delta = dayDelta(rec);
         const empty = delta == null;
-        const on2 = rec.date === active3?.date;
+        const on2 = rec.date === active4?.date;
         const pct = empty || !scale ? 0 : clamp(delta / scale * 100, 0, 100);
         return /* @__PURE__ */ h(
           "div",
@@ -28522,11 +29276,11 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
           /* @__PURE__ */ h("span", { className: cl19("bar-label") }, rec.date === todayKey ? "Today" : formatDayNumber(rec.date))
         );
       })
-    ), active3 != null && /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.35rem", className: cl19("detail") }, /* @__PURE__ */ h(Text2, { size: "sm", weight: "semibold" }, active3.date === todayKey ? "Today" : formatDayLabel(active3.date)), /* @__PURE__ */ h(DayFormula, { rec: active3, today: active3.date === todayKey }), state.userId && /* @__PURE__ */ h(
+    ), active4 != null && /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0.35rem", className: cl19("detail") }, /* @__PURE__ */ h(Text2, { size: "sm", weight: "semibold" }, active4.date === todayKey ? "Today" : formatDayLabel(active4.date)), /* @__PURE__ */ h(DayFormula, { rec: active4, today: active4.date === todayKey }), state.userId && /* @__PURE__ */ h(
       RepairReset,
       {
-        rec: active3,
-        prev: bars.find((d3) => d3.date === shiftDateKey(active3.date, -1)) ?? null,
+        rec: active4,
+        prev: bars.find((d3) => d3.date === shiftDateKey(active4.date, -1)) ?? null,
         userId: state.userId
       }
     ))));
@@ -28578,7 +29332,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     tags: ["composer"],
     enabledByDefault: true,
     managedStyle: "usageDisplay",
-    settings: settings33,
+    settings: settings34,
     start() {
       migrateUsageStats();
       try {
@@ -28588,7 +29342,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
           void refresh("route");
         });
       } catch (error) {
-        logger36.warn("RoutingStore subscribe failed", error);
+        logger37.warn("RoutingStore subscribe failed", error);
       }
     },
     stop() {
@@ -28597,17 +29351,17 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     },
     chatBarButton: { ...BUTTON_BASE, tooltip: () => /* @__PURE__ */ h(SafeUsagePanel, null) },
     events: {
-      streamEnd: onStreamEnd7
+      streamEnd: onStreamEnd8
     },
     onSettingsChange() {
-      if (settings33.store.usageStats) void refresh("manual");
+      if (settings34.store.usageStats) void refresh("manual");
     }
   });
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/userQuotes/index.ts
   var STYLE_NAME10 = "userQuotes";
   var SEL = '[data-testid="user-message"] blockquote:not(.twitter-tweet)';
-  var settings34 = definePluginSettings({
+  var settings35 = definePluginSettings({
     italic: {
       type: 3 /* BOOLEAN */,
       description: "Render quoted lines in italic.",
@@ -28624,8 +29378,8 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       `${SEL}{margin:0!important;border-inline-start-color:var(--fg-secondary)!important;border-inline-start-width:0.25rem!important;border-inline-start-style:solid!important;padding-inline-start:0.75rem!important}`,
       `${SEL}>*{margin-block:0!important}`
     ];
-    if (!settings34.store.italic) rules.push(`${SEL}{font-style:inherit!important}`);
-    if (!settings34.store.quotes) {
+    if (!settings35.store.italic) rules.push(`${SEL}{font-style:inherit!important}`);
+    if (!settings35.store.quotes) {
       rules.push(`${SEL}{quotes:none!important}`);
       rules.push(`${SEL}::before,${SEL}::after,${SEL} p::before,${SEL} p::after{content:none!important}`);
     }
@@ -28638,7 +29392,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     authors: [Devs.p],
     tags: ["messages"],
     enabledByDefault: true,
-    settings: settings34,
+    settings: settings35,
     patches: [
       {
         find: '["###### ",',
@@ -28658,7 +29412,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/widerChat/index.ts
   var STYLE_NAME11 = "widerChat";
-  var settings35 = definePluginSettings({
+  var settings36 = definePluginSettings({
     width: {
       type: 1 /* NUMBER */,
       description: "Maximum chat width in rem.",
@@ -28666,7 +29420,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
   function applyWidth() {
-    const w4 = settings35.store.width;
+    const w4 = settings36.store.width;
     registerStyle(
       STYLE_NAME11,
       `.breakout{--content-max-width:${w4}rem!important}.max-w-breakout{max-width:${w4}rem!important}.max-w-breakout [class*="w-4/5"]{width:100%!important}`
@@ -28678,7 +29432,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     description: "Adjustable chat width for big monitors.",
     authors: [Devs.Prism],
     tags: ["appearance"],
-    settings: settings35,
+    settings: settings36,
     start: applyWidth,
     onSettingsChange: applyWidth,
     stop() {
@@ -28869,6 +29623,10 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     d3.site = "grok";
     return d3;
   }), ((U4) => {
+    const d3 = typeof responseTimer_default === "function" ? responseTimer_default(U4) : responseTimer_default;
+    d3.site = "grok";
+    return d3;
+  }), ((U4) => {
     const d3 = typeof settingsFlyout_default === "function" ? settingsFlyout_default(U4) : settingsFlyout_default;
     d3.site = "grok";
     return d3;
@@ -29038,7 +29796,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
 
   // core/lib/events.js
-  var logger37 = new Logger("Events", "#fde68a");
+  var logger38 = new Logger("Events", "#fde68a");
   var handlers = /* @__PURE__ */ new Map();
   var Events = Object.freeze({
     PLUGIN_TOGGLE: "pluginToggle",
@@ -29058,7 +29816,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   var isKnownEvent = (name) => CORE.has(name) || siteEvents.has(name);
   function subscribe(event, handler2) {
-    if (!isKnownEvent(event)) logger37.debug(`订阅了当前站点没有声明的事件 ${event}`);
+    if (!isKnownEvent(event)) logger38.debug(`订阅了当前站点没有声明的事件 ${event}`);
     let set = handlers.get(event);
     if (!set) handlers.set(event, set = /* @__PURE__ */ new Set());
     set.add(handler2);
@@ -29071,13 +29829,13 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       try {
         h5(data);
       } catch (e3) {
-        logger37.error(`事件 ${event} 的处理函数出错`, e3);
+        logger38.error(`事件 ${event} 的处理函数出错`, e3);
       }
     }
   }
 
   // core/lib/settings.js
-  var logger38 = new Logger("Settings", "#86efac");
+  var logger39 = new Logger("Settings", "#86efac");
   var STORAGE_KEY2 = "UserscriptPPSettings";
   var SITE_STORAGE_KEY = `UserscriptPP:${SCRIPT_ID}:settings`;
   var IDB_NAME = `UserscriptPP:${SCRIPT_ID}`;
@@ -29105,7 +29863,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     try {
       fn2(...args);
     } catch (e3) {
-      logger38.error("设置监听者出错", e3);
+      logger39.error("设置监听者出错", e3);
     }
   }
   var dirty2 = /* @__PURE__ */ new Set();
@@ -29403,7 +30161,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         return true;
       }
     } catch (e3) {
-      logger38.warn("同步读取设置失败", e3);
+      logger39.warn("同步读取设置失败", e3);
     }
     return false;
   }
@@ -29460,7 +30218,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       v22 = await awaitMaybe(readV2());
       if (!v22 && GM2.get) legacy = parseStored(await awaitMaybe(GM2.get(STORAGE_KEY2)));
     } catch (e3) {
-      logger38.debug("从 GM 读取失败", e3);
+      logger39.debug("从 GM 读取失败", e3);
     }
     if (v22 && !Object.keys(v22.data.plugins).length) v22 = null;
     const stamped = (d3) => !!(revOf(d3) || savedAtOf(d3));
@@ -29479,7 +30237,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         forceParts.add(part);
         lastBody.delete(part);
         restored = true;
-        logger38.info(`本页上次写入的 ${part === META2 ? "顶层设置" : part} 没落到脚本管理器存储里,已从本站镜像补回`);
+        logger39.info(`本页上次写入的 ${part === META2 ? "顶层设置" : part} 没落到脚本管理器存储里,已从本站镜像补回`);
       }
     } else if (legacy && stamped(legacy)) {
       chosen = { name: "GM", data: legacy };
@@ -29492,7 +30250,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
             const data = parseStored(await read2());
             if (data) found.push({ name, data, rev: revOf(data), at: savedAtOf(data), score: richness(data) });
           } catch (e3) {
-            logger38.debug(`从 ${name} 读取失败`, e3);
+            logger39.debug(`从 ${name} 读取失败`, e3);
           }
         }
       }
@@ -29512,12 +30270,12 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       markExplicitFrom(data);
       for (const k4 of pre) explicit.add(k4);
       replaceContents(mergeMissing(data, memory5));
-      logger38.info(`设置已从 ${chosen.name} 读取`);
+      logger39.info(`设置已从 ${chosen.name} 读取`);
     }
     ready2 = true;
     writeBootSnapshot();
     if ((restored || migrate) && GM2.set) {
-      if (restored) logger38.info(`已从本站的 ${chosen.name === "GM" ? "镜像" : chosen.name} 救回设置并写回脚本管理器存储`);
+      if (restored) logger39.info(`已从本站的 ${chosen.name === "GM" ? "镜像" : chosen.name} 救回设置并写回脚本管理器存储`);
       scheduleSave();
     }
     for (const [part, x4] of [...pendingParts]) {
@@ -29642,7 +30400,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       return;
     }
     if (++reasserts > MAX_REASSERTS) {
-      logger38.warn(`设置和别的标签页反复冲突,已放弃重写:${paths.join(", ")}`);
+      logger39.warn(`设置和别的标签页反复冲突,已放弃重写:${paths.join(", ")}`);
       reasserts = 0;
       return;
     }
@@ -29792,11 +30550,11 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       }
     }
     if (changedPaths.length) {
-      logger38.debug(`已从其他标签页同步 ${changedPaths.length} 项设置`);
+      logger39.debug(`已从其他标签页同步 ${changedPaths.length} 项设置`);
       dispatch(Events.SETTINGS_SYNC, { paths: changedPaths });
     }
     if (sibling) {
-      if (keep.length) logger38.debug(`和别的标签页同时保存,重写本页的 ${keep.length} 项`);
+      if (keep.length) logger39.debug(`和别的标签页同时保存,重写本页的 ${keep.length} 项`);
       protectAndReassert(keep);
     }
     writeBootSnapshot();
@@ -29899,7 +30657,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       });
     } catch (e3) {
       if (granted) throw e3;
-      logger38.debug("拿不到设置写入锁,直接写", e3);
+      logger39.debug("拿不到设置写入锁,直接写", e3);
       return fn2(false);
     } finally {
       clearTimeout(timer5);
@@ -29936,7 +30694,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       const rev = Math.max(0, ...[...partVer.values()].map((v3) => v3.rev));
       (W3.localStorage || localStorage).setItem(SITE_STORAGE_KEY, serialize({ ...doc3, [SAVED_AT]: Date.now(), [REV]: rev, [WRITER]: TAB_WRITER, [MIRROR]: { v: FORMAT, vers, base, parts: sortedParts() } }));
     } catch (e3) {
-      logger38.debug("写入 localStorage 镜像失败", e3);
+      logger39.debug("写入 localStorage 镜像失败", e3);
     }
   }
   function applyMirror(m3) {
@@ -30097,7 +30855,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         try {
           plan = planWrites(wrote);
         } catch (e3) {
-          logger38.warn("设置序列化失败", e3);
+          logger39.warn("设置序列化失败", e3);
           for (const p3 of wrote) dirty2.add(p3);
           return;
         }
@@ -30109,7 +30867,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
               job = writeOne(w4, wrote);
               if (job.r && typeof job.r.then === "function") await job.r;
             } catch (e3) {
-              logger38.warn("写入设置失败", e3);
+              logger39.warn("写入设置失败", e3);
               for (const p3 of wrote) if (partsOfPath(p3).includes(w4.part)) dirty2.add(p3);
               pendingSave = true;
               continue;
@@ -30159,7 +30917,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         bases.set(c3.part, c3.prev);
         done.push(c3);
       } catch (e3) {
-        logger38.warn("写入设置失败", e3);
+        logger39.warn("写入设置失败", e3);
       }
     }
     if (done.length) {
@@ -30182,7 +30940,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       await idbSet2(SITE_STORAGE_KEY, pending4.json);
       lastSiteBody = pending4.body;
     } catch (e3) {
-      logger38.debug("写入 IndexedDB 备份失败", e3);
+      logger39.debug("写入 IndexedDB 备份失败", e3);
     }
   }
   var debouncedSave = debounce2(() => {
@@ -30213,7 +30971,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         applyRemotePart(part, r3.deleted ? void 0 : r3.content, r3.ver, { parts: r3.parts, deleted: r3.deleted });
       });
     } catch (e3) {
-      logger38.debug("监听脚本管理器存储失败", e3);
+      logger39.debug("监听脚本管理器存储失败", e3);
     }
   }
   function catchUpPart(part) {
@@ -30427,7 +31185,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
 
   // core/lib/patches.js
-  var logger39 = new Logger("Patcher", "#c4b5fd");
+  var logger40 = new Logger("Patcher", "#c4b5fd");
   var IDENT = "(?:[A-Za-z_$][\\w$]*)";
   function expandIdent(source) {
     let out = "";
@@ -30477,7 +31235,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       if (false) {
         const refs = [...replace.matchAll(/\$(\d+)/g)].map((m3) => +m3[1]);
         const max = refs.length ? Math.max(...refs) : 0;
-        if (max > countGroups(match)) logger39.warn(`${pluginName6}: 替换引用了 $${max},但 match 只有 ${countGroups(match)} 个捕获组`, String(match));
+        if (max > countGroups(match)) logger40.warn(`${pluginName6}: 替换引用了 $${max},但 match 只有 ${countGroups(match)} 个捕获组`, String(match));
       }
       allowSelfRefs(self.key, replace);
       replace = replace.replaceAll("$self", self.expr);
@@ -30513,7 +31271,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     try {
       return !!pred();
     } catch (e3) {
-      logger39.error(`${label} 的 predicate 抛出异常`, e3);
+      logger40.error(`${label} 的 predicate 抛出异常`, e3);
       return false;
     }
   }
@@ -30620,7 +31378,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       try {
         hit = matchesFind(code, p3.find);
       } catch (e3) {
-        logger39.error(`${p3.plugin}: find 出错`, e3);
+        logger40.error(`${p3.plugin}: find 出错`, e3);
         continue;
       }
       if (false) p3.ms = (p3.ms || 0) + (now() - t0);
@@ -30647,7 +31405,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
             statuses.push({ match: String(r3.match), status: "noEffect" });
             stats2.noEffect++;
             failed3 = true;
-            if (!p3.noWarn && !r3.noWarn) logger39.warn(`${p3.plugin}: 替换无效果(模块 ${moduleId})`, describeFind(p3.rawFind), String(r3.match));
+            if (!p3.noWarn && !r3.noWarn) logger40.warn(`${p3.plugin}: 替换无效果(模块 ${moduleId})`, describeFind(p3.rawFind), String(r3.match));
           } else {
             code = next;
             statuses.push({ match: String(r3.match), status: "applied" });
@@ -30656,13 +31414,13 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
           statuses.push({ match: String(r3.match), status: "error", error: String(e3) });
           stats2.errors++;
           failed3 = true;
-          logger39.error(`${p3.plugin}: 替换出错(模块 ${moduleId})`, describeFind(p3.rawFind), e3);
+          logger40.error(`${p3.plugin}: 替换出错(模块 ${moduleId})`, describeFind(p3.rawFind), e3);
         }
       }
       if (p3.group && failed3) {
         code = before;
         for (const s3 of statuses) if (s3.status === "applied" || s3.status === "noEffect") s3.status = "reverted";
-        if (!p3.noWarn) logger39.warn(`${p3.plugin}: 成组补丁未全部生效,已撤销(模块 ${moduleId})`, describeFind(p3.rawFind));
+        if (!p3.noWarn) logger40.warn(`${p3.plugin}: 成组补丁未全部生效,已撤销(模块 ${moduleId})`, describeFind(p3.rawFind));
       }
       const appliedCount = statuses.filter((s3) => s3.status === "applied").length;
       if (appliedCount) appliedPlugins.add(p3.plugin);
@@ -30672,7 +31430,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
 
   // core/lib/turbopack.js
-  var logger40 = new Logger("Turbopack", "#93c5fd");
+  var logger41 = new Logger("Turbopack", "#93c5fd");
   var fnToString = Function.prototype.toString;
   var META3 = Symbol.for("uspp.voidpp.factory");
   var patches2 = [];
@@ -30728,7 +31486,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     try {
       cb(id, meta ? meta.plugins.slice() : [], meta ? meta.results.filter((r3) => r3.replacements.some((x4) => x4.status === "bypassed")) : []);
     } catch (e3) {
-      logger40.error("补丁失效监听者出错", e3);
+      logger41.error("补丁失效监听者出错", e3);
     }
   }
   var appliedEntries = (meta) => meta.results.flatMap((r3) => r3.replacements.filter((x4) => x4.status === "applied"));
@@ -30749,7 +31507,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       }
       patchStats2.bypassed += entries2.length;
     }
-    logger40.warn(`模块 ${id} 的补丁没有生效(${why}),相关插件改用运行时兜底:${meta ? meta.plugins.join(", ") : ""}`);
+    logger41.warn(`模块 ${id} 的补丁没有生效(${why}),相关插件改用运行时兜底:${meta ? meta.plugins.join(", ") : ""}`);
     trace("patch.lost", { id, why, plugins: meta ? meta.plugins : [] });
     for (const cb of [...lostListeners]) safeLost(cb, id);
   }
@@ -30757,7 +31515,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     if (patchStats2.injectionFallbacks.has(pluginName6)) return;
     patchStats2.injectionFallbacks.add(pluginName6);
     trace("fallback.enabled", { plugin: pluginName6, detail });
-    logger40.info(`${pluginName6} 的补丁被绕过,已启用运行时兜底${detail ? `(${detail})` : ""}`);
+    logger41.info(`${pluginName6} 的补丁被绕过,已启用运行时兜底${detail ? `(${detail})` : ""}`);
   }
   function checkLostPatches() {
     const c3 = runtime.cache;
@@ -30798,7 +31556,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       try {
         cb(exports, id);
       } catch (e3) {
-        logger40.error("模块加载监听者出错", e3);
+        logger41.error("模块加载监听者出错", e3);
       }
     }
   }
@@ -30822,7 +31580,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         try {
           cb(exports, key);
         } catch (e3) {
-          logger40.error("模块加载监听者出错", e3);
+          logger41.error("模块加载监听者出错", e3);
         }
       }
     }
@@ -30860,7 +31618,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       if (name in exports) {
         if (!inj.warned) {
           inj.warned = true;
-          logger40.warn(`injectExports:模块 ${id} 已有导出 ${name},不覆盖`);
+          logger41.warn(`injectExports:模块 ${id} 已有导出 ${name},不覆盖`);
         }
         continue;
       }
@@ -30869,7 +31627,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         inj.added.push([exports, name]);
         added = true;
       } catch (e3) {
-        logger40.warn(`injectExports:模块 ${id} 的导出对象不能追加属性`, e3);
+        logger41.warn(`injectExports:模块 ${id} 的导出对象不能追加属性`, e3);
       }
     }
     inj.targets.add(exports);
@@ -30940,7 +31698,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         if (typeof fn2 === "function") return fn2;
       }
     } catch (e3) {
-      logger40.debug("内联 script 编译失败,改用 Function", e3);
+      logger41.debug("内联 script 编译失败,改用 Function", e3);
     }
     const F4 = W3.Function || Function;
     return new F4(`return (${code}
@@ -30961,7 +31719,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       else hookRegistry(reg);
       rescanRuntimeCache();
     } catch (e3) {
-      logger40.error("获取运行时注册表失败", e3);
+      logger41.error("获取运行时注册表失败", e3);
     }
   }
   var nativeMapSet = Map.prototype.set;
@@ -31048,7 +31806,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
           } catch (e3) {
             meta.compileFailed = true;
             patchStats2.errors++;
-            logger40.error(`模块 ${id} 补丁后编译失败,改用原始代码(${meta.plugins.join(", ")})`, e3);
+            logger41.error(`模块 ${id} 补丁后编译失败,改用原始代码(${meta.plugins.join(", ")})`, e3);
           }
         }
         if (meta.compiled) fn2 = meta.compiled;
@@ -31064,7 +31822,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         meta.ranPatched = false;
         markLost(id, "运行出错");
         patchStats2.runtimeFallbacks++;
-        logger40.error(`模块 ${id} 补丁后运行出错,改用原始代码重新执行(${meta.plugins.join(", ")})`, e3);
+        logger41.error(`模块 ${id} 补丁后运行出错,改用原始代码重新执行(${meta.plugins.join(", ")})`, e3);
         ret = adapter.fresh(this, original, arguments);
       } finally {
         meta.executing = false;
@@ -31072,7 +31830,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       try {
         registerExports(id, adapter.exportsOf(arguments));
       } catch (e3) {
-        logger40.error(e3);
+        logger41.error(e3);
       }
       return ret;
     };
@@ -31136,7 +31894,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
             try {
               chunk[i3] = wrapFactory(ids[0], v3);
             } catch (e3) {
-              logger40.error("包装工厂失败", e3);
+              logger41.error("包装工厂失败", e3);
             }
           }
         }
@@ -31204,7 +31962,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
             try {
               handleChunk(c3);
             } catch (e3) {
-              logger40.error("处理分块失败", e3);
+              logger41.error("处理分块失败", e3);
             }
           }
           return r3;
@@ -31213,7 +31971,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
           try {
             handleChunk(c3);
           } catch (e3) {
-            logger40.error("处理分块失败", e3);
+            logger41.error("处理分块失败", e3);
           }
         }
         return origPush.apply(this, chunks);
@@ -31221,7 +31979,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       try {
         value.push = mine;
       } catch (e3) {
-        logger40.warn("无法包装 TURBOPACK.push", e3);
+        logger41.warn("无法包装 TURBOPACK.push", e3);
       }
       if (value.push === mine) pushWrapperOf.set(value, mine);
     }
@@ -31239,7 +31997,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     if (pre && !diag.coexistActive) {
       yieldedTo = pre;
       trace("turbopack.yield", pre);
-      logger40.info(`${pre},本脚本不再挂接,以免改变对方的行为;依赖补丁的功能改用渲染兜底或停用`);
+      logger41.info(`${pre},本脚本不再挂接,以免改变对方的行为;依赖补丁的功能改用渲染兜底或停用`);
       setTimeout(() => {
         bypassPending();
         notifyInactive();
@@ -31254,7 +32012,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       try {
         instrument(chainGet ? chainGet.call(W3) : void 0, { existing: true });
       } catch (e3) {
-        logger40.warn(e3);
+        logger41.warn(e3);
       }
     } else if (desc) {
       current3 = instrument(desc.value, { existing: true });
@@ -31268,7 +32026,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       return;
     }
     if (desc && !desc.configurable) {
-      logger40.warn("TURBOPACK 不可配置,只能包装其 push");
+      logger41.warn("TURBOPACK 不可配置,只能包装其 push");
       try {
         instrument(W3.TURBOPACK, { existing: true });
       } catch {
@@ -31293,7 +32051,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         else if (!chainGet) current3 = v3;
       }
     });
-    logger40.debug("已安装打包器拦截");
+    logger41.debug("已安装打包器拦截");
     trace("turbopack.install", { existing: desc ? "get" in desc || "set" in desc ? "accessor" : "value" : "none" });
   }
   function findInRegistry(test2) {
@@ -31349,22 +32107,22 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   function logHealthReport() {
     const { orphaned } = buildReport();
     if (replacedByOther || yieldedTo) {
-      logger40.info(`补丁统计:${yieldedTo ? "TURBOPACK 让给了先装的脚本" : "TURBOPACK 已被其他脚本接管"},${patchStats2.bypassed} 条补丁记为 bypassed,依赖它的功能改用渲染兜底或停用`);
+      logger41.info(`补丁统计:${yieldedTo ? "TURBOPACK 让给了先装的脚本" : "TURBOPACK 已被其他脚本接管"},${patchStats2.bypassed} 条补丁记为 bypassed,依赖它的功能改用渲染兜底或停用`);
       return { siteChanged: false };
     }
-    if (orphaned.length) logger40.warn(`以下补丁找不到对应模块(孤儿):
+    if (orphaned.length) logger41.warn(`以下补丁找不到对应模块(孤儿):
 ${orphaned.join("\n")}`);
     const noEffect = patchResults2.some((r3) => r3.replacements.some((s3) => s3.status === "noEffect"));
     const siteChanged = patchStats2.applied === 0 && (orphaned.length > 0 || noEffect);
-    if (siteChanged) logger40.warn("本次没有任何补丁生效,站点构建很可能已变化");
+    if (siteChanged) logger41.warn("本次没有任何补丁生效,站点构建很可能已变化");
     if (false) {
-      logger40.warn("已禁用插件中失配的补丁:", checkOnlyMismatches);
+      logger41.warn("已禁用插件中失配的补丁:", checkOnlyMismatches);
     }
     if (false) {
       const slow = patchTimings().filter((t3) => t3.ms >= 5).slice(0, 5);
-      if (slow.length) logger40.debug(`最慢的 find:${slow.map((t3) => `${t3.plugin} ${t3.ms}ms`).join(",")}`);
+      if (slow.length) logger41.debug(`最慢的 find:${slow.map((t3) => `${t3.plugin} ${t3.ms}ms`).join(",")}`);
     }
-    logger40.info(`补丁统计:applied ${patchStats2.applied},bypassed ${patchStats2.bypassed},noEffect ${patchStats2.noEffect},errors ${patchStats2.errors},运行时回退 ${patchStats2.runtimeFallbacks},被补丁模块 ${patchStats2.patchedModules.size}`);
+    logger41.info(`补丁统计:applied ${patchStats2.applied},bypassed ${patchStats2.bypassed},noEffect ${patchStats2.noEffect},errors ${patchStats2.errors},运行时回退 ${patchStats2.runtimeFallbacks},被补丁模块 ${patchStats2.patchedModules.size}`);
     return { siteChanged };
   }
   var lostCheckTimer = 0;
@@ -31382,7 +32140,7 @@ ${orphaned.join("\n")}`);
       try {
         cb();
       } catch (e3) {
-        logger40.error(e3);
+        logger41.error(e3);
       }
       return () => {
       };
@@ -31417,7 +32175,7 @@ ${orphaned.join("\n")}`);
   function declareTakeover(why) {
     replacedByOther = true;
     trace("takeover", why);
-    logger40.warn(`TURBOPACK 被其他脚本接管且没有串联本脚本的处理(${why}),不再争夺;之后加载的模块不打补丁,依赖补丁的功能改用渲染兜底或停用`);
+    logger41.warn(`TURBOPACK 被其他脚本接管且没有串联本脚本的处理(${why}),不再争夺;之后加载的模块不打补丁,依赖补丁的功能改用渲染兜底或停用`);
     bypassPending();
     notifyInactive();
   }
@@ -31428,10 +32186,10 @@ ${orphaned.join("\n")}`);
       try {
         cb();
       } catch (e3) {
-        logger40.error(e3);
+        logger41.error(e3);
       }
     }
-    if (!runtime.registry) (yieldedTo ? logger40.info : logger40.warn).call(logger40, "没取到打包器的运行时,依赖站点模块的界面入口(渲染兜底等)无法启用;框架设置从脚本管理器菜单打开");
+    if (!runtime.registry) (yieldedTo ? logger41.info : logger41.warn).call(logger41, "没取到打包器的运行时,依赖站点模块的界面入口(渲染兜底等)无法启用;框架设置从脚本管理器菜单打开");
   }
   var takeoverSeq = 0;
   function bypassPending() {
@@ -31453,7 +32211,7 @@ ${orphaned.join("\n")}`);
   function watchInstrumentation(durationMs = 2e4) {
     if (!installed || yieldedTo) return;
     const until = Date.now() + durationMs;
-    const tick3 = () => {
+    const tick4 = () => {
       if (replacedByOther) return;
       try {
         const why = takeoverReason();
@@ -31473,13 +32231,13 @@ ${orphaned.join("\n")}`);
         }
       } catch {
       }
-      if (Date.now() < until || suspect) setTimeout(tick3, 50);
+      if (Date.now() < until || suspect) setTimeout(tick4, 50);
     };
-    tick3();
+    tick4();
   }
 
   // core/lib/styles.js
-  var logger41 = new Logger("Styles", "#f9a8d4");
+  var logger42 = new Logger("Styles", "#f9a8d4");
   var styles = /* @__PURE__ */ new Map();
   var container = null;
   var pendingDom = false;
@@ -31509,7 +32267,7 @@ ${orphaned.join("\n")}`);
         try {
           s3.sheet.replaceSync(s3.css);
         } catch (e3) {
-          logger41.warn(`样式 ${name} 解析失败`, e3);
+          logger42.warn(`样式 ${name} 解析失败`, e3);
         }
         s3.sheetCss = s3.css;
       }
@@ -31593,7 +32351,7 @@ ${orphaned.join("\n")}`);
             s3.sheet.replaceSync(s3.css);
             s3.sheetCss = s3.css;
           } catch (e3) {
-            logger41.warn(`样式 ${name} 解析失败`, e3);
+            logger42.warn(`样式 ${name} 解析失败`, e3);
           }
         }
         sr.adoptedStyleSheets = enabled.map(([, s3]) => s3.sheet).filter(Boolean);
@@ -31629,7 +32387,7 @@ ${orphaned.join("\n")}`);
   function enableStyle2(name) {
     const s3 = styles.get(name);
     if (!s3) {
-      logger41.warn(`样式 ${name} 未注册`);
+      logger42.warn(`样式 ${name} 未注册`);
       return false;
     }
     if (s3.enabled) return false;
@@ -31659,7 +32417,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/finders.js
-  var logger42 = new Logger("Finders", "#67e8f9");
+  var logger43 = new Logger("Finders", "#67e8f9");
   var fnToString2 = Function.prototype.toString;
   var REACT_MEMO = Symbol.for("react.memo");
   var REACT_FORWARD_REF = Symbol.for("react.forward_ref");
@@ -31832,7 +32590,7 @@ ${orphaned.join("\n")}`);
           break;
         }
       }
-      if (!(name in out)) logger42.debug(`mapMangledCssClasses:模块里没有类名 ${name}`);
+      if (!(name in out)) logger43.debug(`mapMangledCssClasses:模块里没有类名 ${name}`);
     }
     return out;
   }
@@ -31859,7 +32617,7 @@ ${orphaned.join("\n")}`);
         }
       }
     });
-    if (left) logger42.debug(`findBulk:${filterFns.length} 个过滤器只找到 ${filterFns.length - left} 个`);
+    if (left) logger43.debug(`findBulk:${filterFns.length} 个过滤器只找到 ${filterFns.length - left} 个`);
     return results;
   }
   function incremental(filter, pick2 = (v3) => v3) {
@@ -31957,7 +32715,7 @@ ${orphaned.join("\n")}`);
       if (runtime.ctx && typeof runtime.ctx.r === "function") return runtime.ctx.r(isNaN(+id) ? id : +id);
       if (typeof runtime.require === "function" && runtime.registry && Object.prototype.hasOwnProperty.call(runtime.registry, id)) return runtime.require(isNaN(+id) ? id : +id);
     } catch (e3) {
-      logger42.debug(`加载模块 ${id} 失败`, e3);
+      logger43.debug(`加载模块 ${id} 失败`, e3);
     }
     return null;
   }
@@ -32049,7 +32807,7 @@ ${orphaned.join("\n")}`);
     const patterns = Array.isArray(code) ? code : [code];
     const hit = findInRegistry(srcMatcher(patterns))[0];
     if (!hit) {
-      logger42.warn("extractAndLoadChunks:没有找到匹配的模块", patterns.map(String));
+      logger43.warn("extractAndLoadChunks:没有找到匹配的模块", patterns.map(String));
       return false;
     }
     let src = "";
@@ -32060,25 +32818,25 @@ ${orphaned.join("\n")}`);
     const re = matcher instanceof RegExp ? new RegExp(matcher.source, matcher.flags.replace("g", "")) : canonicalizeRegex(matcher);
     const m3 = re.exec(src);
     if (!m3) {
-      logger42.warn("extractAndLoadChunks:模块里没有加载分块的写法", patterns.map(String));
+      logger43.warn("extractAndLoadChunks:模块里没有加载分块的写法", patterns.map(String));
       return false;
     }
     const paths = isWebpack() ? [...String(m3[1] || "").matchAll(WEBPACK_CHUNK_ID)].map((x4) => x4[1].replace(/^"|"$/g, "")) : [...String(m3[1] || "").matchAll(CHUNK_IN_LIST)].map((x4) => x4[1]);
     try {
       await Promise.all(paths.map(loadChunk));
     } catch (e3) {
-      logger42.warn("extractAndLoadChunks:加载分块失败", e3);
+      logger43.warn("extractAndLoadChunks:加载分块失败", e3);
       return false;
     }
     if (m3[2] == null) return true;
     const id = /^\d+$/.test(m3[2]) ? +m3[2] : m3[2].replace(/^"|"$/g, "");
     if (!await waitRegistered(id)) {
-      logger42.warn(`extractAndLoadChunks:入口模块 ${id} 没有注册`);
+      logger43.warn(`extractAndLoadChunks:入口模块 ${id} 没有注册`);
       return false;
     }
     const exports = requireModule2(id);
     if (exports == null) {
-      logger42.warn(`extractAndLoadChunks:入口模块 ${id} 执行失败`);
+      logger43.warn(`extractAndLoadChunks:入口模块 ${id} 执行失败`);
       return false;
     }
     rescanRuntimeCache();
@@ -32112,7 +32870,7 @@ ${orphaned.join("\n")}`);
       try {
         callback(existing);
       } catch (e3) {
-        logger42.error("waitFor 回调出错", e3);
+        logger43.error("waitFor 回调出错", e3);
       }
       return () => {
       };
@@ -32135,7 +32893,7 @@ ${orphaned.join("\n")}`);
         try {
           callback(hit);
         } catch (e3) {
-          logger42.error("waitFor 回调出错", e3);
+          logger43.error("waitFor 回调出错", e3);
         }
       }
     });
@@ -32145,7 +32903,7 @@ ${orphaned.join("\n")}`);
     };
     if (timeoutMs) timer5 = setTimeout(() => {
       unsub2();
-      logger42.warn(`waitFor 超时(${timeoutMs} ms)`, filter);
+      logger43.warn(`waitFor 超时(${timeoutMs} ms)`, filter);
     }, timeoutMs);
     return cancel2;
   }
@@ -32183,7 +32941,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/dom.js
-  var logger43 = new Logger("DOM", "#a7f3d0");
+  var logger44 = new Logger("DOM", "#a7f3d0");
   var subs = /* @__PURE__ */ new Set();
   var mo2 = null;
   var pendingAdded = /* @__PURE__ */ new Set();
@@ -32236,7 +32994,7 @@ ${orphaned.join("\n")}`);
           try {
             s3.added(el);
           } catch (e3) {
-            logger43.error("observe 回调出错", e3);
+            logger44.error("observe 回调出错", e3);
           }
         }
       }
@@ -32247,7 +33005,7 @@ ${orphaned.join("\n")}`);
           try {
             s3.removed(el);
           } catch (e3) {
-            logger43.error("observe 回调出错", e3);
+            logger44.error("observe 回调出错", e3);
           }
         }
       }
@@ -32269,7 +33027,7 @@ ${orphaned.join("\n")}`);
         try {
           added(el);
         } catch (e3) {
-          logger43.error("observe 回调出错", e3);
+          logger44.error("observe 回调出错", e3);
         }
       }
     });
@@ -32404,7 +33162,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/network.js
-  var logger44 = new Logger("Network", "#c4b5fd");
+  var logger45 = new Logger("Network", "#c4b5fd");
   var reqSubs = /* @__PURE__ */ new Set();
   var resSubs = /* @__PURE__ */ new Set();
   var reqRw = /* @__PURE__ */ new Set();
@@ -32430,9 +33188,9 @@ ${orphaned.join("\n")}`);
   var call2 = (fn2, ctx) => {
     try {
       const r3 = fn2(ctx);
-      r3?.catch?.((e3) => logger44.error("网络回调出错", e3));
+      r3?.catch?.((e3) => logger45.error("网络回调出错", e3));
     } catch (e3) {
-      logger44.error("网络回调出错", e3);
+      logger45.error("网络回调出错", e3);
     }
   };
   var isResponse = (r3) => !!r3 && typeof r3 === "object" && typeof r3.clone === "function" && typeof r3.text === "function" && "status" in r3;
@@ -32520,7 +33278,7 @@ ${orphaned.join("\n")}`);
           try {
             r3 = await s3.handler(ctx);
           } catch (e3) {
-            logger44.error("请求改写出错,跳过", e3);
+            logger45.error("请求改写出错,跳过", e3);
             continue;
           }
           if (!r3) continue;
@@ -32542,7 +33300,7 @@ ${orphaned.join("\n")}`);
           try {
             r3 = await s3.handler({ ...resCtx(res, curUrl, method), respond: makeResponse });
           } catch (e3) {
-            logger44.error("响应改写出错,跳过", e3);
+            logger45.error("响应改写出错,跳过", e3);
             continue;
           }
           if (isResponse(r3)) res = r3;
@@ -32554,7 +33312,7 @@ ${orphaned.join("\n")}`);
     try {
       W3.fetch = wrapped2;
     } catch (e3) {
-      logger44.warn("无法包装 fetch", e3);
+      logger45.warn("无法包装 fetch", e3);
     }
   }
   function wrapXhr() {
@@ -32569,11 +33327,11 @@ ${orphaned.join("\n")}`);
         try {
           r3 = s3.handler({ url: info.url, method: info.method, type: "xhr", phase: "open", respond: makeResponse });
         } catch (e3) {
-          logger44.error("请求改写出错,跳过", e3);
+          logger45.error("请求改写出错,跳过", e3);
           continue;
         }
         if (r3?.then) {
-          logger44.warn("XHR 请求的改写函数必须同步返回,已忽略");
+          logger45.warn("XHR 请求的改写函数必须同步返回,已忽略");
           continue;
         }
         if (r3?.block) info.blocked = true;
@@ -32606,7 +33364,7 @@ ${orphaned.join("\n")}`);
           try {
             r3 = s3.handler({ url: info.url, method: info.method, type: "xhr", phase: "send", body, json: () => JSON.parse(body), respond: makeResponse });
           } catch (e3) {
-            logger44.error("请求改写出错,跳过", e3);
+            logger45.error("请求改写出错,跳过", e3);
             continue;
           }
           if (r3?.then) continue;
@@ -32644,11 +33402,11 @@ ${orphaned.join("\n")}`);
         try {
           r3 = s3.handler({ ...info, status: xhr.status, type: "xhr", text: () => text, json: () => JSON.parse(text) });
         } catch (e3) {
-          logger44.error("响应改写出错,跳过", e3);
+          logger45.error("响应改写出错,跳过", e3);
           continue;
         }
         if (r3?.then) {
-          logger44.warn("XHR 响应的改写函数必须同步返回,已忽略");
+          logger45.warn("XHR 响应的改写函数必须同步返回,已忽略");
           continue;
         }
         if (r3 === void 0 || r3 === null) continue;
@@ -32671,7 +33429,7 @@ ${orphaned.join("\n")}`);
         }
       } });
     } catch (e3) {
-      logger44.debug("无法改写 XHR 响应", e3, proto);
+      logger45.debug("无法改写 XHR 响应", e3, proto);
     }
   }
   function installNetworkHooks() {
@@ -32704,7 +33462,7 @@ ${orphaned.join("\n")}`);
         try {
           r3 = s3.hooks.message(data, target2);
         } catch (err) {
-          logger44.error(`${kind2} 消息处理出错`, err);
+          logger45.error(`${kind2} 消息处理出错`, err);
           continue;
         }
         if (r3 === false) {
@@ -32733,7 +33491,7 @@ ${orphaned.join("\n")}`);
         try {
           onCreate(obj, absUrl(args[0]));
         } catch (e3) {
-          logger44.error(`${name} 包装出错`, e3);
+          logger45.error(`${name} 包装出错`, e3);
         }
         return obj;
       }
@@ -32742,7 +33500,7 @@ ${orphaned.join("\n")}`);
       W3[name] = P4;
       return true;
     } catch (e3) {
-      logger44.warn(`无法包装 ${name}`, e3);
+      logger45.warn(`无法包装 ${name}`, e3);
       return false;
     }
   }
@@ -32761,7 +33519,7 @@ ${orphaned.join("\n")}`);
               try {
                 r3 = s4.hooks.send(data, ws);
               } catch (e3) {
-                logger44.error("WebSocket 发送处理出错", e3);
+                logger45.error("WebSocket 发送处理出错", e3);
                 continue;
               }
               if (r3 === false) return void 0;
@@ -32774,7 +33532,7 @@ ${orphaned.join("\n")}`);
           try {
             s4.hooks.open(ws, url);
           } catch (e3) {
-            logger44.error("WebSocket open 处理出错", e3);
+            logger45.error("WebSocket open 处理出错", e3);
           }
         }
       });
@@ -32792,7 +33550,7 @@ ${orphaned.join("\n")}`);
           try {
             s4.hooks.open(es, url);
           } catch (e3) {
-            logger44.error("EventSource open 处理出错", e3);
+            logger45.error("EventSource open 处理出错", e3);
           }
         }
       });
@@ -32803,7 +33561,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/jsxhook.js
-  var logger45 = new Logger("RenderHook", "#fca5a5");
+  var logger46 = new Logger("RenderHook", "#fca5a5");
   var hooks = /* @__PURE__ */ new Map();
   var stringHooks = /* @__PURE__ */ new Map();
   var installed4 = false;
@@ -32839,7 +33597,7 @@ ${orphaned.join("\n")}`);
             const out = fn2(props, key, (p3 = props) => orig.call(this, type, p3, key));
             if (out !== void 0) return out;
           } catch (e3) {
-            logger45.error("渲染兜底钩子出错", e3);
+            logger46.error("渲染兜底钩子出错", e3);
           }
         }
       } finally {
@@ -32858,10 +33616,10 @@ ${orphaned.join("\n")}`);
       target.jsx = wrap(target.jsx);
       target.jsxs = wrap(target.jsxs);
       installed4 = true;
-      logger45.debug("已挂接 jsx 运行时");
+      logger46.debug("已挂接 jsx 运行时");
       return true;
     } catch (e3) {
-      logger45.warn("挂接 jsx 运行时失败", e3);
+      logger46.warn("挂接 jsx 运行时失败", e3);
       return false;
     }
   }
@@ -32896,7 +33654,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/slots.js
-  var logger46 = new Logger("Slots", "#fdba74");
+  var logger47 = new Logger("Slots", "#fdba74");
   var slots = /* @__PURE__ */ new Map();
   var listeners = /* @__PURE__ */ new Map();
   var anyListeners = /* @__PURE__ */ new Set();
@@ -32907,7 +33665,7 @@ ${orphaned.join("\n")}`);
       try {
         fn2(slot);
       } catch (e3) {
-        logger46.error("注入点监听者出错", e3);
+        logger47.error("注入点监听者出错", e3);
       }
     }
   }
@@ -32940,7 +33698,7 @@ ${orphaned.join("\n")}`);
         const r3 = def2.patch(cur, ctx);
         if (Array.isArray(r3)) cur = r3;
       } catch (e3) {
-        logger46.error(`菜单补丁 ${def2.id} 出错,已跳过`, e3);
+        logger47.error(`菜单补丁 ${def2.id} 出错,已跳过`, e3);
       }
     }
     return cur;
@@ -32948,13 +33706,13 @@ ${orphaned.join("\n")}`);
   var isPatchOnly = (def2) => typeof def2.patch === "function" && def2.label == null && def2.render == null;
 
   // core/lib/patcher.js
-  var logger47 = new Logger("Patcher", "#f9a8d4");
+  var logger48 = new Logger("Patcher", "#f9a8d4");
   var records = /* @__PURE__ */ new WeakMap();
   var safe = (label, fn2) => {
     try {
       return fn2();
     } catch (e3) {
-      logger47.error(`${label} 出错`, e3);
+      logger48.error(`${label} 出错`, e3);
       return void 0;
     }
   };
@@ -32994,7 +33752,7 @@ ${orphaned.join("\n")}`);
               return hk.instead(a3, (...x4) => callInner(x4.length ? x4 : a3), self);
             } catch (e3) {
               if (innerThrew) throw e3;
-              logger47.error(`instead 补丁(${hk.label})出错,改用原方法`, e3);
+              logger48.error(`instead 补丁(${hk.label})出错,改用原方法`, e3);
               return inner(a3);
             }
           };
@@ -33054,14 +33812,14 @@ ${orphaned.join("\n")}`);
         rec.installed = false;
         map.delete(name);
       } catch (e3) {
-        logger47.debug("还原方法失败,保留透传", e3);
+        logger48.debug("还原方法失败,保留透传", e3);
       }
     };
   }
   var isPatched = (obj, name) => !!records.get(obj)?.get(name)?.hooks.length;
 
   // core/lib/datastore.js
-  var logger48 = new Logger("DataStore", "#99f6e4");
+  var logger49 = new Logger("DataStore", "#99f6e4");
   var DATA_DB = `UserscriptPP:${SCRIPT_ID}:data`;
   var STORE2 = "kv";
   var SEP = "\0";
@@ -33081,7 +33839,7 @@ ${orphaned.join("\n")}`);
       req.onerror = () => reject(req.error);
       req.onblocked = () => reject(new Error("blocked"));
     }).catch((e3) => {
-      logger48.warn("IndexedDB 不可用,插件数据只保存在本次页面的内存里", e3?.message ?? e3);
+      logger49.warn("IndexedDB 不可用,插件数据只保存在本次页面的内存里", e3?.message ?? e3);
       memory4 ??= /* @__PURE__ */ new Map();
       return null;
     });
@@ -33174,7 +33932,7 @@ ${orphaned.join("\n")}`);
           const v3 = await idbGet4(k4(key));
           return v3 === void 0 ? fallback : v3;
         } catch (e3) {
-          logger48.error(`${plugin} 读取数据失败`, e3);
+          logger49.error(`${plugin} 读取数据失败`, e3);
           return fallback;
         }
       },
@@ -33233,12 +33991,12 @@ ${orphaned.join("\n")}`);
         if (!keep.has(name)) await idbDel(key);
       }
     } catch (e3) {
-      logger48.debug("清理插件数据失败", e3);
+      logger49.debug("清理插件数据失败", e3);
     }
   }
 
   // core/lib/plugin-errors.js
-  var logger49 = new Logger("Plugins", "#a7f3d0");
+  var logger50 = new Logger("Plugins", "#a7f3d0");
   var stats = /* @__PURE__ */ new Map();
   var listeners2 = /* @__PURE__ */ new Set();
   var BREAKER_LIMIT = 10;
@@ -33258,7 +34016,7 @@ ${orphaned.join("\n")}`);
   };
   function reportPluginError(plugin, where, err) {
     if (!plugin) {
-      logger49.error(`${where} 出错`, err);
+      logger50.error(`${where} 出错`, err);
       return;
     }
     let s3 = stats.get(plugin);
@@ -33267,7 +34025,7 @@ ${orphaned.join("\n")}`);
     s3.count++;
     s3.last = { where, message: String(err?.message ?? err).slice(0, 300), at: now2 };
     s3.recent = [...s3.recent.filter((t3) => now2 - t3 < BREAKER_WINDOW_MS), now2];
-    logger49.error(`${plugin}(${where})出错`, err);
+    logger50.error(`${plugin}(${where})出错`, err);
     for (const fn2 of [...listeners2]) {
       try {
         fn2(plugin, s3);
@@ -33280,10 +34038,10 @@ ${orphaned.join("\n")}`);
       try {
         stopped = breaker(plugin, s3) !== false;
       } catch (e3) {
-        logger49.error(`停用 ${plugin} 失败`, e3);
+        logger50.error(`停用 ${plugin} 失败`, e3);
       }
       if (stopped) {
-        logger49.warn(`${plugin} 在 ${BREAKER_WINDOW_MS / 1e3} 秒内出错 ${BREAKER_LIMIT} 次,本页已停用`);
+        logger50.warn(`${plugin} 在 ${BREAKER_WINDOW_MS / 1e3} 秒内出错 ${BREAKER_LIMIT} 次,本页已停用`);
         for (const fn2 of [...tripListeners]) {
           try {
             fn2(plugin, s3);
@@ -33333,7 +34091,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/scope.js
-  var logger50 = new Logger("Scope", "#a5b4fc");
+  var logger51 = new Logger("Scope", "#a5b4fc");
   var scopes = /* @__PURE__ */ new Map();
   var current2 = null;
   var currentOwner = () => current2;
@@ -33387,7 +34145,7 @@ ${orphaned.join("\n")}`);
         try {
           fn2();
         } catch (e3) {
-          logger50.error(`${name} 清理出错`, e3);
+          logger51.error(`${name} 清理出错`, e3);
         }
         return fn2;
       }
@@ -33513,7 +34271,7 @@ ${orphaned.join("\n")}`);
           try {
             fn2();
           } catch (e3) {
-            logger50.error(`${name} 清理出错`, e3);
+            logger51.error(`${name} 清理出错`, e3);
           }
         }
       });
@@ -33554,7 +34312,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/commands.js
-  var logger51 = new Logger("Commands", "#bef264");
+  var logger52 = new Logger("Commands", "#bef264");
   var commands = /* @__PURE__ */ new Map();
   var listeners3 = /* @__PURE__ */ new Set();
   var emit3 = () => {
@@ -33619,7 +34377,7 @@ ${orphaned.join("\n")}`);
       Settings2.plugins.Settings.commandUsage = usage;
       return true;
     } catch (e3) {
-      logger51.error(`命令 ${c3.name} 出错`, e3);
+      logger52.error(`命令 ${c3.name} 出错`, e3);
       return false;
     }
   }
@@ -33674,7 +34432,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/interceptors.js
-  var logger52 = new Logger("Interceptors", "#fca5a5");
+  var logger53 = new Logger("Interceptors", "#fca5a5");
   var chains = /* @__PURE__ */ new Map();
   var declared = /* @__PURE__ */ new Set();
   function setSiteInterceptors(list2) {
@@ -33683,7 +34441,7 @@ ${orphaned.join("\n")}`);
   function addInterceptor(name, fn2, { id = "", order = 0 } = {}) {
     if (typeof fn2 !== "function") return () => {
     };
-    if (!declared.has(name)) logger52.debug(`登记了当前站点没有声明的拦截器 ${name}`);
+    if (!declared.has(name)) logger53.debug(`登记了当前站点没有声明的拦截器 ${name}`);
     let list2 = chains.get(name);
     if (!list2) chains.set(name, list2 = []);
     const entry = { id, fn: fn2, order };
@@ -33712,7 +34470,7 @@ ${orphaned.join("\n")}`);
       try {
         r3 = await withTimeout(fn2(cur), timeout);
       } catch (e3) {
-        logger52.error(`拦截器 ${name}(${id})出错或超时,已跳过`, e3);
+        logger53.error(`拦截器 ${name}(${id})出错或超时,已跳过`, e3);
         continue;
       }
       if (r3 === void 0) continue;
@@ -33753,7 +34511,7 @@ ${orphaned.join("\n")}`);
   var getRegisteredPages = () => [...pages2.values()].sort((a3, b3) => (a3.order ?? 0) - (b3.order ?? 0));
 
   // core/lib/safemode.js
-  var logger53 = new Logger("SafeMode", "#fca5a5");
+  var logger54 = new Logger("SafeMode", "#fca5a5");
   var LEGACY_BOOT_KEY = "UserscriptPPBoot";
   var BOOT_KEY2 = `UserscriptPPBoot:${SCRIPT_ID}`;
   var RAPID_MS = 2 * 60 * 1e3;
@@ -33791,13 +34549,13 @@ ${orphaned.join("\n")}`);
     }
   };
   var bootTrackingAvailable = () => storageOk;
-  var active2 = false;
+  var active3 = false;
   var reason = null;
   var previous = {};
   var state2 = {};
   var failedThisBoot = false;
   var healthy = false;
-  var isSafeMode = () => active2;
+  var isSafeMode = () => active3;
   var safeModeReason = () => reason;
   var lastBootInfo = () => ({ lastPlugin: previous.lastPlugin ?? null, failed: previous.failed ?? [] });
   var save = (v3) => {
@@ -33821,17 +34579,17 @@ ${orphaned.join("\n")}`);
     const rapid = previous.pending && now2 - (previous.at || 0) < RAPID_MS;
     const pending4 = rapid ? previous.pending || 0 : 0;
     if (previous.force) {
-      active2 = true;
+      active3 = true;
       reason = "manual";
     } else if (hash) {
-      active2 = true;
+      active3 = true;
       reason = "url";
     } else if (pending4 >= 2) {
-      active2 = true;
+      active3 = true;
       reason = "crash";
     }
-    save({ pending: active2 ? 0 : pending4 + 1, at: now2, lastPlugin: null, failed: [] });
-    if (active2) logger53.warn(`已进入安全模式(${reason}):只启动必需插件`);
+    save({ pending: active3 ? 0 : pending4 + 1, at: now2, lastPlugin: null, failed: [] });
+    if (active3) logger54.warn(`已进入安全模式(${reason}):只启动必需插件`);
   }
   function markBootHealthy(delay = 1e4) {
     const done = () => {
@@ -33870,7 +34628,7 @@ ${orphaned.join("\n")}`);
 
   // core/lib/plugins.js
   var perfNow = () => typeof performance !== "undefined" ? performance.now() : Date.now();
-  var logger54 = new Logger("PluginManager", "#a5b4fc");
+  var logger55 = new Logger("PluginManager", "#a5b4fc");
   var StartAt2 = Object.freeze({
     Init: "Init",
     DOMContentLoaded: "DOMContentLoaded",
@@ -34001,7 +34759,7 @@ ${orphaned.join("\n")}`);
     if (def2.site == null) def2.site = runtime2 ? getSite().id : "*";
     if (def2.site !== "*" && def2.site !== getSite().id) {
       otherSites.add(def2.name);
-      if (runtime2) logger54.warn(`${def2.name} 属于站点 ${def2.site},不是当前站点,未注册`);
+      if (runtime2) logger55.warn(`${def2.name} 属于站点 ${def2.site},不是当前站点,未注册`);
       return false;
     }
     const p3 = def2;
@@ -34039,7 +34797,7 @@ ${orphaned.join("\n")}`);
         try {
           addPatch(patch, p3.name, { checkOnly: !enabled, key: `${p3.name}#${i3}` });
         } catch (e3) {
-          logger54.error(`登记 ${p3.name} 的第 ${i3} 条补丁失败`, e3);
+          logger55.error(`登记 ${p3.name} 的第 ${i3} 条补丁失败`, e3);
         }
       });
     }
@@ -34092,7 +34850,7 @@ ${orphaned.join("\n")}`);
     bootSnapshot();
     const added = [...computeReload()].filter((n2) => !pendingReload.has(n2));
     for (const n2 of computeReload()) pendingReload.add(n2);
-    if (added.length) logger54.info(`补丁要重新加载页面才生效:${added.join(", ")}`);
+    if (added.length) logger55.info(`补丁要重新加载页面才生效:${added.join(", ")}`);
     return added;
   }
   function pluginSlots(p3) {
@@ -34104,7 +34862,7 @@ ${orphaned.join("\n")}`);
       try {
         extra = map(p3[field], p3);
       } catch (e3) {
-        logger54.error(`${p3.name}.${field} 转换失败`, e3);
+        logger55.error(`${p3.name}.${field} 转换失败`, e3);
       }
       for (const [slot, v3] of Object.entries(extra || {})) {
         if (v3 == null) continue;
@@ -34125,7 +34883,7 @@ ${orphaned.join("\n")}`);
       try {
         fn2();
       } catch (e3) {
-        logger54.error(`${name} 清理出错`, e3);
+        logger55.error(`${name} 清理出错`, e3);
       }
     }
   }
@@ -34179,17 +34937,17 @@ ${orphaned.join("\n")}`);
     }
     trace("plugin.start", p3.name);
     if (stack.includes(p3.name)) {
-      logger54.error(`发现循环依赖:${[...stack, p3.name].join(" -> ")}`);
+      logger55.error(`发现循环依赖:${[...stack, p3.name].join(" -> ")}`);
       return false;
     }
     for (const dep of p3.dependencies || []) {
       const d3 = plugins[dep];
       if (!d3) {
-        logger54.warn(`${p3.name} 依赖的插件 ${dep} 不存在`);
+        logger55.warn(`${p3.name} 依赖的插件 ${dep} 不存在`);
         return false;
       }
       if (!d3.started) {
-        logger54.debug(`${p3.name} 依赖的插件 ${dep} 没在运行,暂不启动`);
+        logger55.debug(`${p3.name} 依赖的插件 ${dep} 没在运行,暂不启动`);
         return false;
       }
     }
@@ -34210,9 +34968,9 @@ ${orphaned.join("\n")}`);
         enableStyle2(p3.managedStyle);
         if (!pluginHasPatches(p3)) track(p3.name, () => disableStyle2(p3.managedStyle));
       }
-      const started6 = runAs(p3.name, () => p3.start?.(ctx));
-      if (started6 && typeof started6.then === "function") {
-        const pr = p3.startPromise = Promise.resolve(started6).then(() => {
+      const started7 = runAs(p3.name, () => p3.start?.(ctx));
+      if (started7 && typeof started7.then === "function") {
+        const pr = p3.startPromise = Promise.resolve(started7).then(() => {
           if (p3.startPromise !== pr) return;
           const from = pluginPhase(p3);
           p3.startPromise = null;
@@ -34222,7 +34980,7 @@ ${orphaned.join("\n")}`);
         }, (e3) => {
           if (p3.startPromise !== pr) return;
           p3.startPromise = null;
-          logger54.error(`启动 ${p3.name} 失败(async start)`, e3);
+          logger55.error(`启动 ${p3.name} 失败(async start)`, e3);
           afterReconcile(() => {
             if (!p3.started || p3.startPromise) return;
             const from = pluginPhase(p3);
@@ -34276,10 +35034,10 @@ ${orphaned.join("\n")}`);
       p3.tripped = false;
       resetBreaker(p3.name);
       p3.startMs = Math.round((perfNow() - t0) * 10) / 10;
-      logger54.debug(`已启动 ${p3.name}(${p3.startMs} ms)`);
+      logger55.debug(`已启动 ${p3.name}(${p3.startMs} ms)`);
       return true;
     } catch (e3) {
-      logger54.error(`启动 ${p3.name} 失败`, e3);
+      logger55.error(`启动 ${p3.name} 失败`, e3);
       p3.startError = e3;
       p3.startFailedAsync = false;
       noteFailed(p3.name);
@@ -34287,7 +35045,7 @@ ${orphaned.join("\n")}`);
       try {
         runAs(p3.name, () => p3.stop?.(ctx));
       } catch (e22) {
-        logger54.error(`${p3.name}.stop 出错`, e22);
+        logger55.error(`${p3.name}.stop 出错`, e22);
       }
       runCleanup(p3.name);
       closeScope(p3.name);
@@ -34320,7 +35078,7 @@ ${orphaned.join("\n")}`);
     try {
       runAs(p3.name, () => p3.stop?.(getScope(p3.name) ?? void 0));
     } catch (e3) {
-      logger54.error(`${p3.name}.stop 出错`, e3);
+      logger55.error(`${p3.name}.stop 出错`, e3);
     }
     runCleanup(p3.name);
     closeScope(p3.name);
@@ -34328,21 +35086,21 @@ ${orphaned.join("\n")}`);
       try {
         disableStyle2(p3.managedStyle);
       } catch (e3) {
-        logger54.error(e3);
+        logger55.error(e3);
       }
     }
     for (const sel of p3.cleanupSelectors || []) {
       try {
         document.querySelectorAll(sel).forEach((el) => el.remove());
       } catch (e3) {
-        logger54.error(`${p3.name} 清理选择器 ${sel} 出错`, e3);
+        logger55.error(`${p3.name} 清理选择器 ${sel} 出错`, e3);
       }
     }
     p3.started = false;
     p3.startPromise = null;
     p3.suspended = false;
     p3.finishStart?.();
-    logger54.debug(`已停止 ${p3.name}`);
+    logger55.debug(`已停止 ${p3.name}`);
     return true;
   }
   function shouldRun(p3, seen = /* @__PURE__ */ new Set()) {
@@ -34439,7 +35197,7 @@ ${orphaned.join("\n")}`);
     try {
       dispatch(Events.PLUGIN_PHASE, { changes });
     } catch (e3) {
-      logger54.error("阶段通知出错", e3);
+      logger55.error("阶段通知出错", e3);
     }
   }
   var reconciling = false;
@@ -34484,13 +35242,13 @@ ${orphaned.join("\n")}`);
     try {
       refreshReload();
     } catch (e3) {
-      logger54.error("重算要刷新的插件出错", e3);
+      logger55.error("重算要刷新的插件出错", e3);
     }
     while (settled.length && !reconciling) {
       try {
         settled.shift()();
       } catch (e3) {
-        logger54.error("收敛后续步骤出错", e3);
+        logger55.error("收敛后续步骤出错", e3);
       }
     }
     return failed3;
@@ -34631,7 +35389,7 @@ ${orphaned.join("\n")}`);
       }
       delete Settings2.plugins[name];
       delete seen[name];
-      logger54.info(`插件 ${name} 已 ${Math.round((now2 - at) / DAY_MS3)} 天没出现,删除它的设置和数据`);
+      logger55.info(`插件 ${name} 已 ${Math.round((now2 - at) / DAY_MS3)} 天没出现,删除它的设置和数据`);
     }
     for (const name of Object.keys(plain2)) if (!present(name) && now2 - plain2[name] < STALE_MS3) keep.add(name);
     return [...keep];
@@ -34648,7 +35406,7 @@ ${orphaned.join("\n")}`);
   function enforceDependencies() {
     for (const p3 of Object.values(plugins)) {
       if (!isPluginEnabled(p3.name)) continue;
-      for (const d3 of p3.dependencies || []) if (!plugins[d3]) logger54.warn(`${p3.name} 依赖的插件 ${d3} 不在当前站点`);
+      for (const d3 of p3.dependencies || []) if (!plugins[d3]) logger55.warn(`${p3.name} 依赖的插件 ${d3} 不在当前站点`);
     }
     if (PlainSettings2.plugins.Settings && PlainSettings2.plugins.Settings.enabled === false) Settings2.plugins.Settings.enabled = true;
   }
@@ -34673,7 +35431,7 @@ ${orphaned.join("\n")}`);
       if (old !== name && all[old] && typeof all[old] === "object") {
         Settings2.plugins[name] = { ...all[old] };
         delete Settings2.plugins[old];
-        logger54.info(`已把插件设置 ${old} 迁移到 ${name}`);
+        logger55.info(`已把插件设置 ${old} 迁移到 ${name}`);
         return true;
       }
     }
@@ -34688,17 +35446,17 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/backup.js
-  var logger55 = new Logger("Backup", "#93c5fd");
+  var logger56 = new Logger("Backup", "#93c5fd");
   var BACKUP_FORMAT = "userscript-pp-settings";
   var clone2 = (v3) => parseStored(serialize(v3)) ?? JSON.parse(serialize(v3));
   function exportSettings({ includeSensitive = false } = {}) {
-    const settings37 = clone2(PlainSettings2);
+    const settings38 = clone2(PlainSettings2);
     if (!includeSensitive) {
-      for (const name of Object.keys(settings37.plugins || {})) {
-        for (const k4 of sensitiveKeys(name)) if (settings37.plugins[name] && k4 in settings37.plugins[name]) delete settings37.plugins[name][k4];
+      for (const name of Object.keys(settings38.plugins || {})) {
+        for (const k4 of sensitiveKeys(name)) if (settings38.plugins[name] && k4 in settings38.plugins[name]) delete settings38.plugins[name][k4];
       }
     }
-    return { format: BACKUP_FORMAT, version: VERSION, exportedAt: (/* @__PURE__ */ new Date()).toISOString(), settings: settings37 };
+    return { format: BACKUP_FORMAT, version: VERSION, exportedAt: (/* @__PURE__ */ new Date()).toISOString(), settings: settings38 };
   }
   async function exportSettingsWithData(opts = {}) {
     const out = exportSettings(opts);
@@ -34712,8 +35470,8 @@ ${orphaned.join("\n")}`);
     } catch {
       throw new Error("This file is not valid JSON.");
     }
-    const settings37 = obj && obj.format === BACKUP_FORMAT ? obj.settings : obj;
-    const data = parseStored(settings37);
+    const settings38 = obj && obj.format === BACKUP_FORMAT ? obj.settings : obj;
+    const data = parseStored(settings38);
     if (!data) throw new Error("No Userscript++ settings found in this file.");
     const names = Object.keys(data.plugins);
     const s3 = data.plugins.Settings || {};
@@ -34783,8 +35541,8 @@ ${orphaned.join("\n")}`);
     }
     return invalid;
   }
-  function previewImport(settings37) {
-    const data = clone2(settings37);
+  function previewImport(settings38) {
+    const data = clone2(settings38);
     const invalid = sanitizeImport(data);
     const turnOn = [], turnOff = [];
     let changed = 0;
@@ -34828,7 +35586,7 @@ ${orphaned.join("\n")}`);
       const r3 = v3 ? GM2.set(UNDO_KEY, JSON.stringify(v3)) : GM2.del ? GM2.del(UNDO_KEY) : GM2.set(UNDO_KEY, "");
       if (r3 && typeof r3.then === "function") await r3;
     } catch (e3) {
-      logger55.warn("保存导入前的设置失败", e3);
+      logger56.warn("保存导入前的设置失败", e3);
     }
   }
   var canUndoImport = () => !!undoCache;
@@ -34848,12 +35606,12 @@ ${orphaned.join("\n")}`);
     try {
       reconcile();
     } catch (e3) {
-      logger55.error("导入后启停插件失败", e3);
+      logger56.error("导入后启停插件失败", e3);
     }
     try {
       checkReload();
     } catch (e3) {
-      logger55.error("重算要刷新的插件出错", e3);
+      logger56.error("重算要刷新的插件出错", e3);
     }
     const reload = [...pendingReload].some((n2) => !reloadBefore.has(n2));
     await saveNow({ flushBackup: true });
@@ -34861,18 +35619,18 @@ ${orphaned.join("\n")}`);
       try {
         await importData(pluginData);
       } catch (e3) {
-        logger55.error("导入插件数据失败", e3);
+        logger56.error("导入插件数据失败", e3);
       }
     }
     return reload;
   }
   var lastInvalid = [];
   var lastImportInvalid = () => lastInvalid.slice();
-  async function importSettings(settings37, { data: pluginData } = {}) {
-    const data = clone2(settings37);
+  async function importSettings(settings38, { data: pluginData } = {}) {
+    const data = clone2(settings38);
     data.plugins ??= {};
     lastInvalid = sanitizeImport(data);
-    if (lastInvalid.length) logger55.warn(`导入时丢掉了 ${lastInvalid.length} 个不合法的设置项`, lastInvalid);
+    if (lastInvalid.length) logger56.warn(`导入时丢掉了 ${lastInvalid.length} 个不合法的设置项`, lastInvalid);
     for (const name of Object.keys(PlainSettings2.plugins)) {
       for (const k4 of sensitiveKeys(name)) {
         const cur = PlainSettings2.plugins[name]?.[k4];
@@ -34938,7 +35696,7 @@ ${orphaned.join("\n")}`);
 
   // core/lib/themes.js
   var CONNECT2 = allowedHosts();
-  var logger56 = new Logger("Themes", "#fcd34d");
+  var logger57 = new Logger("Themes", "#fcd34d");
   var cssCache = /* @__PURE__ */ new Map();
   var applied = /* @__PURE__ */ new Set();
   var CACHE_KEY = "UserscriptPPThemeCache";
@@ -34962,7 +35720,7 @@ ${orphaned.join("\n")}`);
       r3?.catch?.(() => {
       });
     } catch (e3) {
-      logger56.debug("写入主题缓存失败", e3);
+      logger57.debug("写入主题缓存失败", e3);
     }
   }
   function cacheCss(url, css) {
@@ -35105,7 +35863,7 @@ ${orphaned.join("\n")}`);
       const cur = [...themesList(), ...foreignAllSiteThemes()].find((x4) => x4.url === t3.url);
       if (!cur || !cur.enabled || !isThemesEnabled() || !isOnlineThemesEnabled()) return;
       registerStyle2(name, css);
-    }).catch((e3) => logger56.warn(`加载在线主题失败${disk2 ? "(继续使用缓存)" : ""}:${t3.url}`, e3.message));
+    }).catch((e3) => logger57.warn(`加载在线主题失败${disk2 ? "(继续使用缓存)" : ""}:${t3.url}`, e3.message));
   }
   function applyAllThemes() {
     const list2 = [...themesList(), ...foreignAllSiteThemes()];
@@ -35221,7 +35979,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/menu.js
-  var logger57 = new Logger("Menu", "#fcd34d");
+  var logger58 = new Logger("Menu", "#fcd34d");
   var registered = /* @__PURE__ */ new Map();
   function sync2() {
     if (!GM2.menu) return;
@@ -35254,11 +36012,11 @@ ${orphaned.join("\n")}`);
           try {
             (entry.def.onSelect || entry.def.onClick)?.({});
           } catch (e3) {
-            logger57.error(`菜单命令 ${label} 出错`, e3);
+            logger58.error(`菜单命令 ${label} 出错`, e3);
           }
         });
       } catch (e3) {
-        logger57.debug("注册菜单命令失败", e3);
+        logger58.debug("注册菜单命令失败", e3);
       }
       registered.set(d3.id, entry);
     }
@@ -35391,14 +36149,14 @@ ${orphaned.join("\n")}`);
     }, children),
     "Button"
   );
-  function IconButton({ icon: Icon, label, onClick: onClick3, active: active3, disabled, className, size = 4 }) {
+  function IconButton({ icon: Icon, label, onClick: onClick3, active: active4, disabled, className, size = 4 }) {
     return h("button", {
       type: "button",
       "aria-label": label,
       title: label,
       onClick: onClick3,
       disabled,
-      className: classes2("uspp-voidpp-btn", "uspp-voidpp-btn-icon", active3 && "uspp-voidpp-active", className)
+      className: classes2("uspp-voidpp-btn", "uspp-voidpp-btn-icon", active4 && "uspp-voidpp-active", className)
     }, h(Icon, { size }));
   }
   var Switch2 = withFallback(
@@ -35883,7 +36641,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/ui/root.js
-  var logger58 = new Logger("UI", "#fbcfe8");
+  var logger59 = new Logger("UI", "#fbcfe8");
   var root = null;
   var host4 = null;
   var shadow = null;
@@ -35937,7 +36695,7 @@ ${orphaned.join("\n")}`);
       root.render(h(Root, null));
       return true;
     } catch (e3) {
-      logger58.error("创建界面根失败", e3);
+      logger59.error("创建界面根失败", e3);
       host4?.remove();
       root = null;
       host4 = null;
@@ -35953,7 +36711,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/ui/modal.js
-  var logger59 = new Logger("Modal", "#fbcfe8");
+  var logger60 = new Logger("Modal", "#fbcfe8");
   var modals = [];
   var listeners7 = /* @__PURE__ */ new Set();
   var emit7 = () => {
@@ -35972,7 +36730,7 @@ ${orphaned.join("\n")}`);
     const key = modalKey ?? `uspp-voidpp-modal-${++seq3}`;
     modals = modals.filter((m3) => m3.key !== key);
     modals.push({ key, render, container: topHostDialog() });
-    if (!ensureRoot({ interactive: true })) logger59.debug("界面根尚未就绪,弹窗会在就绪后显示");
+    if (!ensureRoot({ interactive: true })) logger60.debug("界面根尚未就绪,弹窗会在就绪后显示");
     emit7();
     return key;
   }
@@ -36042,7 +36800,7 @@ ${orphaned.join("\n")}`);
     try {
       content = entry.render({ onClose, modalKey: entry.key });
     } catch (e3) {
-      logger59.error("弹窗渲染出错", e3);
+      logger60.error("弹窗渲染出错", e3);
       content = null;
     }
     const overlay = h("div", {
@@ -36119,7 +36877,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/ui/toast.js
-  var logger60 = new Logger("Toast", "#fbcfe8");
+  var logger61 = new Logger("Toast", "#fbcfe8");
   var ToastType2 = Object.freeze({
     MESSAGE: "MESSAGE",
     SUCCESS: "SUCCESS",
@@ -36142,7 +36900,7 @@ ${orphaned.join("\n")}`);
       }[String(type).toUpperCase()] || toast2;
       return fn2.call(toast2, message, options);
     } catch (e3) {
-      logger60.warn("显示 toast 失败", e3);
+      logger61.warn("显示 toast 失败", e3);
       return -1;
     }
   }
@@ -36686,7 +37444,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
   var closePalette = () => closeModal2(PALETTE_KEY);
 
   // core/ui/notify.js
-  var logger61 = new Logger("Notify", "#fbcfe8");
+  var logger62 = new Logger("Notify", "#fbcfe8");
   var MAX_HISTORY = 50;
   var MAX_SHOWN = 4;
   var shown = [];
@@ -36730,7 +37488,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
           try {
             n2.onClick?.();
           } catch (e3) {
-            logger61.error(e3);
+            logger62.error(e3);
           }
         } });
         return;
@@ -36741,7 +37499,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
         x4.onclick = () => n2.onClick?.();
       }
     } catch (e3) {
-      logger61.debug("系统通知失败", e3);
+      logger62.debug("系统通知失败", e3);
     }
   }
   function NotifyHost() {
@@ -36760,7 +37518,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
           try {
             n2.onClick();
           } catch (e3) {
-            logger61.error("通知点击处理出错", e3);
+            logger62.error("通知点击处理出错", e3);
           }
           shown = shown.filter((x4) => x4 !== n2);
           emit9();
@@ -36783,7 +37541,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
   addLayer("notify", NotifyHost);
 
   // core/lib/updater.js
-  var logger62 = new Logger("Updater", "#fda4af");
+  var logger63 = new Logger("Updater", "#fda4af");
   var UPDATE_INFO = typeof define_USPP_UPDATE_default !== "undefined" ? define_USPP_UPDATE_default : null;
   var CHANGELOG = typeof define_USPP_CHANGELOG_default !== "undefined" ? define_USPP_CHANGELOG_default : [];
   var DAY = 24 * 60 * 60 * 1e3;
@@ -36849,7 +37607,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
         if (!latest) throw new Error("no @version in meta file");
         res = { at: Date.now(), current: VERSION, latest, hasUpdate: compareVersions(latest, VERSION) > 0, error: null };
       } catch (e3) {
-        logger62.debug("检查更新失败", e3);
+        logger63.debug("检查更新失败", e3);
         res = { at: Date.now(), current: VERSION, latest: null, hasUpdate: false, error: String(e3?.message ?? e3) };
       }
       try {
@@ -37110,7 +37868,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
     showToast2(ok === false ? "Couldn't copy diagnostic info." : "Diagnostic info copied.", ok === false ? "ERROR" : "SUCCESS");
     return ok;
   }
-  var settings36 = definePluginSettings2({
+  var settings37 = definePluginSettings2({
     showSiteEntry: {
       type: OptionType2.BOOLEAN,
       default: true,
@@ -37173,7 +37931,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
     authors: ["Userscript++"],
     required: true,
     site: "*",
-    settings: settings36,
+    settings: settings37,
     commands: [
       { id: "uspp.palette", name: "Search commands, plugins and settings", keywords: ["palette", "find"], defaultKey: "Alt+Shift+P", run: () => openPalette() },
       { id: "uspp.settings", name: "Open settings", keywords: ["preferences", "options"], run: () => openSettings() },
@@ -37186,7 +37944,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
     ],
     start() {
       migratePluginSetting2(NAME3, "showSiteEntry", "showMenu");
-      setDebugLogs(settings36.store.debugLogs);
+      setDebugLogs(settings37.store.debugLogs);
       lastImport().catch(() => {
       });
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", afterStart, { once: true });
@@ -37731,7 +38489,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       dispatch(Events.PLUGIN_PIN, { name: p3.name, pinned: !pinned });
     };
     const openConfig = () => openModal2(({ onClose }) => h(PluginModal, { plugin: p3, onClose, onRestartChange: tracker.onSettingRestart }), { modalKey: `uspp-voidpp-plugin-${p3.name}` });
-    const btn = (key, icon, label, onClick3, active3) => h(IconButton, { key, icon, label, onClick: onClick3, active: active3, size: 3.5, className: "uspp-voidpp-card-btn" });
+    const btn = (key, icon, label, onClick3, active4) => h(IconButton, { key, icon, label, onClick: onClick3, active: active4, size: 3.5, className: "uspp-voidpp-card-btn" });
     return h(BaseCard, {
       attrs: { "data-failed": String(failed3), "data-required": String(!!p3.required), "data-uspp-voidpp-plugin": p3.name },
       name: p3.name,
@@ -38201,7 +38959,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
   var closeSettingsPanel = () => closeModal2(PANEL_KEY);
 
   // core/ui/slot-render.js
-  var logger63 = new Logger("SlotRender", "#fdba74");
+  var logger64 = new Logger("SlotRender", "#fdba74");
   function DefaultButton({ def: def2, ctx }) {
     const Icon = def2.icon;
     return h("button", {
@@ -38214,7 +38972,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
         try {
           (def2.onClick ?? def2.onSelect)?.(e3, ctx);
         } catch (err) {
-          logger63.error(`注入点项 ${def2.id} 出错`, err);
+          logger64.error(`注入点项 ${def2.id} 出错`, err);
         }
       }
     }, Icon != null && (typeof Icon === "function" ? h(Icon, { size: 4 }) : Icon), def2.label != null && h("span", null, def2.label));
@@ -38268,7 +39026,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
         x4.root ??= R4.createRoot(container2);
         x4.root.render(h(SlotOutlet, { slot, ctx: x4.ctx }));
       } catch (e3) {
-        logger63.error(`渲染注入点 ${slot} 失败`, e3);
+        logger64.error(`渲染注入点 ${slot} 失败`, e3);
       }
     };
     x4.update = (next) => {
@@ -38344,14 +39102,14 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
   // core/index.js
   var adoptItem = (def2) => def2 && typeof def2 === "object" ? { ...def2, ...Object.fromEntries(["onClick", "onSelect", "render", "patch"].filter((k4) => typeof def2[k4] === "function" && !(def2[k4].prototype && def2[k4].prototype.isReactComponent)).map((k4) => [k4, adopt(def2[k4])])) } : def2;
   var adoptHooks = (hooks2) => hooks2 && typeof hooks2 === "object" ? Object.fromEntries(Object.entries(hooks2).map(([k4, v3]) => [k4, k4 === "instead" ? adopt(v3, (args, next) => next(...args)) : adopt(v3)])) : hooks2;
-  var logger64 = new Logger("Core", "#c4b5fd");
+  var logger65 = new Logger("Core", "#c4b5fd");
   var DEFAULT_READY_TIMEOUT = 15e3;
   var BUILD_SITES = typeof define_USPP_SITES_default !== "undefined" ? define_USPP_SITES_default : [];
   function step(label, fn2) {
     try {
       return fn2();
     } catch (e3) {
-      logger64.error(`${label} 失败`, e3);
+      logger65.error(`${label} 失败`, e3);
     }
   }
   function openPluginSettings(plugin, focusKey) {
@@ -38382,7 +39140,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       try {
         ok = !!host5.open(opts);
       } catch (e3) {
-        logger64.warn("站点设置界面打开失败", e3);
+        logger65.warn("站点设置界面打开失败", e3);
       }
       if (ok) {
         setTimeout(() => {
@@ -38428,7 +39186,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
           if (own && name in own) return own[name];
           const sample = getSites().map((s3) => s3.api?.[name]).find((v3) => v3 != null);
           if (typeof sample === "function") return (...args) => {
-            logger64.debug(`${name} 只在 ${siteNamesWith(name)} 上可用,当前站点忽略`, args[0]);
+            logger65.debug(`${name} 只在 ${siteNamesWith(name)} 上可用,当前站点忽略`, args[0]);
           };
           return {};
         }
@@ -38442,7 +39200,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       try {
         addPatch(patch, "Settings", { key: `Settings#host${i3}`, self: { key: "settingsHost", expr: `${INSTANCE_EXPR}.site.settingsHost` } });
       } catch (e3) {
-        logger64.error(`登记站点设置入口的第 ${i3} 条补丁失败`, e3);
+        logger65.error(`登记站点设置入口的第 ${i3} 条补丁失败`, e3);
       }
     });
   }
@@ -38516,7 +39274,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       const set = new Set(prev);
       const overlap = now2.filter((n2) => set.has(n2)).length;
       if (overlap / Math.max(now2.length, prev.length) < 0.5) {
-        logger64.warn(`${site.name} 的构建已变化(分块文件重合不到一半),部分补丁可能失效`);
+        logger65.warn(`${site.name} 的构建已变化(分块文件重合不到一半),部分补丁可能失效`);
         alertSiteChange(site, `build:${now2.slice(0, 3).join(",")}`);
       }
     }
@@ -38548,21 +39306,21 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       rescanRuntimeCache();
       pending4 = retryPlugins(pending4);
     };
-    const tick3 = debounce2(() => {
+    const tick4 = debounce2(() => {
       attempt();
       if (!pending4.length) {
         off();
         clearTimeout(last2);
-        logger64.info("之前启动失败的插件已全部启动");
+        logger65.info("之前启动失败的插件已全部启动");
       }
     }, 200);
-    const off = onModuleLoad2(tick3);
+    const off = onModuleLoad2(tick4);
     const last2 = setTimeout(() => {
       off();
-      tick3.cancel?.();
+      tick4.cancel?.();
       attempt();
-      if (pending4.length) logger64.warn(`以下插件启动失败:${pending4.join(", ")}`);
-      else logger64.info("之前启动失败的插件已全部启动");
+      if (pending4.length) logger65.warn(`以下插件启动失败:${pending4.join(", ")}`);
+      else logger65.info("之前启动失败的插件已全部启动");
       step("启动失败汇总", showFailureSummary);
     }, DEFAULT_READY_TIMEOUT);
   }
@@ -38717,7 +39475,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
   function installNamespaces(api4) {
     for (const [ns, names] of Object.entries(NAMESPACES)) {
       if (ns in api4) {
-        logger64.warn(`接口分组 ${ns} 和已有名字冲突,跳过`);
+        logger65.warn(`接口分组 ${ns} 和已有名字冲突,跳过`);
         continue;
       }
       const map = Object.fromEntries(names.map((n2) => [n2, n2]));
@@ -38753,7 +39511,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       // 运行时注册站点只作开发构建里的控制台调试手段
       registerSite: (def2) => {
         if (true) {
-          logger64.warn("registerSite 只在开发构建里可用");
+          logger65.warn("registerSite 只在开发构建里可用");
           return false;
         }
         return registerSiteRuntime(def2);
@@ -39080,7 +39838,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
           runtimeCacheIds: cacheIds
         };
       });
-      if (diagOn) logger64.warn(`诊断开关已打开:${JSON.stringify(diag)}(${DIAG_KEY})`);
+      if (diagOn) logger65.warn(`诊断开关已打开:${JSON.stringify(diag)}(${DIAG_KEY})`);
     }
     installNamespaces(api4);
     setPluginResolver((name) => plugins[name] ?? null);
@@ -39089,7 +39847,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
     setSelfTarget("settingsHost", () => getSite().settingsHost ?? null);
     installBridge(W3, api4);
     if (GLOBAL_NAME) {
-      if (GLOBAL_NAME in W3) logger64.warn(`全局名字 ${GLOBAL_NAME} 已被占用,未挂调试入口`);
+      if (GLOBAL_NAME in W3) logger65.warn(`全局名字 ${GLOBAL_NAME} 已被占用,未挂调试入口`);
       else Object.defineProperty(W3, GLOBAL_NAME, { value: api4, writable: false, configurable: true, enumerable: false });
     }
     const syncLoaded = step("同步读取设置", loadSync);
@@ -39158,14 +39916,14 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       else step("登记站点设置入口补丁", registerHostPatches);
       if (false) step("安装打包器拦截", () => installWebpack(site.driverOptions || {}));
     } else if (site.driver) {
-      logger64.warn(`不支持的打包器驱动:${site.driver}`);
+      logger65.warn(`不支持的打包器驱动:${site.driver}`);
     }
-    logger64.info(`${SCRIPT_NAME} ${VERSION}(${BUILD_TYPE}),脚本 ID ${SCRIPT_ID},当前站点 ${site.id},已注册 ${Object.keys(plugins).length} 个插件`);
+    logger65.info(`${SCRIPT_NAME} ${VERSION}(${BUILD_TYPE}),脚本 ID ${SCRIPT_ID},当前站点 ${site.id},已注册 ${Object.keys(plugins).length} 个插件`);
     (async () => {
       try {
         await loadAsync();
       } catch (e3) {
-        logger64.error("读取设置失败", e3);
+        logger65.error("读取设置失败", e3);
       }
       step("安装卸载保存", installUnloadSave);
       step("多标签页同步", installCrossTabSync);
@@ -39233,7 +39991,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
         step("启动完成", () => markBootHealthy());
       });
       if (s3.driver) {
-        logger64.info(`站点已就绪,已加载 ${moduleCache.size} 个模块`);
+        logger65.info(`站点已就绪,已加载 ${moduleCache.size} 个模块`);
         setInterval(() => {
           try {
             syncRuntimeCache();
@@ -39245,7 +40003,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
         }), 5e3);
         if (false) setTimeout(() => step("查找器报告", () => {
           const bad = failedFinders();
-          if (bad.length) logger64.debug(`${bad.length} 个查找器解析为空(站点改版时最先失效):`, bad.map((f3) => f3.finder));
+          if (bad.length) logger65.debug(`${bad.length} 个查找器解析为空(站点改版时最先失效):`, bad.map((f3) => f3.finder));
         }), 8e3);
         setTimeout(() => step("构建指纹", () => checkFingerprint(s3)), 0);
       }
@@ -39255,7 +40013,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       if (!addSite(def2, { runtime: true })) return false;
       const stored = getSiteById(def2.id);
       if (!switchTo(stored)) return true;
-      logger64.info(`已切换到运行时注册的站点 ${stored.id}`);
+      logger65.info(`已切换到运行时注册的站点 ${stored.id}`);
       setSiteEvents(stored.events);
       setSiteInterceptors(stored.interceptors);
       installAliases(api4);

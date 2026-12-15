@@ -1,0 +1,48 @@
+.void-response-timer {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-start: 0.5rem;
+    padding: 1px 7px;
+    border-radius: 9999px;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    color: var(--fg-secondary, #9aa0a6);
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    white-space: nowrap;
+    user-select: none;
+    pointer-events: none;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+.void-response-timer[data-state="running"] {
+    color: var(--fg-primary, #e5e7eb);
+    background: color-mix(in srgb, currentColor 11%, transparent);
+}
+
+.void-response-timer[data-placement="top"] {
+    margin-inline-start: 0;
+    margin-bottom: 0.25rem;
+    align-self: flex-start;
+}
+
+@media (max-width: 560px) {
+    .void-response-timer {
+        margin-inline-start: 0.375rem;
+        padding: 1px 6px;
+        font-size: 11px;
+    }
+
+    .void-response-timer[data-placement="top"] {
+        margin-inline-start: 0;
+    }
+}
+
+@media print {
+    .void-response-timer {
+        display: none;
+    }
+}
