@@ -7,6 +7,7 @@
 import { definePluginSettings } from "@api/Settings";
 import { LanguagesIcon } from "@components/icons";
 import { Devs } from "@utils/constants";
+import { clearBootPendingBeforeReload } from "@utils/misc";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 
 export type LockedLang = "zh" | "en";
@@ -107,6 +108,7 @@ function enforce(allowReload: boolean, clearGuard = false) {
         try {
             window.sessionStorage.setItem(RELOAD_GUARD_KEY, `${target}:${Date.now()}`);
         } catch { /* ignore */ }
+        clearBootPendingBeforeReload();
         window.location.reload();
     }
 }

@@ -296,3 +296,18 @@ export function subscribeRouteChange(fn: () => void): () => void {
     }
     return () => {};
 }
+
+const USPP_BOOT_KEY = "UserscriptPPBoot:voidpp";
+
+export function clearBootPendingBeforeReload(storage?: Pick<Storage, "getItem" | "setItem">): void {
+    try {
+        const ss = storage ?? (typeof window !== "undefined" ? window.sessionStorage : undefined);
+        if (!ss) return;
+        const raw = ss.getItem(USPP_BOOT_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as Record<string, unknown>;
+        if (parsed && typeof parsed === "object" && parsed.pending) {
+            ss.setItem(USPP_BOOT_KEY, JSON.stringify({ ...parsed, pending: 0, at: Date.now() }));
+        }
+    } catch { /* storage blocked */ }
+}

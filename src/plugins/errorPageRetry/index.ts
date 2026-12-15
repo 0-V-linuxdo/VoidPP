@@ -8,7 +8,7 @@ import { definePluginSettings } from "@api/Settings";
 import { RotateCcwIcon } from "@components/icons";
 import { Devs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
-import { mutationsAreEditorOnly } from "@utils/misc";
+import { clearBootPendingBeforeReload, mutationsAreEditorOnly } from "@utils/misc";
 import definePlugin, { OptionType } from "@utils/types";
 
 const logger = new Logger("ErrorPageRetry");
@@ -109,6 +109,7 @@ function schedule() {
         const next = readSlot();
         if (next.n >= settings.store.maxRetries) return;
         writeSlot({ n: next.n + 1, t: Date.now() });
+        clearBootPendingBeforeReload();
         location.reload();
     }, Math.max(0, delaySec) * 1000);
 }

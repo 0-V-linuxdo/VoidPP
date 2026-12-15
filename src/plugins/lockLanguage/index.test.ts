@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { clearBootPendingBeforeReload } from "@utils/misc";
 import { describe, expect, test } from "bun:test";
 
 import { normalizeLang, readCookieLang, shouldTriggerReload } from "./index";
@@ -34,5 +35,19 @@ describe("LockLanguage helpers", () => {
         expect(shouldTriggerReload("en", "zh", `zh:${now - 2000}`, now)).toBe(false);
         expect(shouldTriggerReload("en", "zh", `zh:${now - 15_000}`, now)).toBe(true);
         expect(shouldTriggerReload("en", "zh", `en:${now - 2000}`, now)).toBe(true);
+    });
+
+    test("clearBootPendingBeforeReload resets UserscriptPPBoot pending to 0 so intentional reloads never trigger safe mode", () => {
+        const map = new Map<string, string>([
+            ["UserscriptPPBoot:voidpp", JSON.stringify({ pending: 2, at: 1234, lastPlugin: "LockLanguage", failed: [] })],
+        ]);
+        const storage = {
+            getItem: (k: string) => map.get(k) ?? null,
+            setItem: (k: string, v: string) => { map.set(k, v); },
+        };
+        clearBootPendingBeforeReload(storage);
+        const saved = JSON.parse(map.get("UserscriptPPBoot:voidpp") ?? "{}");
+        expect(saved.pending).toBe(0);
+        expect(saved.lastPlugin).toBe("LockLanguage");
     });
 });

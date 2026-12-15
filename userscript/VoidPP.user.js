@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Void++
 // @namespace    https://github.com/0-V-linuxdo/VoidPP/dev
-// @version      20261215.17
+// @version      20261215.18
 // @description  A modification for grok.com
 // @author       Prism & Void++ Contributors
 // @environment  Development
@@ -979,7 +979,7 @@ try {
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "20261215.17" : "0.0.0";
+  var VERSION = true ? "20261215.18" : "0.0.0";
   var IS_DEV2 = true ? false : false;
   var BUILD_TYPE = IS_DEV2 ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -4578,6 +4578,20 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     }
     return () => {
     };
+  }
+  var USPP_BOOT_KEY = "UserscriptPPBoot:voidpp";
+  function clearBootPendingBeforeReload(storage) {
+    try {
+      const ss2 = storage ?? (typeof window !== "undefined" ? window.sessionStorage : void 0);
+      if (!ss2) return;
+      const raw2 = ss2.getItem(USPP_BOOT_KEY);
+      if (!raw2) return;
+      const parsed = JSON.parse(raw2);
+      if (parsed && typeof parsed === "object" && parsed.pending) {
+        ss2.setItem(USPP_BOOT_KEY, JSON.stringify({ ...parsed, pending: 0, at: Date.now() }));
+      }
+    } catch {
+    }
   }
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterCanvas/index.ts
@@ -20760,6 +20774,7 @@ html.void-cms-picked .void-cms-ghost {
       const next = readSlot();
       if (next.n >= settings19.store.maxRetries) return;
       writeSlot({ n: next.n + 1, t: Date.now() });
+      clearBootPendingBeforeReload();
       location.reload();
     }, Math.max(0, delaySec) * 1e3);
   }
@@ -22483,6 +22498,7 @@ html.void-cms-picked .void-cms-ghost {
         window.sessionStorage.setItem(RELOAD_GUARD_KEY, `${target2}:${Date.now()}`);
       } catch {
       }
+      clearBootPendingBeforeReload();
       window.location.reload();
     }
   }
