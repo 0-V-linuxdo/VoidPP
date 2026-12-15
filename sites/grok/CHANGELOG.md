@@ -1,3 +1,7 @@
+## 20261215.19
+
+- **Update Notification**: Upgraded toast layout and styling to match GG++ (`uspp-notify-head`, green status dot, version transition pill, inline Markdown rendering for `**bold**` and `` `code` ``, hover-to-pause countdown progress bar, zh/en i18n footer, and deduplicated per-version display).
+
 ## 20261215.3
 
 - Stability & Selector Audit: Parallel full-codebase audit fixes:

@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, 
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { applyUpdateUiPatches } from "./patch-update-ui.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -184,6 +185,7 @@ function main() {
         writeFileSync(join(tmp, "scripts/build.mjs"), patchUsppBuild(buildSrc));
         const coreSrc = readFileSync(join(tmp, "core/index.js"), "utf8");
         writeFileSync(join(tmp, "core/index.js"), patchUsppCore(coreSrc));
+        applyUpdateUiPatches(tmp);
 
         const outDir = isDev ? join(root, "dist") : join(root, "userscript");
         mkdirSync(outDir, { recursive: true });
