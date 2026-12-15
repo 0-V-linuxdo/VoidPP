@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Void++
 // @namespace    https://github.com/0-V-linuxdo/VoidPP/dev
-// @version      20261215.13
+// @version      20261215.14
 // @description  A modification for grok.com
 // @author       Prism & Void++ Contributors
 // @environment  Development
@@ -979,7 +979,7 @@ try {
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "20261215.13" : "0.0.0";
+  var VERSION = true ? "20261215.14" : "0.0.0";
   var IS_DEV2 = true ? false : false;
   var BUILD_TYPE = IS_DEV2 ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -2664,6 +2664,73 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     });
   }
 
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/safe-root.js
+  var DOC_HYDRATE_MAX_WAIT_MS = 1e4;
+  var DOC_HYDRATE_POLL_MS = 50;
+  function isDocumentHydrated(doc3 = typeof document !== "undefined" ? document : null) {
+    if (!doc3) return false;
+    let hasContainer = false;
+    let hasListening = false;
+    for (const key of Object.keys(doc3)) {
+      if (key.startsWith("__reactContainer$")) hasContainer = true;
+      else if (key.startsWith("_reactListening")) hasListening = true;
+      if (hasContainer && hasListening) return true;
+    }
+    return false;
+  }
+  function createSafeGrokRoot(client, el, { doc: doc3 = typeof document !== "undefined" ? document : null, maxWaitMs = DOC_HYDRATE_MAX_WAIT_MS, pollMs: pollMs2 = DOC_HYDRATE_POLL_MS } = {}) {
+    if (isDocumentHydrated(doc3)) return client.createRoot(el);
+    let realRoot = null;
+    let unmounted = false;
+    let hasPending = false;
+    let pendingNode = null;
+    let timer5 = 0;
+    const startedAt = Date.now();
+    const flush2 = () => {
+      if (unmounted || realRoot) return;
+      if (!isDocumentHydrated(doc3) && Date.now() - startedAt < maxWaitMs) {
+        timer5 = setTimeout(flush2, pollMs2);
+        return;
+      }
+      timer5 = 0;
+      realRoot = client.createRoot(el);
+      if (hasPending) realRoot.render(pendingNode);
+    };
+    timer5 = setTimeout(flush2, pollMs2);
+    return {
+      render(node2) {
+        if (unmounted) return;
+        if (realRoot) {
+          realRoot.render(node2);
+          return;
+        }
+        hasPending = true;
+        pendingNode = node2;
+        if (isDocumentHydrated(doc3)) {
+          if (timer5) {
+            clearTimeout(timer5);
+            timer5 = 0;
+          }
+          flush2();
+        }
+      },
+      unmount() {
+        unmounted = true;
+        if (timer5) {
+          clearTimeout(timer5);
+          timer5 = 0;
+        }
+        hasPending = false;
+        pendingNode = null;
+        if (realRoot) {
+          const r3 = realRoot;
+          realRoot = null;
+          r3.unmount();
+        }
+      }
+    };
+  }
+
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/index.js
   var asList = (v3) => v3 == null ? [] : Array.isArray(v3) ? v3 : [v3];
   function aliasVoid(U4) {
@@ -2703,7 +2770,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
       renderer() {
         const React15 = common.React, client = common.ReactDOMClient, dom = common.ReactDOM;
         if (!React15 || typeof client?.createRoot !== "function") return null;
-        return { React: React15, createRoot: (el) => client.createRoot(el), createPortal: dom?.createPortal, flushSync: dom?.flushSync ?? ((fn2) => fn2()) };
+        return { React: React15, createRoot: (el) => createSafeGrokRoot(client, el), createPortal: dom?.createPortal, flushSync: dom?.flushSync ?? ((fn2) => fn2()) };
       },
       components: (name) => (name === "toast" ? common.Toaster : common[name]) ?? null,
       common,

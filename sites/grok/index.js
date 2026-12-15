@@ -6,6 +6,7 @@ import { settingsHost, installSettingsFallbacks } from "./settings-host.js";
 import { MENU_SLOTS } from "./plugins/GrokMenus/index.js";
 import { GROK_CSS } from "./styles.js";
 import { migrateVoidSettings } from "./migrate.js";
+import { createSafeGrokRoot } from "./safe-root.js";
 
 const asList = v => (v == null ? [] : Array.isArray(v) ? v : [v]);
 
@@ -47,7 +48,7 @@ export default U => {
         renderer() {
             const React = common.React, client = common.ReactDOMClient, dom = common.ReactDOM;
             if (!React || typeof client?.createRoot !== "function") return null;
-            return { React, createRoot: el => client.createRoot(el), createPortal: dom?.createPortal, flushSync: dom?.flushSync ?? (fn => fn()) };
+            return { React, createRoot: el => createSafeGrokRoot(client, el), createPortal: dom?.createPortal, flushSync: dom?.flushSync ?? (fn => fn()) };
         },
         components: name => (name === "toast" ? common.Toaster : common[name]) ?? null,
         common,
