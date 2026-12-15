@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Void++
 // @namespace    https://github.com/0-V-linuxdo/VoidPP/dev
-// @version      20261215.19
+// @version      20261215.20
 // @description  A modification for grok.com
 // @author       Prism & Void++ Contributors
 // @environment  Development
@@ -80,7 +80,7 @@ try {
   };
 
   // <define:__USPP_CHANGELOG__>
-  var define_USPP_CHANGELOG_default = [{ version: "20261215.19", date: null, notes: ["**Update Notification**: Upgraded toast layout and styling to match GG++ (`uspp-notify-head`, green status dot, version transition pill, inline Markdown rendering for `**bold**` and `` `code` ``, hover-to-pause countdown progress bar, zh/en i18n footer, and deduplicated per-version display)."] }, { version: "20261215.3", date: null, notes: ["Stability & Selector Audit: Parallel full-codebase audit fixes:", "`misc.ts`: Ignore detached `removedNodes`/`addedNodes` in `mutationsAreEditorOnly` and `mutationsAreComposerChrome` when `m.target` is already inside the editor/composer, preventing ProseMirror `<br>`/`<p>` removals during typing and IME from bypassing observer guards.", "`BetterSidebar`: Guard programmatic `.click()` in `collapseBotsSection`/`expandChatsSection`/`collapseProjectsSection` with `isComposerInteractionBusy()` and upgrade observers to `shouldIgnoreComposerMutations()`; exclude composer/dialog/menu/main from `compactLibrary.css` floating Search selectors; bind `headerHover.css` `:has([aria-expanded])` to `> :first-child`.", '`BetterModeSelect`: Stop `ghostHost()` at the innermost safe positioned wrapper (never climbing into composer/layout shells) and scope voice/dictate hide selectors to `:is(form[data-composer], .query-bar):not([role="dialog"] *)`.', "`BetterCanvas`: Skip `themeObs` scrollbar/iframe refreshes when `<html>` class toggles (e.g. `void-ph-hide` on composer focus/blur) do not change dark/light state.", '`NoSidebarIdentity` / `NoGrokBot` / `NoShareLink` / `BetterNavigator` / `ComposerOpacity` / `SkillBlocker` / `CustomGreeting`: Guard `MENU_EMAIL_ROW` & `MENU_IDENTITY_GROUP`, scope `#promo-portal span:has(> [aria-label*="Grok Bot"]:only-child)`, keep one divider in `NoShareLink`, narrow `BetterNavigator` open-state tooltip hiding to direct trigger parents, restore `pointer-events` on non-first form children in `ComposerOpacity`, restore hidden nodes on `SkillBlocker` `stop()`/`onSettingsChange()`, and guard `CustomGreeting` `syncPlaceholderHide()` when stopped.'] }, { version: "20261215.2", date: null, notes: ['Declutter & Safety: Follow-up full-codebase audit for unguarded ancestor-hiding/collapsing rules. Guard `NoSidebarIdentity` `MENU_EMAIL_LABEL` with `:only-child` and `:not(:has([role="menuitem"],...))`, guard `BetterSidebar` `compactNewChat` parent `height: 0` and `CustomSidebarIdentity` avatar wrapper `:has(> img)` rules with `:only-child`, and stop `SkillBlocker` `hideCard()` from climbing into shared list, tablist, dialog, or composer containers.'] }, { version: "20261215.1", date: null, notes: ['Typing: Typing on the New Chat page caused the composer to flash hidden (`0×0`), lose focus to `<body>`, and drop/scramble characters every ~60ms. `NoComposerSuggestions` used an unguarded `div:has(> [data-slot="composer-suggestions"])` rule that matched the composer\'s own parent `<div>` as soon as Grok mounted autocomplete suggestions alongside `<form data-composer>`. Restrict parent-wrapper hiding to `:only-child` and exclude composer containers (`:not(:has(form, [data-composer], [contenteditable="true"]))`), and apply the same `:only-child` / container guard to `NoDictation`, `NoGrokBot`, and `NoMergeSubscription`.'] }, { version: "20261202.15", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.14`. Hide CSS lost to Grok stylex `p.is-empty` `::before`, `placeholderFocus` enable could run before the sheet existed, and CustomGreeting had no `managedStyle` so the plugin sheet was never synced. Give hide selectors `:not(#void-ph-x)`, enable `customGreeting` from the plugin manager, and queue `enableStyle` through `whenApi`. Same-family: usage chip `::before/::after` also gets an ID-level hide, and `usageDisplay` is a managed sheet. Do not restore INPUT_LAYOUT, restyle plus/send, or restore clip `4px`."] }, { version: "20261202.14", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.13`. Hide CSS was in the `customGreeting` sheet, but Grok's focused editor is not `:focus-within` / `.ProseMirror-focused`, so native `Ask, create images…` stayed under the caret. Toggle `html.void-ph-hide` on composer pointerdown/focus and hide `p::before` from that class. Do not restore INPUT_LAYOUT, restyle plus/send, or restore clip `4px`."] }, { version: "20261202.13", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.12`. Persistent hide lived in `placeholderFocus`, a non-plugin sheet that never landed in the live CSSOM, so Grok's native `Ask, create images…` `p::before` stayed under the caret. Put that hide in the `customGreeting` sheet, enable the extra sheet from `start()`, and cover native `p::before` / `p[data-placeholder]::before` plus compact-input clip-margin twins. Do not restore INPUT_LAYOUT, restyle plus/send, or restore clip `4px`."] }, { version: "20261202.12", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.11`. Overlay hide only covered `.tiptap:focus-within` and lived in `placeholderInput`, so home/cycling `clearInputOverlay()` dropped it and Grok's `p.is-empty::before` stayed under the caret. Keep a persistent focus-hide sheet, restore overlay nowrap/clip, and pin clip-margin `0` on the editor twins."] }, { version: "20261202.11", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.10`. CustomGreeting overlay `::before` stayed visible on focus, busy only covered `.tiptap` / `[data-composer-field]`, and mixed body observers still ran. Hide the overlay while the editor is `:focus-within`, treat the whole composer form as busy, ignore all mutations while busy, pin clip-margin `0` on the field / `.query-bar`, and dirty-flush navigator IO/RO."] }, { version: "20261202.10", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.9`. Pin `overflow-clip-margin:0` on `:focus-within`, skip mixed composer-chrome observer paints and navigator rail layout while pointer-busy or focused, and do not inject greeting overlay CSS on first focus."] }, { version: "20261202.9", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.8`. `overflow-clip-margin` jumped `0` to `4px` on `:focus-within`, BetterNavigator still laid out `composerTop` from IntersectionObserver, and ChatStateFavicons still evaluated mixed body mutations. Keep clip-margin at `0`, skip those layout reads while pointer-busy or focused, and do not measure overlay CSS on focus."] }, { version: "20261202.8", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.7`. CustomGreeting still scheduled paint on empty-class flips and could clear the overlay when the empty `p` blinked, BetterNavigator laid out the rail on composer resize, and `overflow-clip-margin:0` clipped Grok's focus ring. Skip those paints while pointer-busy or focused, keep an existing overlay, treat `/project/` as a project even when RoutingStore is missing, and allow a 4px clip-margin only while focused."] }, { version: "20261202.7", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.6`. CustomGreeting still painted on `data-placeholder` / cycling overlay hide, ChatStateFavicons still laid out send, and `height:auto` on the inline pill amplified Grok's placeholder. Skip composer-chrome mutations while the field is pointer-busy or focused, keep overlay CSS content-only, and keep only the min-height floor."] }, { version: "20261202.6", date: null, notes: ["Typing: Focusing the composer still jittered after Chinese IME landed. CustomGreeting remeasured `::before` on send/toolbar class flips, ChatStateFavicons called `getClientRects` on the editor, and always-on empty-p CSS restyled Grok's placeholder when `data-placeholder` appeared. Skip those layout reads while the field is focused, inject placeholder layout only while replacing, and do not force `backdrop-filter:none` at opacity 100."] }, { version: "20261202.5", date: null, notes: ["Typing: Chromium often ends composition while pinyin candidates are still open, so a 300ms quiet window was not enough and ArrowUp still stole the syllable (`zhe s`). Keep InputHistory locked for 2s after IME, while trailing latin preedit remains, and on `compositionupdate`/`beforeinput`. Do not put `overflow-y:hidden` or `clip-path` on the home composer; those layers cancel Helium IME."] }, { version: "20261202.4", date: null, notes: ['Typing: Chromium pinyin candidate ArrowUp/Down often has `isComposing` false, so InputHistory treated those keys as shell history, `execCommand("delete")` cancelled the syllable, and the field kept latin scraps like `zhe s`. Lock history while composing, during a short compositionend quiet window, and while TipTap `view.composing` is set. Skip `insertCompositionText` as a user edit. ChatStateFavicons no longer writes `data-void-csf-bound` on the contenteditable root.'] }, { version: "20261202.3", date: null, notes: ["Typing: CompleteToast and ModeSync still called `.getState()` when ChatPage/Response were missing, so each key logged TypeError and flickered the page. Find those zustand hooks by surviving field names and `getAllStores()` values, stop requiring `createOptimisticResponse` on the same module, and skip editor-only mutations in QuoteJump, ConnectorsFlyout, and the leftover document observers."] }, { version: "20261202.2", date: null, notes: ["Plus menu: Grok Base UI `onOpenChange` reads `event.target`. Closing with only `{ reason }` threw. Pass the pointer event, or the plus node.", 'Typing: MessageStars, BetterNavigator, ModeSync, quotes, and SkillBlocker still painted on TipTap `childList`, and `findByProps("useChatPageStore")` could bind a hook with no `getState`, so the console flooded. Skip editor-only mutations, require a zustand ChatPage hook, and log a store miss once.'] }, { version: "20261202.1", date: null, notes: ["Composer typing: `_deps` treated a new mention object as a new editor, so TipTap destroyed the field on each key. Cache by name/shape, ignore editor-only mutations, and skip ChatPage draft subscriptions. Plus `onOpenChange` now passes `reason` so Grok does not throw."] }, { version: "20261122.17", date: null, notes: ["Composer plus: `.16` stopped the field from *opening* Files / Skills / Connectors, but a field/editor click still could not *close* it. Grok's form `onPointerDown` swallows bubbling, so native outside-press never runs. Capture pointerdown that is not on the plus and not in the menu now calls `onOpenChange(false)`."] }, { version: "20261122.16", date: null, notes: ['Composer plus: `.14` still treated any click whose target *contains* the plus as "open Files / Skills / Connectors", so the field opened the menu and an outside click could not keep it closed. Only `closest(attach-button)` on a still-collapsed plus may force-open; a later pointerdown elsewhere cancels a pending open. Leading/actions no longer set `pointer-events:auto` on every direct child. Inline field children (and `role=textbox`) keep the editor clickable.'] }, { version: "20261122.15", date: null, notes: ['Composer plus: pointerup treated any click on a container that contains the plus as "open the menu", so the field opened Files / Skills / Connectors and outside clicks could not keep it closed. Only a real plus hit on a still-collapsed button opens; skip wide wrappers.'] }, { version: "20261122.14", date: null, notes: ["Composer send: empty Heavy unmounted the trailing Voice/Send slot, so switching Heavy/Build made Send appear and disappear. Coerce Voice and Voice-call to inactive Send so that slot stays."] }, { version: "20261122.13", date: null, notes: ["Model pins: leftover tooltip wrappers still boxed the well on query-bar and labeled chips; host padding sat outside the inner fill. Flatten those wrappers, move labeled padding onto the inner button, and lock unlabeled composer hosts to 32px min/max. Kill leftover `::before/::after` paint via `[data-icon-button]` too.", "Usage chip: xl/`2.5rem` sat next to 32px plus/send as a bigger disc. Use lg 32px like plus; keep the percent pill `width:auto`. Kill leftover `::before/::after` paint on the usage button.", "Fallback chat-bar button is 32px, same as plus.", "Plus/send: keep the 8px hit slop, but lock `::after` paint so it cannot become a second disc."] }, { version: "20261122.12", date: null, notes: ["Model pins: selected fill was still on the 32px host while the glyph lived on a nested IconButton (and tooltip wrappers). Chromium clipped the inner 36px box to the start, so the well sat off-center. Paint `--grok-bg-secondary` on the inner button, drop host fill/`overflow:hidden`, force the unlabeled host to 32px, unwrap tooltip boxes with `display:contents`, and kill pin `::before/::after` so they cannot draw a second disc."] }, { version: "20261122.11", date: null, notes: ["Model pins: DesktopButton mapped `circle` → `round` before IconButton. Grok 2777665 maps `circle`→round and any other shape (including `round`)→square, so the selected well sat off the glyph. Pass `circle` through, and map `round`→`circle`. Inner pin button fills the 32px host with no leftover padding.", "Composer plus/send: keep hit slop, but do not force `position: relative` on every descendant — that uncenters Grok's own well."] }, { version: "20261122.10", date: null, notes: ["Composer plus: `.9` pointerup walked into Grok's inner tooltip Root (`open`/`onOpenChange` without `delayDuration`) and called tooltip open instead of Files / Skills / Connectors. Skip `disableHoverablePopup` / `actionsRef` too, and still find attach-button when a tooltip `<button>` wraps it.", 'Native Model chip: `shape:"circle"` → `"round"` on `#model-select-trigger` squares the 2777665 IconButton (`circle`→round, anything else→square). Leave Grok\'s `circle`; kit-level circle-as-round stays.', "Model pins: selected well was xl 36px `--grok-bg-secondary` next to 32px plus/send, so Heavy looked like a muddy disc. Composer pins are lg 32px; selected fill is `--button-ghost-hover` like plus; clip inner square paint. Hide-native clip also matches `html:has(.void-cms-hide-native)` so the compact trigger cannot flash a square well before the html class lands."] }, { version: "20261122.9", date: null, notes: ["Composer plus: Grok opens Files / Skills / Connectors on mousedown. If that event is swallowed after pointerdown (focus, no menu), open on pointerup when the plus is still collapsed. Skip the tooltip fiber. Same 32px paint; 8px hit slop on plus and send so the field editor under the leading cell cannot steal the click."] }, { version: "20261122.8", date: null, notes: ["Model pins shrank to the 18px glyph: Grok IconButton treats Void++ className as a stylex replacement and drops the 36px round chip. Keep factory size; paint the selected well on the pin host (orange glyph, muted fill).", "Hide-native clip must not target flattened pin hosts once the host is a real 36px box. Clip `#model-select-trigger` via `html.void-cms-hide-native` as well, and never hide the native trigger when no pins are shown.", "Labeled pins: the 36px host rule beat `width: auto`. Keep labeled chips as pills.", "Composer plus: raise any surface that contains attach-button, not only a direct child, so Files / Skills / Connectors still receive the click. Same raise for send/actions; do not lift the field overlay itself."] }, { version: "20261122.7", date: null, notes: ["`.6` rendered the project-start `Popover.Trigger` without its Root when the guide was off. That is Base UI #74 / React #130 and blanks the chat. Keep AttachDropdown (`trigger.props.render`) so Files / Skills / Connectors still open; never emit the naked Trigger."] }];
+  var define_USPP_CHANGELOG_default = [{ version: "20261215.20", date: null, notes: ["**ResponseMenuCleaner**: New plugin to declutter each response's `...` overflow menu (per-item toggles for Branch, Share, Read aloud, Export to PDF, Report message, plus custom labels and orphaned separator cleanup) and optionally move inline response action buttons (`Good response`, `Bad response`, and `MessageStars` Star) into the overflow menu with native styling and active-state sync."] }, { version: "20261215.19", date: null, notes: ["**Update Notification**: Upgraded toast layout and styling to match GG++ (`uspp-notify-head`, green status dot, version transition pill, inline Markdown rendering for `**bold**` and `` `code` ``, hover-to-pause countdown progress bar, zh/en i18n footer, and deduplicated per-version display)."] }, { version: "20261215.3", date: null, notes: ["Stability & Selector Audit: Parallel full-codebase audit fixes:", "`misc.ts`: Ignore detached `removedNodes`/`addedNodes` in `mutationsAreEditorOnly` and `mutationsAreComposerChrome` when `m.target` is already inside the editor/composer, preventing ProseMirror `<br>`/`<p>` removals during typing and IME from bypassing observer guards.", "`BetterSidebar`: Guard programmatic `.click()` in `collapseBotsSection`/`expandChatsSection`/`collapseProjectsSection` with `isComposerInteractionBusy()` and upgrade observers to `shouldIgnoreComposerMutations()`; exclude composer/dialog/menu/main from `compactLibrary.css` floating Search selectors; bind `headerHover.css` `:has([aria-expanded])` to `> :first-child`.", '`BetterModeSelect`: Stop `ghostHost()` at the innermost safe positioned wrapper (never climbing into composer/layout shells) and scope voice/dictate hide selectors to `:is(form[data-composer], .query-bar):not([role="dialog"] *)`.', "`BetterCanvas`: Skip `themeObs` scrollbar/iframe refreshes when `<html>` class toggles (e.g. `void-ph-hide` on composer focus/blur) do not change dark/light state.", '`NoSidebarIdentity` / `NoGrokBot` / `NoShareLink` / `BetterNavigator` / `ComposerOpacity` / `SkillBlocker` / `CustomGreeting`: Guard `MENU_EMAIL_ROW` & `MENU_IDENTITY_GROUP`, scope `#promo-portal span:has(> [aria-label*="Grok Bot"]:only-child)`, keep one divider in `NoShareLink`, narrow `BetterNavigator` open-state tooltip hiding to direct trigger parents, restore `pointer-events` on non-first form children in `ComposerOpacity`, restore hidden nodes on `SkillBlocker` `stop()`/`onSettingsChange()`, and guard `CustomGreeting` `syncPlaceholderHide()` when stopped.'] }, { version: "20261215.2", date: null, notes: ['Declutter & Safety: Follow-up full-codebase audit for unguarded ancestor-hiding/collapsing rules. Guard `NoSidebarIdentity` `MENU_EMAIL_LABEL` with `:only-child` and `:not(:has([role="menuitem"],...))`, guard `BetterSidebar` `compactNewChat` parent `height: 0` and `CustomSidebarIdentity` avatar wrapper `:has(> img)` rules with `:only-child`, and stop `SkillBlocker` `hideCard()` from climbing into shared list, tablist, dialog, or composer containers.'] }, { version: "20261215.1", date: null, notes: ['Typing: Typing on the New Chat page caused the composer to flash hidden (`0×0`), lose focus to `<body>`, and drop/scramble characters every ~60ms. `NoComposerSuggestions` used an unguarded `div:has(> [data-slot="composer-suggestions"])` rule that matched the composer\'s own parent `<div>` as soon as Grok mounted autocomplete suggestions alongside `<form data-composer>`. Restrict parent-wrapper hiding to `:only-child` and exclude composer containers (`:not(:has(form, [data-composer], [contenteditable="true"]))`), and apply the same `:only-child` / container guard to `NoDictation`, `NoGrokBot`, and `NoMergeSubscription`.'] }, { version: "20261202.15", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.14`. Hide CSS lost to Grok stylex `p.is-empty` `::before`, `placeholderFocus` enable could run before the sheet existed, and CustomGreeting had no `managedStyle` so the plugin sheet was never synced. Give hide selectors `:not(#void-ph-x)`, enable `customGreeting` from the plugin manager, and queue `enableStyle` through `whenApi`. Same-family: usage chip `::before/::after` also gets an ID-level hide, and `usageDisplay` is a managed sheet. Do not restore INPUT_LAYOUT, restyle plus/send, or restore clip `4px`."] }, { version: "20261202.14", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.13`. Hide CSS was in the `customGreeting` sheet, but Grok's focused editor is not `:focus-within` / `.ProseMirror-focused`, so native `Ask, create images…` stayed under the caret. Toggle `html.void-ph-hide` on composer pointerdown/focus and hide `p::before` from that class. Do not restore INPUT_LAYOUT, restyle plus/send, or restore clip `4px`."] }, { version: "20261202.13", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.12`. Persistent hide lived in `placeholderFocus`, a non-plugin sheet that never landed in the live CSSOM, so Grok's native `Ask, create images…` `p::before` stayed under the caret. Put that hide in the `customGreeting` sheet, enable the extra sheet from `start()`, and cover native `p::before` / `p[data-placeholder]::before` plus compact-input clip-margin twins. Do not restore INPUT_LAYOUT, restyle plus/send, or restore clip `4px`."] }, { version: "20261202.12", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.11`. Overlay hide only covered `.tiptap:focus-within` and lived in `placeholderInput`, so home/cycling `clearInputOverlay()` dropped it and Grok's `p.is-empty::before` stayed under the caret. Keep a persistent focus-hide sheet, restore overlay nowrap/clip, and pin clip-margin `0` on the editor twins."] }, { version: "20261202.11", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.10`. CustomGreeting overlay `::before` stayed visible on focus, busy only covered `.tiptap` / `[data-composer-field]`, and mixed body observers still ran. Hide the overlay while the editor is `:focus-within`, treat the whole composer form as busy, ignore all mutations while busy, pin clip-margin `0` on the field / `.query-bar`, and dirty-flush navigator IO/RO."] }, { version: "20261202.10", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.9`. Pin `overflow-clip-margin:0` on `:focus-within`, skip mixed composer-chrome observer paints and navigator rail layout while pointer-busy or focused, and do not inject greeting overlay CSS on first focus."] }, { version: "20261202.9", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.8`. `overflow-clip-margin` jumped `0` to `4px` on `:focus-within`, BetterNavigator still laid out `composerTop` from IntersectionObserver, and ChatStateFavicons still evaluated mixed body mutations. Keep clip-margin at `0`, skip those layout reads while pointer-busy or focused, and do not measure overlay CSS on focus."] }, { version: "20261202.8", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.7`. CustomGreeting still scheduled paint on empty-class flips and could clear the overlay when the empty `p` blinked, BetterNavigator laid out the rail on composer resize, and `overflow-clip-margin:0` clipped Grok's focus ring. Skip those paints while pointer-busy or focused, keep an existing overlay, treat `/project/` as a project even when RoutingStore is missing, and allow a 4px clip-margin only while focused."] }, { version: "20261202.7", date: null, notes: ["Typing: Focusing the empty composer still jittered after `.6`. CustomGreeting still painted on `data-placeholder` / cycling overlay hide, ChatStateFavicons still laid out send, and `height:auto` on the inline pill amplified Grok's placeholder. Skip composer-chrome mutations while the field is pointer-busy or focused, keep overlay CSS content-only, and keep only the min-height floor."] }, { version: "20261202.6", date: null, notes: ["Typing: Focusing the composer still jittered after Chinese IME landed. CustomGreeting remeasured `::before` on send/toolbar class flips, ChatStateFavicons called `getClientRects` on the editor, and always-on empty-p CSS restyled Grok's placeholder when `data-placeholder` appeared. Skip those layout reads while the field is focused, inject placeholder layout only while replacing, and do not force `backdrop-filter:none` at opacity 100."] }, { version: "20261202.5", date: null, notes: ["Typing: Chromium often ends composition while pinyin candidates are still open, so a 300ms quiet window was not enough and ArrowUp still stole the syllable (`zhe s`). Keep InputHistory locked for 2s after IME, while trailing latin preedit remains, and on `compositionupdate`/`beforeinput`. Do not put `overflow-y:hidden` or `clip-path` on the home composer; those layers cancel Helium IME."] }, { version: "20261202.4", date: null, notes: ['Typing: Chromium pinyin candidate ArrowUp/Down often has `isComposing` false, so InputHistory treated those keys as shell history, `execCommand("delete")` cancelled the syllable, and the field kept latin scraps like `zhe s`. Lock history while composing, during a short compositionend quiet window, and while TipTap `view.composing` is set. Skip `insertCompositionText` as a user edit. ChatStateFavicons no longer writes `data-void-csf-bound` on the contenteditable root.'] }, { version: "20261202.3", date: null, notes: ["Typing: CompleteToast and ModeSync still called `.getState()` when ChatPage/Response were missing, so each key logged TypeError and flickered the page. Find those zustand hooks by surviving field names and `getAllStores()` values, stop requiring `createOptimisticResponse` on the same module, and skip editor-only mutations in QuoteJump, ConnectorsFlyout, and the leftover document observers."] }, { version: "20261202.2", date: null, notes: ["Plus menu: Grok Base UI `onOpenChange` reads `event.target`. Closing with only `{ reason }` threw. Pass the pointer event, or the plus node.", 'Typing: MessageStars, BetterNavigator, ModeSync, quotes, and SkillBlocker still painted on TipTap `childList`, and `findByProps("useChatPageStore")` could bind a hook with no `getState`, so the console flooded. Skip editor-only mutations, require a zustand ChatPage hook, and log a store miss once.'] }, { version: "20261202.1", date: null, notes: ["Composer typing: `_deps` treated a new mention object as a new editor, so TipTap destroyed the field on each key. Cache by name/shape, ignore editor-only mutations, and skip ChatPage draft subscriptions. Plus `onOpenChange` now passes `reason` so Grok does not throw."] }, { version: "20261122.17", date: null, notes: ["Composer plus: `.16` stopped the field from *opening* Files / Skills / Connectors, but a field/editor click still could not *close* it. Grok's form `onPointerDown` swallows bubbling, so native outside-press never runs. Capture pointerdown that is not on the plus and not in the menu now calls `onOpenChange(false)`."] }, { version: "20261122.16", date: null, notes: ['Composer plus: `.14` still treated any click whose target *contains* the plus as "open Files / Skills / Connectors", so the field opened the menu and an outside click could not keep it closed. Only `closest(attach-button)` on a still-collapsed plus may force-open; a later pointerdown elsewhere cancels a pending open. Leading/actions no longer set `pointer-events:auto` on every direct child. Inline field children (and `role=textbox`) keep the editor clickable.'] }, { version: "20261122.15", date: null, notes: ['Composer plus: pointerup treated any click on a container that contains the plus as "open the menu", so the field opened Files / Skills / Connectors and outside clicks could not keep it closed. Only a real plus hit on a still-collapsed button opens; skip wide wrappers.'] }, { version: "20261122.14", date: null, notes: ["Composer send: empty Heavy unmounted the trailing Voice/Send slot, so switching Heavy/Build made Send appear and disappear. Coerce Voice and Voice-call to inactive Send so that slot stays."] }, { version: "20261122.13", date: null, notes: ["Model pins: leftover tooltip wrappers still boxed the well on query-bar and labeled chips; host padding sat outside the inner fill. Flatten those wrappers, move labeled padding onto the inner button, and lock unlabeled composer hosts to 32px min/max. Kill leftover `::before/::after` paint via `[data-icon-button]` too.", "Usage chip: xl/`2.5rem` sat next to 32px plus/send as a bigger disc. Use lg 32px like plus; keep the percent pill `width:auto`. Kill leftover `::before/::after` paint on the usage button.", "Fallback chat-bar button is 32px, same as plus.", "Plus/send: keep the 8px hit slop, but lock `::after` paint so it cannot become a second disc."] }, { version: "20261122.12", date: null, notes: ["Model pins: selected fill was still on the 32px host while the glyph lived on a nested IconButton (and tooltip wrappers). Chromium clipped the inner 36px box to the start, so the well sat off-center. Paint `--grok-bg-secondary` on the inner button, drop host fill/`overflow:hidden`, force the unlabeled host to 32px, unwrap tooltip boxes with `display:contents`, and kill pin `::before/::after` so they cannot draw a second disc."] }, { version: "20261122.11", date: null, notes: ["Model pins: DesktopButton mapped `circle` → `round` before IconButton. Grok 2777665 maps `circle`→round and any other shape (including `round`)→square, so the selected well sat off the glyph. Pass `circle` through, and map `round`→`circle`. Inner pin button fills the 32px host with no leftover padding.", "Composer plus/send: keep hit slop, but do not force `position: relative` on every descendant — that uncenters Grok's own well."] }, { version: "20261122.10", date: null, notes: ["Composer plus: `.9` pointerup walked into Grok's inner tooltip Root (`open`/`onOpenChange` without `delayDuration`) and called tooltip open instead of Files / Skills / Connectors. Skip `disableHoverablePopup` / `actionsRef` too, and still find attach-button when a tooltip `<button>` wraps it.", 'Native Model chip: `shape:"circle"` → `"round"` on `#model-select-trigger` squares the 2777665 IconButton (`circle`→round, anything else→square). Leave Grok\'s `circle`; kit-level circle-as-round stays.', "Model pins: selected well was xl 36px `--grok-bg-secondary` next to 32px plus/send, so Heavy looked like a muddy disc. Composer pins are lg 32px; selected fill is `--button-ghost-hover` like plus; clip inner square paint. Hide-native clip also matches `html:has(.void-cms-hide-native)` so the compact trigger cannot flash a square well before the html class lands."] }, { version: "20261122.9", date: null, notes: ["Composer plus: Grok opens Files / Skills / Connectors on mousedown. If that event is swallowed after pointerdown (focus, no menu), open on pointerup when the plus is still collapsed. Skip the tooltip fiber. Same 32px paint; 8px hit slop on plus and send so the field editor under the leading cell cannot steal the click."] }, { version: "20261122.8", date: null, notes: ["Model pins shrank to the 18px glyph: Grok IconButton treats Void++ className as a stylex replacement and drops the 36px round chip. Keep factory size; paint the selected well on the pin host (orange glyph, muted fill).", "Hide-native clip must not target flattened pin hosts once the host is a real 36px box. Clip `#model-select-trigger` via `html.void-cms-hide-native` as well, and never hide the native trigger when no pins are shown.", "Labeled pins: the 36px host rule beat `width: auto`. Keep labeled chips as pills.", "Composer plus: raise any surface that contains attach-button, not only a direct child, so Files / Skills / Connectors still receive the click. Same raise for send/actions; do not lift the field overlay itself."] }];
 
   // <define:__USPP_CONNECT__>
   var define_USPP_CONNECT_default = ["*"];
@@ -979,7 +979,7 @@ try {
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "20261215.19" : "0.0.0";
+  var VERSION = true ? "20261215.20" : "0.0.0";
   var IS_DEV2 = true ? false : false;
   var BUILD_TYPE = IS_DEV2 ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -27230,6 +27230,558 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/responseMenuCleaner/styles.css
+  registerStyle("responseMenuCleaner", '.void-rmc-hidden {\n    display: none !important;\n}\n\n.void-rmc-moved-inline {\n    display: none !important;\n}\n\n.void-rmc-moved-item svg {\n    width: 16px;\n    height: 16px;\n    flex-shrink: 0;\n}\n\n.void-rmc-moved-item.void-rmc-active[data-void-rmc-kind="star"] {\n    color: #ff7a17 !important;\n}\n\n.void-rmc-moved-item.void-rmc-active[data-void-rmc-kind="star"] svg {\n    color: #ff7a17 !important;\n    fill: currentColor !important;\n}\n\n.void-rmc-moved-item.void-rmc-active[data-void-rmc-kind="like"],\n.void-rmc-moved-item.void-rmc-active[data-void-rmc-kind="dislike"] {\n    color: var(--fg-primary, currentColor) !important;\n    font-weight: 500;\n}\n');
+
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/responseMenuCleaner/rules.ts
+  var BUILTIN_PATTERNS = {
+    branch: [
+      /^branch\s+in\s+new\s+chat$/i,
+      /^branch\s+chat$/i,
+      /^在新聊天中分支$/,
+      /^在新对话中分支$/,
+      /^新建分支$/,
+      /^分支对话$/
+    ],
+    share: [
+      /^share$/i,
+      /^create\s+share\s+link$/i,
+      /^share\s+response$/i,
+      /^分享$/,
+      /^创建分享链接$/,
+      /^分享回复$/
+    ],
+    readAloud: [
+      /^read\s+aloud$/i,
+      /^listen$/i,
+      /^朗读$/,
+      /^大声朗读$/,
+      /^语音朗读$/
+    ],
+    exportPdf: [
+      /^export\s+to\s+pdf$/i,
+      /^export\s+pdf$/i,
+      /^导出为\s*pdf$/i,
+      /^导出\s*pdf$/i
+    ],
+    report: [
+      /^report\s+message$/i,
+      /^report\s+response$/i,
+      /^report\s+issue$/i,
+      /^report$/i,
+      /^举报消息$/,
+      /^举报回复$/,
+      /^举报$/,
+      /^报告问题$/
+    ]
+  };
+  var NON_RESPONSE_MENU_PATTERNS = [
+    /^sign\s+out$/i,
+    /^log\s+out$/i,
+    /^upgrade\s+plan$/i,
+    /^settings$/i,
+    /^退出登录$/,
+    /^登出$/,
+    /^升级套餐$/,
+    /^升级计划$/,
+    /^设置$/
+  ];
+  var ACTION_BUTTON_PATTERNS = {
+    like: [
+      /^good\s+response$/i,
+      /^like$/i,
+      /^thumbs?\s*up$/i,
+      /^好评$/,
+      /^不错$/,
+      /^赞$/,
+      /^点赞$/,
+      /^喜欢$/,
+      /^有帮助$/
+    ],
+    dislike: [
+      /^bad\s+response$/i,
+      /^dislike$/i,
+      /^thumbs?\s*down$/i,
+      /^差评$/,
+      /^不好$/,
+      /^踩$/,
+      /^不喜欢$/,
+      /^没帮助$/
+    ],
+    star: [
+      /^star$/i,
+      /^unstar$/i,
+      /^收藏$/,
+      /^取消收藏$/,
+      /^星标$/,
+      /^取消星标$/
+    ]
+  };
+  function normalizeMenuLabel(raw2) {
+    return (raw2 ?? "").replaceAll(/\s+/g, " ").trim();
+  }
+  function parseCustomLabels(raw2) {
+    if (!raw2) return [];
+    const seen = /* @__PURE__ */ new Set();
+    const result = [];
+    for (const part of raw2.split(/[\n,;，；]+/)) {
+      const cleaned = normalizeMenuLabel(part).toLowerCase();
+      if (cleaned && !seen.has(cleaned)) {
+        seen.add(cleaned);
+        result.push(cleaned);
+      }
+    }
+    return result;
+  }
+  function isProtectedVoidMenuItem(item) {
+    if (item.getAttribute("data-uspp-menu-item") != null) return true;
+    if (item.getAttribute("data-void-rmc-moved") != null) return true;
+    if (item.getAttribute("data-voidpp-menu-item") != null) return true;
+    return false;
+  }
+  function classifyResponseMenuItem(label) {
+    const normalized = normalizeMenuLabel(label);
+    if (!normalized) return null;
+    for (const [key, patterns] of Object.entries(BUILTIN_PATTERNS)) {
+      if (patterns.some((re) => re.test(normalized))) {
+        return key;
+      }
+    }
+    return null;
+  }
+  function shouldHideResponseMenuItem(item, settings40) {
+    if (isProtectedVoidMenuItem(item)) return false;
+    const label = normalizeMenuLabel(item.textContent || item.getAttribute("aria-label"));
+    if (!label) return false;
+    const key = classifyResponseMenuItem(label);
+    if (key) {
+      switch (key) {
+        case "branch":
+          if (settings40.hideBranch) return true;
+          break;
+        case "share":
+          if (settings40.hideShare) return true;
+          break;
+        case "readAloud":
+          if (settings40.hideReadAloud) return true;
+          break;
+        case "exportPdf":
+          if (settings40.hideExportPdf) return true;
+          break;
+        case "report":
+          if (settings40.hideReport) return true;
+          break;
+      }
+    }
+    const custom = parseCustomLabels(settings40.customLabels);
+    if (custom.length > 0) {
+      const lower = label.toLowerCase();
+      if (custom.some((token) => lower === token || lower.includes(token))) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function isLikelyNonResponseMenu(menuTestId, labels) {
+    if (menuTestId === "conversation-title-menu") return true;
+    return labels.some((label) => {
+      const normalized = normalizeMenuLabel(label);
+      return NON_RESPONSE_MENU_PATTERNS.some((re) => re.test(normalized));
+    });
+  }
+  function isResponseOverflowMenuLabels(menuTestId, labels, recentResponseTrigger) {
+    if (isLikelyNonResponseMenu(menuTestId, labels)) return false;
+    let recognizedCount = 0;
+    for (const label of labels) {
+      if (classifyResponseMenuItem(label) != null) {
+        recognizedCount++;
+      }
+    }
+    if (recognizedCount >= 2) return true;
+    if (recentResponseTrigger && recognizedCount >= 1) return true;
+    return false;
+  }
+  function findOrphanedDividers(entries2) {
+    const orphaned = [];
+    let seenVisibleItem = false;
+    let lastWasVisibleSeparator = false;
+    let lastVisibleSeparator = null;
+    for (const entry of entries2) {
+      if (entry.kind === "item") {
+        if (!entry.visible) continue;
+        seenVisibleItem = true;
+        lastWasVisibleSeparator = false;
+        lastVisibleSeparator = null;
+        continue;
+      }
+      if (!seenVisibleItem || lastWasVisibleSeparator) {
+        orphaned.push(entry.node);
+      } else {
+        lastWasVisibleSeparator = true;
+        lastVisibleSeparator = entry.node;
+      }
+    }
+    if (lastWasVisibleSeparator && lastVisibleSeparator !== null) {
+      orphaned.push(lastVisibleSeparator);
+    }
+    return orphaned;
+  }
+  function matchesActionButton(ariaLabel, title, className, kind2) {
+    if (kind2 === "star" && /\bvoid-stars-bubble\b/.test(className)) {
+      return true;
+    }
+    const candidates2 = [normalizeMenuLabel(ariaLabel), normalizeMenuLabel(title)].filter(Boolean);
+    const patterns = ACTION_BUTTON_PATTERNS[kind2];
+    return candidates2.some((text) => patterns.some((re) => re.test(text)));
+  }
+  function getMoveActionFallbackLabel(kind2, isZh, active5) {
+    if (isZh) {
+      if (kind2 === "like") return "好评";
+      if (kind2 === "dislike") return "差评";
+      return active5 ? "取消收藏" : "收藏";
+    }
+    if (kind2 === "like") return "Good response";
+    if (kind2 === "dislike") return "Bad response";
+    return active5 ? "Unstar" : "Star";
+  }
+
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/responseMenuCleaner/index.ts
+  var HIDDEN_CLASS = "void-rmc-hidden";
+  var MOVED_INLINE_CLASS = "void-rmc-moved-inline";
+  var MOVED_ITEM_CLASS = "void-rmc-moved-item";
+  var ACTIVE_CLASS = "void-rmc-active";
+  var MOVED_ATTR = "data-void-rmc-moved";
+  var KIND_ATTR = "data-void-rmc-kind";
+  var TRIGGER_TTL_MS = 1500;
+  var MOVE_KINDS = ["like", "dislike", "star"];
+  var settings29 = definePluginSettings({
+    hideBranch: {
+      type: 3 /* BOOLEAN */,
+      description: 'Hide "Branch in new chat" in the response overflow menu.',
+      default: false
+    },
+    hideShare: {
+      type: 3 /* BOOLEAN */,
+      description: 'Hide "Share" in the response overflow menu.',
+      default: false
+    },
+    hideReadAloud: {
+      type: 3 /* BOOLEAN */,
+      description: 'Hide "Read aloud" in the response overflow menu.',
+      default: false
+    },
+    hideExportPdf: {
+      type: 3 /* BOOLEAN */,
+      description: 'Hide "Export to PDF" in the response overflow menu.',
+      default: false
+    },
+    hideReport: {
+      type: 3 /* BOOLEAN */,
+      description: 'Hide "Report message" in the response overflow menu.',
+      default: true
+    },
+    moveLikeToMenu: {
+      type: 3 /* BOOLEAN */,
+      description: 'Move "Good response" from the inline action bar into the response overflow menu.',
+      default: false
+    },
+    moveDislikeToMenu: {
+      type: 3 /* BOOLEAN */,
+      description: 'Move "Bad response" from the inline action bar into the response overflow menu.',
+      default: false
+    },
+    moveStarToMenu: {
+      type: 3 /* BOOLEAN */,
+      description: 'Move "Star" (MessageStars) from the inline action bar into the response overflow menu.',
+      default: false
+    },
+    customLabels: {
+      type: 0 /* STRING */,
+      description: "Extra menu item labels to hide (comma or newline separated, case-insensitive).",
+      default: "",
+      placeholder: "e.g. Export to PDF, Read aloud"
+    }
+  });
+  var observer4 = null;
+  var inlineSyncTimer = null;
+  var lastTriggerResponse = null;
+  var lastTriggerAt = 0;
+  function isZhUi() {
+    const lang = (document.documentElement.lang || navigator.language || "").toLowerCase();
+    return lang.startsWith("zh");
+  }
+  function findResponseContainer(el) {
+    if (!el) return null;
+    return el.closest('[id^="response-"]');
+  }
+  function isResponseMoreTrigger(el) {
+    if (!el) return null;
+    const btn = el.closest('button[aria-haspopup="menu"]');
+    if (!btn) return null;
+    if (btn.closest('[role="menu"], [role="dialog"]')) return null;
+    const response = findResponseContainer(btn);
+    if (!response) return null;
+    return btn;
+  }
+  function isActionButtonActive(button) {
+    if (button.getAttribute("aria-pressed") === "true") return true;
+    if (button.getAttribute("data-active") === "true") return true;
+    if (button.classList.contains("is-starred") || button.classList.contains("active")) return true;
+    return false;
+  }
+  function findActionButton(responseEl, kind2) {
+    const buttons = responseEl.querySelectorAll("button");
+    for (const btn of buttons) {
+      if (btn.closest('[role="menu"]')) continue;
+      if (matchesActionButton(btn.getAttribute("aria-label"), btn.getAttribute("title"), btn.className, kind2)) {
+        return btn;
+      }
+    }
+    return null;
+  }
+  function shouldMoveKind(kind2) {
+    if (kind2 === "like") return settings29.store.moveLikeToMenu;
+    if (kind2 === "dislike") return settings29.store.moveDislikeToMenu;
+    return settings29.store.moveStarToMenu;
+  }
+  function syncInlineButtonsForResponse(responseEl) {
+    for (const kind2 of MOVE_KINDS) {
+      const btn = findActionButton(responseEl, kind2);
+      if (!btn) continue;
+      btn.classList.toggle(MOVED_INLINE_CLASS, shouldMoveKind(kind2));
+    }
+  }
+  function syncAllInlineButtons() {
+    const responses = document.querySelectorAll('[id^="response-"]');
+    for (const responseEl of responses) {
+      syncInlineButtonsForResponse(responseEl);
+    }
+  }
+  function resolveTriggerResponse() {
+    if (lastTriggerResponse?.isConnected && Date.now() - lastTriggerAt <= TRIGGER_TTL_MS) {
+      return lastTriggerResponse;
+    }
+    const expanded = document.querySelector(
+      '[id^="response-"] button[aria-haspopup="menu"][aria-expanded="true"]'
+    );
+    if (expanded) {
+      const response = findResponseContainer(expanded);
+      if (response) return response;
+    }
+    return lastTriggerResponse?.isConnected ? lastTriggerResponse : null;
+  }
+  function getDirectMenuItems(menuEl2) {
+    return Array.from(menuEl2.querySelectorAll('[role="menuitem"]'));
+  }
+  function isOpenResponseMenu(menuEl2) {
+    if (menuEl2.hasAttribute("data-closed")) return false;
+    if (!menuEl2.hasAttribute("data-open")) return false;
+    const items = getDirectMenuItems(menuEl2).filter((el) => !el.hasAttribute(MOVED_ATTR));
+    const labels = items.map((el) => normalizeMenuLabel(el.textContent || el.getAttribute("aria-label")));
+    const recentTrigger = Date.now() - lastTriggerAt <= TRIGGER_TTL_MS && !!lastTriggerResponse?.isConnected;
+    return isResponseOverflowMenuLabels(menuEl2.getAttribute("data-testid"), labels, recentTrigger);
+  }
+  function buildMovedMenuItem(menuEl2, kind2, sourceButton) {
+    const templateItem = getDirectMenuItems(menuEl2).find((el) => !el.hasAttribute(MOVED_ATTR));
+    const item = templateItem ? templateItem.cloneNode(false) : document.createElement("div");
+    item.removeAttribute("id");
+    item.removeAttribute("data-highlighted");
+    item.classList.remove(HIDDEN_CLASS);
+    item.classList.add(MOVED_ITEM_CLASS);
+    item.setAttribute("role", "menuitem");
+    item.setAttribute("tabindex", "0");
+    item.setAttribute(MOVED_ATTR, "1");
+    item.setAttribute(KIND_ATTR, kind2);
+    const active5 = isActionButtonActive(sourceButton);
+    item.classList.toggle(ACTIVE_CLASS, active5);
+    const sourceSvg = sourceButton.querySelector("svg");
+    if (sourceSvg) {
+      const clonedSvg = sourceSvg.cloneNode(true);
+      const templateSvg = templateItem?.querySelector("svg");
+      if (templateSvg) {
+        const cls = templateSvg.getAttribute("class");
+        if (cls) clonedSvg.setAttribute("class", cls);
+      }
+      clonedSvg.setAttribute("aria-hidden", "true");
+      clonedSvg.removeAttribute("width");
+      clonedSvg.removeAttribute("height");
+      item.appendChild(clonedSvg);
+    }
+    const label = normalizeMenuLabel(sourceButton.getAttribute("aria-label") || sourceButton.getAttribute("title")) || getMoveActionFallbackLabel(kind2, isZhUi(), active5);
+    item.appendChild(document.createTextNode(label));
+    item.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      sourceButton.click();
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true }));
+    });
+    return item;
+  }
+  function syncMovedItemsInMenu(menuEl2) {
+    for (const existing of menuEl2.querySelectorAll(`[${MOVED_ATTR}]`)) {
+      existing.remove();
+    }
+    const enabledKinds = MOVE_KINDS.filter(shouldMoveKind);
+    if (enabledKinds.length === 0) return;
+    const responseEl = resolveTriggerResponse();
+    if (!responseEl) return;
+    const firstItem = getDirectMenuItems(menuEl2)[0];
+    const container2 = firstItem?.parentElement ?? menuEl2;
+    for (const kind2 of enabledKinds) {
+      const sourceBtn = findActionButton(responseEl, kind2);
+      if (!sourceBtn) continue;
+      const movedItem = buildMovedMenuItem(menuEl2, kind2, sourceBtn);
+      container2.appendChild(movedItem);
+    }
+  }
+  function syncOrphanedDividers(menuEl2) {
+    const separators = Array.from(menuEl2.querySelectorAll('[role="separator"]'));
+    for (const sep of separators) {
+      sep.classList.remove(HIDDEN_CLASS);
+    }
+    if (separators.length === 0) return;
+    const nodes = Array.from(menuEl2.querySelectorAll('[role="menuitem"], [role="separator"]'));
+    const entries2 = nodes.map((node2) => {
+      const role = node2.getAttribute("role");
+      const visible = !node2.classList.contains(HIDDEN_CLASS) && !node2.hidden;
+      return {
+        kind: role === "separator" ? "separator" : "item",
+        visible,
+        node: node2
+      };
+    });
+    for (const orphan of findOrphanedDividers(entries2)) {
+      orphan.classList.add(HIDDEN_CLASS);
+    }
+  }
+  function syncMenu(menuEl2) {
+    if (!isOpenResponseMenu(menuEl2)) return;
+    const hideSettings = {
+      hideBranch: settings29.store.hideBranch,
+      hideShare: settings29.store.hideShare,
+      hideReadAloud: settings29.store.hideReadAloud,
+      hideExportPdf: settings29.store.hideExportPdf,
+      hideReport: settings29.store.hideReport,
+      customLabels: settings29.store.customLabels
+    };
+    for (const item of getDirectMenuItems(menuEl2)) {
+      if (item.hasAttribute(MOVED_ATTR)) continue;
+      item.classList.toggle(HIDDEN_CLASS, shouldHideResponseMenuItem(item, hideSettings));
+    }
+    syncMovedItemsInMenu(menuEl2);
+    syncOrphanedDividers(menuEl2);
+  }
+  function syncOpenMenus() {
+    const menus = document.querySelectorAll('[role="menu"][data-open]');
+    for (const menu2 of menus) {
+      syncMenu(menu2);
+    }
+  }
+  function scheduleInlineSync() {
+    if (inlineSyncTimer !== null) return;
+    inlineSyncTimer = setTimeout(() => {
+      inlineSyncTimer = null;
+      syncAllInlineButtons();
+    }, 120);
+  }
+  function handleTriggerEvent(ev) {
+    const target2 = ev.target instanceof Element ? ev.target : null;
+    const trigger = isResponseMoreTrigger(target2);
+    if (!trigger) return;
+    const response = findResponseContainer(trigger);
+    if (!response) return;
+    lastTriggerResponse = response;
+    lastTriggerAt = Date.now();
+  }
+  function handleTriggerKeydown(ev) {
+    if (ev.key !== "Enter" && ev.key !== " ") return;
+    handleTriggerEvent(ev);
+  }
+  function handleMutations(mutations) {
+    if (shouldIgnoreComposerMutations(mutations)) return;
+    let needInlineSync = false;
+    const menusToSync = /* @__PURE__ */ new Set();
+    for (const m3 of mutations) {
+      if (m3.type === "attributes") {
+        const target2 = m3.target instanceof HTMLElement ? m3.target : null;
+        if (target2?.getAttribute("role") === "menu" && target2.hasAttribute("data-open")) {
+          menusToSync.add(target2);
+        }
+        continue;
+      }
+      for (const node2 of m3.addedNodes) {
+        if (!(node2 instanceof HTMLElement)) continue;
+        if (node2.getAttribute("role") === "menu" && node2.hasAttribute("data-open")) {
+          menusToSync.add(node2);
+        } else if (node2.querySelector) {
+          const openMenus = node2.querySelectorAll('[role="menu"][data-open]');
+          for (const menu2 of openMenus) menusToSync.add(menu2);
+          if (node2.id.startsWith("response-") || node2.classList.contains("void-stars-bubble") || node2.querySelector('[id^="response-"], button[aria-haspopup="menu"], .void-stars-bubble')) {
+            needInlineSync = true;
+          }
+        }
+      }
+    }
+    for (const menu2 of menusToSync) {
+      syncMenu(menu2);
+    }
+    if (needInlineSync) {
+      scheduleInlineSync();
+    }
+  }
+  function restoreAll2() {
+    for (const el of document.querySelectorAll(`.${HIDDEN_CLASS}`)) {
+      el.classList.remove(HIDDEN_CLASS);
+    }
+    for (const el of document.querySelectorAll(`.${MOVED_INLINE_CLASS}`)) {
+      el.classList.remove(MOVED_INLINE_CLASS);
+    }
+    for (const el of document.querySelectorAll(`[${MOVED_ATTR}]`)) {
+      el.remove();
+    }
+  }
+  var responseMenuCleaner_default = definePlugin({
+    name: "ResponseMenuCleaner",
+    icon: BrushCleaningIcon,
+    description: "Declutters each response's overflow menu and optionally moves inline action buttons (Like, Dislike, Star) into it.",
+    authors: [Devs.Prism],
+    tags: ["declutter"],
+    enabledByDefault: false,
+    settings: settings29,
+    start() {
+      document.addEventListener("pointerdown", handleTriggerEvent, true);
+      document.addEventListener("click", handleTriggerEvent, true);
+      document.addEventListener("keydown", handleTriggerKeydown, true);
+      observer4 = new MutationObserver(handleMutations);
+      observer4.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["data-open"]
+      });
+      syncAllInlineButtons();
+      syncOpenMenus();
+    },
+    onSettingsChange() {
+      syncAllInlineButtons();
+      syncOpenMenus();
+    },
+    stop() {
+      document.removeEventListener("pointerdown", handleTriggerEvent, true);
+      document.removeEventListener("click", handleTriggerEvent, true);
+      document.removeEventListener("keydown", handleTriggerKeydown, true);
+      observer4?.disconnect();
+      observer4 = null;
+      if (inlineSyncTimer !== null) {
+        clearTimeout(inlineSyncTimer);
+        inlineSyncTimer = null;
+      }
+      lastTriggerResponse = null;
+      lastTriggerAt = 0;
+      restoreAll2();
+    }
+  });
+
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/responseNotification/done1.ts
   var DEFAULT_CHIME = "data:audio/mpeg;base64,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";
 
@@ -27257,7 +27809,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       )
     );
   }
-  var settings29 = definePluginSettings({
+  var settings30 = definePluginSettings({
     sound: {
       type: 3 /* BOOLEAN */,
       description: "Play a notification sound.",
@@ -27309,7 +27861,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   function onUserGesture() {
     userGestured = true;
-    if (settings29.store.browserNotification && Notification.permission === "default") void Notification.requestPermission();
+    if (settings30.store.browserNotification && Notification.permission === "default") void Notification.requestPermission();
     const ctx = getCtx();
     if (!ctx) return;
     const warm = () => {
@@ -27357,7 +27909,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
     const ctx = getCtx();
     if (!ctx) return;
-    const url = settings29.store.soundUrl?.trim() || DEFAULT_CHIME;
+    const url = settings30.store.soundUrl?.trim() || DEFAULT_CHIME;
     if (ctx.state === "suspended") void ctx.resume().then(() => playUrl(ctx, url), () => logger33.info("AudioContext resume failed"));
     else playUrl(ctx, url);
   }
@@ -27372,9 +27924,9 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   function notify(responseId, state4) {
     logger33.info("notify", responseId, state4 ?? "unset", "permission", Notification.permission);
-    if (settings29.store.onlyWhenHidden && document.visibilityState === "visible") return;
-    if (settings29.store.sound) playSound();
-    if (settings29.store.browserNotification) {
+    if (settings30.store.onlyWhenHidden && document.visibilityState === "visible") return;
+    if (settings30.store.sound) playSound();
+    if (settings30.store.browserNotification) {
       sendBrowserNotification("Grok", state4 === "imagine" ? "Imagine generation complete." : "Response complete.");
     }
   }
@@ -27455,7 +28007,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   }
   function syncImagine2(current3, prev) {
-    if (!settings29.store.imagineGeneration || !prev) return;
+    if (!settings30.store.imagineGeneration || !prev) return;
     if (onImaginePage4()) return;
     const now2 = new Set(current3 ? current3.split(",") : []);
     for (const id of prev.split(",")) {
@@ -27479,7 +28031,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     authors: [Devs.Prism, Devs.p],
     tags: ["notifications"],
     enabledByDefault: true,
-    settings: settings29,
+    settings: settings30,
     startAt: "SiteReady" /* TurbopackReady */,
     start() {
       if (gestureCtrl) return;
@@ -27650,7 +28202,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/responseTimer/index.ts
   var logger34 = new Logger2("ResponseTimer");
-  var settings30 = definePluginSettings({
+  var settings31 = definePluginSettings({
     keepAfterComplete: {
       type: 3 /* BOOLEAN */,
       description: "Keep the final elapsed duration visible once the reply finishes.",
@@ -27674,15 +28226,15 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return typeof value === "string" && value.length >= 8 && /^[a-z0-9_-]+$/i.test(value);
   }
   function showTenths() {
-    return settings30.store.showTenths !== false;
+    return settings31.store.showTenths !== false;
   }
   function keepAfterComplete() {
-    return settings30.store.keepAfterComplete !== false;
+    return settings31.store.keepAfterComplete !== false;
   }
   function durations() {
     if (durationCache) return durationCache;
     durationCache = /* @__PURE__ */ new Map();
-    const raw2 = settings30.plain.durations;
+    const raw2 = settings31.plain.durations;
     if (raw2 && typeof raw2 === "object") {
       for (const [k4, v3] of Object.entries(raw2)) {
         if (typeof v3 === "number" && Number.isFinite(v3) && v3 >= 0) durationCache.set(k4, v3);
@@ -27694,7 +28246,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     if (!durationCache) return;
     const next = {};
     for (const [k4, v3] of durationCache) next[k4] = v3;
-    settings30.store.durations = next;
+    settings31.store.durations = next;
   }
   var persistDurations = debounce(persistNow2, 400);
   function saveDuration(keys4, elapsedMs) {
@@ -28163,7 +28715,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     authors: [Devs.p],
     tags: ["messages"],
     enabledByDefault: true,
-    settings: settings30,
+    settings: settings31,
     startAt: "SiteReady" /* TurbopackReady */,
     managedStyle: "responseTimer",
     cleanupSelectors: [`.${TIMER_BADGE_CLASS}`],
@@ -28281,7 +28833,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/settingsFlyout/index.tsx
   var cl18 = classNameFactory("void-sf-");
-  var settings31 = definePluginSettings({
+  var settings32 = definePluginSettings({
     showOpenSettings: {
       type: 3 /* BOOLEAN */,
       description: 'Show "Open Settings" (last used tab).',
@@ -28392,7 +28944,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h(Text2, { size: "xs", color: "secondary", className: cl18("group") }, "Void++"), tabItems(tabs, menu2));
   }
   function SettingsMenu({ onOpen }) {
-    const cfg2 = settings31.use([
+    const cfg2 = settings32.use([
       "showOpenSettings",
       "voidppPosition",
       "plugins",
@@ -28424,7 +28976,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     tags: ["navigation"],
     enabledByDefault: true,
     requiresRestart: true,
-    settings: settings31,
+    settings: settings32,
     start() {
       migratePluginSetting("SettingsFlyout", "voidppPosition", "voidPosition");
     },
@@ -28459,7 +29011,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var MIN_POLL_SEC = 5;
   var MENU_ROOTS = '[role="dialog"], [role="menu"], [role="listbox"]';
   var logger35 = new Logger2("SkillBlocker");
-  var settings32 = definePluginSettings({
+  var settings33 = definePluginSettings({
     blockedSkills: {
       type: 0 /* STRING */,
       description: "Private skill names to hide. Separate names with commas or new lines.",
@@ -28483,7 +29035,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   });
   var timer3 = null;
   var scrubTimer = null;
-  var observer4 = null;
+  var observer5 = null;
   var sweeping = false;
   var active3 = false;
   var origFetch3 = null;
@@ -28491,13 +29043,13 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var origXhrSend3 = null;
   var xhrMeta3 = /* @__PURE__ */ new WeakMap();
   function blockedNames() {
-    return settings32.store.blockedSkills.split(/[\n,]/).map((name) => name.trim()).filter(Boolean);
+    return settings33.store.blockedSkills.split(/[\n,]/).map((name) => name.trim()).filter(Boolean);
   }
   function blockedSet() {
     return new Set(blockedNames());
   }
   function pollMs() {
-    const sec = settings32.store.pollInterval;
+    const sec = settings33.store.pollInterval;
     const n2 = typeof sec === "number" && Number.isFinite(sec) ? sec : MIN_POLL_SEC;
     return Math.max(MIN_POLL_SEC, n2) * 1e3;
   }
@@ -28583,11 +29135,11 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       return;
     }
     logger35.info(`Removed ${name}`);
-    if (settings32.store.notify) showToast(`Removed skill ${name}.`, ToastType.SUCCESS);
+    if (settings33.store.notify) showToast(`Removed skill ${name}.`, ToastType.SUCCESS);
     scheduleScrub();
   }
   async function sweep() {
-    if (!active3 || sweeping || !origFetch3 || settings32.store.hideOnly) return;
+    if (!active3 || sweeping || !origFetch3 || settings33.store.hideOnly) return;
     const names = blockedNames();
     if (!names.length) return;
     sweeping = true;
@@ -28740,19 +29292,19 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }, 32);
   }
   function watchDom() {
-    if (observer4) return;
+    if (observer5) return;
     const doc3 = pageWindow.document;
     if (!doc3.body) return;
-    observer4 = new MutationObserver((list2) => {
+    observer5 = new MutationObserver((list2) => {
       if (shouldIgnoreComposerMutations(list2)) return;
       scheduleScrub();
     });
-    observer4.observe(doc3.body, { childList: true, subtree: true });
+    observer5.observe(doc3.body, { childList: true, subtree: true });
     scheduleScrub();
   }
   function unwatchDom() {
-    observer4?.disconnect();
-    observer4 = null;
+    observer5?.disconnect();
+    observer5 = null;
     if (scrubTimer != null) {
       clearTimeout(scrubTimer);
       scrubTimer = null;
@@ -28761,7 +29313,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   function arm() {
     if (timer3 != null) clearInterval(timer3);
     timer3 = null;
-    if (settings32.store.hideOnly) return;
+    if (settings33.store.hideOnly) return;
     timer3 = setInterval(() => {
       void sweep();
     }, pollMs());
@@ -28806,7 +29358,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     authors: [Devs.p],
     tags: ["privacy"],
     enabledByDefault: true,
-    settings: settings32,
+    settings: settings33,
     startAt: "SiteReady" /* TurbopackReady */,
     start: start3,
     stop: stop3,
@@ -28882,13 +29434,13 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return [n2 >> 16 & 255, n2 >> 8 & 255, n2 & 255];
   }
   function ColorRow2() {
-    const { starColor } = settings33.use(["starColor"]);
+    const { starColor } = settings34.use(["starColor"]);
     return /* @__PURE__ */ h(
       ColorSettingRow,
       {
         value: starColor,
         onChange: (v3) => {
-          settings33.store.starColor = v3;
+          settings34.store.starColor = v3;
         },
         title: "Star color",
         description: "Color of the twinkling stars."
@@ -28896,11 +29448,11 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     );
   }
   function StarryBackground() {
-    const { starColor } = settings33.use(["starColor"]);
+    const { starColor } = settings34.use(["starColor"]);
     return /* @__PURE__ */ h("div", { "aria-hidden": true, className: "fixed inset-0 -z-10 pointer-events-none" }, /* @__PURE__ */ h(StarsBackground, { starColor: hexToRgb(starColor) }));
   }
   var WrappedStarry = ErrorBoundary3.wrap(StarryBackground);
-  var settings33 = definePluginSettings({
+  var settings34 = definePluginSettings({
     starColor: {
       type: 6 /* COMPONENT */,
       default: DEFAULT_COLOR,
@@ -28913,7 +29465,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     description: "Adds Grok's native twinkling starry background to the main page.",
     authors: [Devs.Prism],
     tags: ["appearance"],
-    settings: settings33,
+    settings: settings34,
     _StarryBg() {
       return /* @__PURE__ */ h(WrappedStarry, { key: "void-starry-bg" });
     },
@@ -28942,7 +29494,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     projects: "void-streamer-projects",
     conversations: "void-streamer-conversations"
   };
-  var settings34 = definePluginSettings({
+  var settings35 = definePluginSettings({
     sidebarAvatar: {
       type: 3 /* BOOLEAN */,
       description: "Blur your avatar in the sidebar.",
@@ -28987,7 +29539,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   function syncClasses() {
     const { classList } = document.documentElement;
     for (const [key, cls] of Object.entries(CSS_CLASSES)) {
-      classList.toggle(cls, !!settings34.store[key]);
+      classList.toggle(cls, !!settings35.store[key]);
     }
   }
   var streamerMode_default = definePlugin({
@@ -28996,7 +29548,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     description: "Blurs personal information for privacy while streaming.",
     authors: [Devs.Prism],
     tags: ["privacy"],
-    settings: settings34,
+    settings: settings35,
     start: syncClasses,
     onSettingsChange: syncClasses,
     stop() {
@@ -29634,7 +30186,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/usageDisplay/index.tsx
   var logger37 = new Logger2("UsageDisplay");
   var cl19 = classNameFactory("void-ud-");
-  var settings35 = definePluginSettings({
+  var settings36 = definePluginSettings({
     usageStats: {
       type: 3 /* BOOLEAN */,
       description: "Record daily usage. Hover shows today after a delay; click opens history.",
@@ -29744,14 +30296,14 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     SettingsStore.markAsChanged();
   }
   function snapshotToday() {
-    if (!settings35.store.usageStats) return;
+    if (!settings36.store.usageStats) return;
     syncAccount();
     if (!state.userId) return;
     recordSnapshot(
       state.userId,
       state.usage?.weekly.usedPercent ?? null,
       state.usage?.weekly.resetAt ?? null,
-      retainDaysOf(settings35.store.retainDays)
+      retainDaysOf(settings36.store.retainDays)
     );
   }
   async function refresh(reason2 = "manual") {
@@ -29846,7 +30398,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   function ButtonIcon() {
     useExternalStore(store2);
-    const { showPercent } = settings35.use(["showPercent"]);
+    const { showPercent } = settings36.use(["showPercent"]);
     const weekly = state.usage?.weekly;
     const percent = weekly?.usedPercent ?? null;
     const tone = usageTone(percent);
@@ -29882,7 +30434,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   function UsagePanel() {
     useExternalStore(store2);
-    const { usageStats, hoverStatsDelay } = settings35.use(["usageStats", "hoverStatsDelay"]);
+    const { usageStats, hoverStatsDelay } = settings36.use(["usageStats", "hoverStatsDelay"]);
     const delay = hoverDelayOf(hoverStatsDelay);
     const [showToday, setShowToday] = useState3(usageStats && delay <= 0);
     const weekly = state.usage?.weekly;
@@ -29910,13 +30462,13 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: 8, className: cl19("panel") }, showToday && /* @__PURE__ */ h(TodayBlock, { isFree, percent }), /* @__PURE__ */ h(WeekBlock, { isFree, percent, resetAt, loading: state.loading, labeled: showToday }));
   }
   function StatsToggle() {
-    const { usageStats } = settings35.use(["usageStats"]);
+    const { usageStats } = settings36.use(["usageStats"]);
     return /* @__PURE__ */ h(Flex, { alignItems: "center", justifyContent: "space-between", gap: "0.75rem", className: cl19("toggle") }, /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0" }, /* @__PURE__ */ h(Text2, { size: "sm", weight: "medium" }, "Daily usage stats"), /* @__PURE__ */ h(Text2, { size: "xs", color: "muted" }, "Record local daily usage on this device.")), /* @__PURE__ */ h(
       Switch,
       {
         checked: !!usageStats,
         onCheckedChange: (value) => {
-          settings35.store.usageStats = value;
+          settings36.store.usageStats = value;
           store2.notify();
           if (value) void refresh("manual");
         }
@@ -29998,7 +30550,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
           writeDay(
             userId,
             repairWipedReset(rec, dayStart, pre, Date.now()),
-            retainDaysOf(settings35.store.retainDays)
+            retainDaysOf(settings36.store.retainDays)
           );
           store2.notify();
         }
@@ -30022,7 +30574,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
   function StatsModal({ onClose }) {
     useExternalStore(store2);
-    const { usageStats } = settings35.use(["usageStats"]);
+    const { usageStats } = settings36.use(["usageStats"]);
     const days = usageStats && state.userId ? listDays(state.userId) : [];
     const todayKey = localDateKey(Date.now());
     const bars = days.length ? fillChartDays(days) : [];
@@ -30168,7 +30720,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     tags: ["composer"],
     enabledByDefault: true,
     managedStyle: "usageDisplay",
-    settings: settings35,
+    settings: settings36,
     start() {
       migrateUsageStats();
       try {
@@ -30190,14 +30742,14 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       streamEnd: onStreamEnd8
     },
     onSettingsChange() {
-      if (settings35.store.usageStats) void refresh("manual");
+      if (settings36.store.usageStats) void refresh("manual");
     }
   });
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/userQuotes/index.ts
   var STYLE_NAME10 = "userQuotes";
   var SEL = '[data-testid="user-message"] blockquote:not(.twitter-tweet)';
-  var settings36 = definePluginSettings({
+  var settings37 = definePluginSettings({
     italic: {
       type: 3 /* BOOLEAN */,
       description: "Render quoted lines in italic.",
@@ -30214,8 +30766,8 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       `${SEL}{margin:0!important;border-inline-start-color:var(--fg-secondary)!important;border-inline-start-width:0.25rem!important;border-inline-start-style:solid!important;padding-inline-start:0.75rem!important}`,
       `${SEL}>*{margin-block:0!important}`
     ];
-    if (!settings36.store.italic) rules.push(`${SEL}{font-style:inherit!important}`);
-    if (!settings36.store.quotes) {
+    if (!settings37.store.italic) rules.push(`${SEL}{font-style:inherit!important}`);
+    if (!settings37.store.quotes) {
       rules.push(`${SEL}{quotes:none!important}`);
       rules.push(`${SEL}::before,${SEL}::after,${SEL} p::before,${SEL} p::after{content:none!important}`);
     }
@@ -30228,7 +30780,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     authors: [Devs.p],
     tags: ["messages"],
     enabledByDefault: true,
-    settings: settings36,
+    settings: settings37,
     patches: [
       {
         find: '["###### ",',
@@ -30248,7 +30800,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
 
   // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/widerChat/index.ts
   var STYLE_NAME11 = "widerChat";
-  var settings37 = definePluginSettings({
+  var settings38 = definePluginSettings({
     width: {
       type: 1 /* NUMBER */,
       description: "Maximum chat width in rem.",
@@ -30256,7 +30808,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
   function applyWidth() {
-    const w4 = settings37.store.width;
+    const w4 = settings38.store.width;
     registerStyle(
       STYLE_NAME11,
       `.breakout{--content-max-width:${w4}rem!important}.max-w-breakout{max-width:${w4}rem!important}.max-w-breakout [class*="w-4/5"]{width:100%!important}`
@@ -30268,7 +30820,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     description: "Adjustable chat width for big monitors.",
     authors: [Devs.Prism],
     tags: ["appearance"],
-    settings: settings37,
+    settings: settings38,
     start: applyWidth,
     onSettingsChange: applyWidth,
     stop() {
@@ -30456,6 +31008,10 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return d3;
   }), ((U4) => {
     const d3 = typeof recentTopics_default === "function" ? recentTopics_default(U4) : recentTopics_default;
+    d3.site = "grok";
+    return d3;
+  }), ((U4) => {
+    const d3 = typeof responseMenuCleaner_default === "function" ? responseMenuCleaner_default(U4) : responseMenuCleaner_default;
     d3.site = "grok";
     return d3;
   }), ((U4) => {
@@ -36290,13 +36846,13 @@ ${orphaned.join("\n")}`);
   var BACKUP_FORMAT = "userscript-pp-settings";
   var clone2 = (v3) => parseStored(serialize(v3)) ?? JSON.parse(serialize(v3));
   function exportSettings({ includeSensitive = false } = {}) {
-    const settings39 = clone2(PlainSettings2);
+    const settings40 = clone2(PlainSettings2);
     if (!includeSensitive) {
-      for (const name of Object.keys(settings39.plugins || {})) {
-        for (const k4 of sensitiveKeys(name)) if (settings39.plugins[name] && k4 in settings39.plugins[name]) delete settings39.plugins[name][k4];
+      for (const name of Object.keys(settings40.plugins || {})) {
+        for (const k4 of sensitiveKeys(name)) if (settings40.plugins[name] && k4 in settings40.plugins[name]) delete settings40.plugins[name][k4];
       }
     }
-    return { format: BACKUP_FORMAT, version: VERSION, exportedAt: (/* @__PURE__ */ new Date()).toISOString(), settings: settings39 };
+    return { format: BACKUP_FORMAT, version: VERSION, exportedAt: (/* @__PURE__ */ new Date()).toISOString(), settings: settings40 };
   }
   async function exportSettingsWithData(opts = {}) {
     const out = exportSettings(opts);
@@ -36310,8 +36866,8 @@ ${orphaned.join("\n")}`);
     } catch {
       throw new Error("This file is not valid JSON.");
     }
-    const settings39 = obj && obj.format === BACKUP_FORMAT ? obj.settings : obj;
-    const data = parseStored(settings39);
+    const settings40 = obj && obj.format === BACKUP_FORMAT ? obj.settings : obj;
+    const data = parseStored(settings40);
     if (!data) throw new Error("No Userscript++ settings found in this file.");
     const names = Object.keys(data.plugins);
     const s3 = data.plugins.Settings || {};
@@ -36381,8 +36937,8 @@ ${orphaned.join("\n")}`);
     }
     return invalid;
   }
-  function previewImport(settings39) {
-    const data = clone2(settings39);
+  function previewImport(settings40) {
+    const data = clone2(settings40);
     const invalid = sanitizeImport(data);
     const turnOn = [], turnOff = [];
     let changed = 0;
@@ -36466,8 +37022,8 @@ ${orphaned.join("\n")}`);
   }
   var lastInvalid = [];
   var lastImportInvalid = () => lastInvalid.slice();
-  async function importSettings(settings39, { data: pluginData } = {}) {
-    const data = clone2(settings39);
+  async function importSettings(settings40, { data: pluginData } = {}) {
+    const data = clone2(settings40);
     data.plugins ??= {};
     lastInvalid = sanitizeImport(data);
     if (lastInvalid.length) logger56.warn(`导入时丢掉了 ${lastInvalid.length} 个不合法的设置项`, lastInvalid);
@@ -38781,7 +39337,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
     showToast2(ok === false ? "Couldn't copy diagnostic info." : "Diagnostic info copied.", ok === false ? "ERROR" : "SUCCESS");
     return ok;
   }
-  var settings38 = definePluginSettings2({
+  var settings39 = definePluginSettings2({
     showSiteEntry: {
       type: OptionType2.BOOLEAN,
       default: true,
@@ -38935,7 +39491,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
     authors: ["Userscript++"],
     required: true,
     site: "*",
-    settings: settings38,
+    settings: settings39,
     commands: [
       { id: "uspp.palette", name: "Search commands, plugins and settings", keywords: ["palette", "find"], defaultKey: "Alt+Shift+P", run: () => openPalette() },
       { id: "uspp.settings", name: "Open settings", keywords: ["preferences", "options"], run: () => openSettings() },
@@ -38948,7 +39504,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
     ],
     start() {
       migratePluginSetting2(NAME3, "showSiteEntry", "showMenu");
-      setDebugLogs(settings38.store.debugLogs);
+      setDebugLogs(settings39.store.debugLogs);
       lastImport().catch(() => {
       });
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", afterStart, { once: true });

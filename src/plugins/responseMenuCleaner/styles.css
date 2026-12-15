@@ -1,0 +1,28 @@
+.void-rmc-hidden {
+    display: none !important;
+}
+
+.void-rmc-moved-inline {
+    display: none !important;
+}
+
+.void-rmc-moved-item svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.void-rmc-moved-item.void-rmc-active[data-void-rmc-kind="star"] {
+    color: #ff7a17 !important;
+}
+
+.void-rmc-moved-item.void-rmc-active[data-void-rmc-kind="star"] svg {
+    color: #ff7a17 !important;
+    fill: currentColor !important;
+}
+
+.void-rmc-moved-item.void-rmc-active[data-void-rmc-kind="like"],
+.void-rmc-moved-item.void-rmc-active[data-void-rmc-kind="dislike"] {
+    color: var(--fg-primary, currentColor) !important;
+    font-weight: 500;
+}

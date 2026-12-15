@@ -1,3 +1,7 @@
+## 20261215.20
+
+- **ResponseMenuCleaner**: New plugin to declutter each response's `...` overflow menu (per-item toggles for Branch, Share, Read aloud, Export to PDF, Report message, plus custom labels and orphaned separator cleanup) and optionally move inline response action buttons (`Good response`, `Bad response`, and `MessageStars` Star) into the overflow menu with native styling and active-state sync.
+
 ## 20261215.19
 
 - **Update Notification**: Upgraded toast layout and styling to match GG++ (`uspp-notify-head`, green status dot, version transition pill, inline Markdown rendering for `**bold**` and `` `code` ``, hover-to-pause countdown progress bar, zh/en i18n footer, and deduplicated per-version display).
