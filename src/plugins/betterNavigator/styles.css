@@ -23,13 +23,6 @@
     pointer-events: none;
 }
 
-.void-bn-fill {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-}
-
 .void-bn-ticks {
     display: flex;
     flex-direction: column;
@@ -179,8 +172,7 @@ button.void-bn-native-edge::before {
     scrollbar-width: thin;
 }
 
-.void-bn-self .void-bn-menu,
-.void-bn-fill .void-bn-menu {
+.void-bn-self .void-bn-menu {
     right: calc(100% + 0.25rem);
 }
 

@@ -181,17 +181,6 @@ html.void-rt-open [data-sidebar="gap"] {
     display: none;
 }
 
-.void-rt-cover {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    width: 100%;
-    height: 100%;
-    display: block;
-    object-fit: cover;
-    object-position: top center;
-}
-
 .void-rt-mark {
     display: none !important;
 }
@@ -265,8 +254,7 @@ html.void-rt-open [data-sidebar="gap"] {
     display: block;
 }
 
-.void-rt-favicon[data-broken="true"],
-.void-rt-title-favicon[data-broken="true"] {
+.void-rt-favicon[data-broken="true"] {
     visibility: hidden;
 }
 
@@ -275,14 +263,6 @@ html.void-rt-open [data-sidebar="gap"] {
     display: grid;
     gap: 4px;
     padding: 0 var(--void-rt-meta-inline-padding);
-}
-
-.void-rt-name-row {
-    min-width: 0;
-}
-
-.void-rt-title-favicon {
-    display: none;
 }
 
 .void-rt-name {

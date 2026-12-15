@@ -250,14 +250,6 @@ function startBotsCollapse() {
     botsCollapseDeadline = setTimeout(stopBotsCollapse, 12_000);
 }
 
-export function armBotsCollapse() {
-    startBotsCollapse();
-}
-
-export function stopBotsCollapseGuard() {
-    stopBotsCollapse();
-}
-
 function resetChatsCollapsedStorage() {
     if (!settings.store.chatsDefaultExpanded) return;
     try {

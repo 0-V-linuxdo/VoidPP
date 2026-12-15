@@ -64,14 +64,6 @@ const MANUAL_HOLD_MS = 3000;
 const SWITCH_MS = 250;
 const hooked = new WeakSet<HTMLIFrameElement>();
 
-export function isGrokPreviewFrame() {
-    const host = location.hostname;
-    return host === "grok-sandbox.com"
-        || host.endsWith(".grok-sandbox.com")
-        || host === "artifacts.grokusercontent.com"
-        || host.endsWith(".grokusercontent.com");
-}
-
 function isDark() {
     try {
         const scheme = getComputedStyle(document.documentElement).colorScheme.trim().toLowerCase();
@@ -167,91 +159,6 @@ function applyToDocument(doc: Document, dark: boolean) {
 
 function clearDocument(doc: Document) {
     doc.getElementById(FRAME_STYLE_ID)?.remove();
-}
-
-let frameObs: MutationObserver | null = null;
-let frameDark = false;
-let frameReady = false;
-
-function paintSrcdoc(iframe: HTMLIFrameElement, dark: boolean) {
-    let src = "";
-    try {
-        src = iframe.getAttribute("srcdoc") || iframe.srcdoc || "";
-    } catch {
-        return;
-    }
-    if (!src) return;
-    const scheme = dark ? "dark" : "light";
-    if (src.includes(`id="${FRAME_STYLE_ID}"`) && src.includes(`color-scheme:${scheme}`)) return;
-    const inject = `<meta name="color-scheme" content="${scheme}"><style id="${FRAME_STYLE_ID}">${frameCss(dark)}</style>`;
-    const stripped = src
-        .replaceAll(/<meta\s+name=["']color-scheme["'][^>]*>/gi, "")
-        .replaceAll(/<style\s+id=["']void-better-canvas["']>[\s\S]*?<\/style>/gi, "");
-    try {
-        iframe.srcdoc = inject + stripped;
-    } catch {
-        void 0;
-    }
-}
-
-function paintFrameTree(dark: boolean) {
-    frameDark = dark;
-    frameReady = true;
-    const visit = (doc: Document) => {
-        applyToDocument(doc, dark);
-        doc.querySelectorAll("iframe").forEach(frame => {
-            paintSrcdoc(frame, dark);
-            try {
-                if (frame.contentDocument) visit(frame.contentDocument);
-            } catch {
-                void 0;
-            }
-        });
-    };
-    visit(document);
-}
-
-function framePrefersDark() {
-    try {
-        if (window.matchMedia("(prefers-color-scheme: dark)").matches) return true;
-    } catch {
-        void 0;
-    }
-    return isDark();
-}
-
-export function bootstrapPreviewFrame() {
-    window.addEventListener("message", onFrameMessage);
-    paintFrameTree(framePrefersDark());
-    if (!frameObs) {
-        frameObs = new MutationObserver(records => {
-            if (!frameReady) return;
-            const dirty = records.some(record => {
-                if (record.type === "attributes") return record.attributeName === "srcdoc";
-                return [...record.addedNodes].some(node =>
-                    node instanceof Element && (node.tagName === "IFRAME" || !!node.querySelector("iframe")),
-                );
-            });
-            if (dirty) paintFrameTree(frameDark);
-        });
-        frameObs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["srcdoc"] });
-    }
-    try {
-        window.parent.postMessage({ type: MSG_HELLO }, "*");
-    } catch {
-        void 0;
-    }
-}
-
-function onFrameMessage(event: MessageEvent) {
-    const { data } = event;
-    if (!data || data.type !== MSG) return;
-    if (data.off) {
-        frameReady = false;
-        clearDocument(document);
-        return;
-    }
-    paintFrameTree(data.dark === true);
 }
 
 function postIframe(iframe: HTMLIFrameElement, payload: { type: string; dark?: boolean; off?: boolean }) {

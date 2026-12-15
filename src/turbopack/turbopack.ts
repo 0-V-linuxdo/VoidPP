@@ -1,3 +1,9 @@
+/*
+ * Void++, a modification for grok.com
+ * Copyright (c) 2026 Void++ Contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 // @ts-nocheck
 /*
  * Void++, a modification for grok.com
@@ -18,8 +24,7 @@ setLazyCacheVersion(() => {
 });
 
 export { common } from "../../sites/grok/common.js";
-export { fnSourceCache, getFnSource } from "./fnSource";
-export { matchesAllPatterns, matchesPattern } from "./match";
+export { matchesAllPatterns } from "./match";
 
 function api() {
     if (!U) return null;
@@ -53,14 +58,11 @@ export const filters = new Proxy({}, {
 export const find = (filter, ...rest) => call("find", filter, ...rest);
 export const findAll = (filter, ...rest) => call("findAll", filter, ...rest) ?? [];
 export const findByProps = (...keys) => call("findByProps", ...keys);
-export const findByCode = (...code) => call("findByCode", ...code);
-export const findByDisplayName = name => call("findByDisplayName", name);
 export const findComponentByCode = (...code) => call("findComponentByCode", ...code);
 export const findExportedComponent = (...names) => call("findExportedComponent", ...names);
 export const findStore = name => call("findStore", name);
 export const findModuleId = (...a) => call("findModuleId", ...a);
 export const findModuleFactory = (...a) => call("findModuleFactory", ...a);
-export const mapMangledModule = (...a) => call("mapMangledModule", ...a);
 export const requireModule = id => call("requireModule", id);
 export const search = (...a) => (a.length && a.every(x => typeof x === "string" || x instanceof RegExp)
     ? searchFactories(...a)
@@ -101,11 +103,5 @@ export function waitFor(filter, callback, timeoutMs) {
 }
 
 export const findByPropsLazy = (...keys) => proxyLazy(() => findByProps(...keys));
-export const findByCodeLazy = (...code) => proxyLazy(() => findByCode(...code));
-export const findByDisplayNameLazy = name => proxyLazy(() => findByDisplayName(name));
-export const findComponentByCodeLazy = (...code) => proxyLazy(() => findComponentByCode(...code));
 export const findExportedComponentLazy = (...names) => proxyLazy(() => findExportedComponent(...names));
-export const findStoreLazy = name => proxyLazy(() => findStore(name));
-export const findCssClassesLazy = (...a) => proxyLazy(() => findCssClasses(...a));
-export const mapMangledModuleLazy = (...a) => proxyLazy(() => mapMangledModule(...a));
 

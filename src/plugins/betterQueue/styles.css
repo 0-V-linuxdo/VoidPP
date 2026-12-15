@@ -62,8 +62,7 @@
     background: var(--button-ghost-hover);
 }
 
-.void-ms-qopt[aria-selected="true"],
-.void-ms-qopt.void-ms-qopt-on {
+.void-ms-qopt[aria-selected="true"] {
     background: rgb(255 255 255 / 14%);
     color: #fff;
 }

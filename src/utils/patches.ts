@@ -4,8 +4,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import type { ReplaceFn } from "@utils/types";
-
 const iToken = "(?:[A-Za-z_$][\\w$]*)";
 
 export function canonicalizeMatch<T extends RegExp | string>(match: T): T {
@@ -28,12 +26,6 @@ export function canonicalizeMatch<T extends RegExp | string>(match: T): T {
     const canonRegex = new RegExp(canonSource, match.flags);
     canonRegex.toString = match.toString.bind(match);
     return canonRegex as T;
-}
-
-export function canonicalizeReplace<T extends string | ReplaceFn>(replace: T, pluginPath: string): T {
-    if (typeof replace !== "function") return replace.replaceAll("$self", pluginPath) as T;
-
-    return ((match: string, ...groups: string[]) => replace(match, ...groups).replaceAll("$self", pluginPath)) as ReplaceFn as T;
 }
 
 export function countCaptureGroups(matchStr: string): number {

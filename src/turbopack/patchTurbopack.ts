@@ -1,3 +1,9 @@
+/*
+ * Void++, a modification for grok.com
+ * Copyright (c) 2026 Void++ Contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 // @ts-nocheck
 /*
  * Void++, a modification for grok.com
@@ -28,21 +34,11 @@ export function getRuntimeFactoryRegistry() {
 export function syncLazyModules() {
     api()?.syncLazyModules?.() || api()?.syncModuleCache?.();
 }
-export function rescanRuntimeModules() {
-    api()?.rescanRuntimeModules?.();
-}
 export function isBlacklisted() { return false; }
 export function silenceWarns() {}
 export function onModuleLoad(cb) {
     return api()?.onModuleLoad(cb) ?? (() => {});
 }
-let _resolveReady = () => {};
-export const onceReady = new Promise(r => { _resolveReady = r; });
-queueMicrotask(function wait() {
-    const u = api();
-    if (!u?.onceReady) { setTimeout(wait, 0); return; }
-    Promise.resolve(u.onceReady).then(() => _resolveReady());
-});
 
 const EMPTY_STATS = { applied: 0, bypassed: 0, noEffect: 0, errors: 0, runtimeFallbacks: 0, patchedModules: new Set(), injectionFallbacks: new Set() };
 

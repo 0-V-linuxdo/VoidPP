@@ -6,7 +6,7 @@
 import { spawnSync, execSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync, cpSync, readdirSync, statSync, lstatSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve, basename, relative } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -37,25 +37,6 @@ function git(cmd) {
 const GIT_HASH = git("git rev-parse --short HEAD") || "unknown";
 const REPO_URL = "https://github.com/0-V-linuxdo/VoidPP";
 
-function pluginUpdatedAt(dir) {
-    const rel = relative(root, dir).replaceAll("\\", "/") || ".";
-    try {
-        const out = execSync(`git log --format="%ct %s" -- ${JSON.stringify(rel)}`, { cwd: root, encoding: "utf8" });
-        for (const line of out.trim().split("\n")) {
-            if (!line) continue;
-            const space = line.indexOf(" ");
-            if (space < 0) continue;
-            const sec = Number.parseInt(line.slice(0, space), 10);
-            let subject = line.slice(space + 1);
-            const bracket = subject.indexOf("] ");
-            if (subject.startsWith("[") && bracket !== -1) subject = subject.slice(bracket + 2);
-            if (/^(chore|brand|docs|ci|style|test|build):/i.test(subject)) continue;
-            if (Number.isFinite(sec)) return sec * 1000;
-        }
-    } catch { /* ignore */ }
-    return 0;
-}
-
 function stagePlugins() {
     for (const name of readdirSync(PLUGIN_DST)) {
         if (name === "GrokChatBar" || name === "GrokMenus") continue;
@@ -65,7 +46,6 @@ function stagePlugins() {
         } catch { /* ignore */ }
     }
 
-    const stamp = [];
     const visit = (base, nested) => {
         if (!existsSync(base)) return;
         for (const entry of readdirSync(base, { withFileTypes: true })) {
@@ -86,12 +66,9 @@ function stagePlugins() {
             const dst = join(PLUGIN_DST, dirName);
             if (existsSync(dst)) continue;
             symlinkSync(src, dst);
-            const at = pluginUpdatedAt(src);
-            if (at) stamp.push({ dir: dirName, at });
         }
     };
     visit(PLUGIN_SRC, false);
-    return stamp;
 }
 
 function patchUsppBuild(srcText) {
@@ -186,8 +163,7 @@ function postProcess(userJs, environment) {
 }
 
 function main() {
-    const stamp = stagePlugins();
-    console.log(`staged ${stamp.length} dated plugins + live symlinks in ${PLUGIN_DST}`);
+    stagePlugins();
     const guard = spawnSync("bun", [join(root, "scripts/grok-chunk-bench.mjs"), "--check-finds"], {
         cwd: root,
         stdio: "inherit",
@@ -236,14 +212,10 @@ function main() {
         const userPath = join(outDir, `${base}.user.js`);
         const metaPath = join(outDir, `${base}.meta.js`);
         if (!existsSync(userPath)) throw new Error(`missing ${userPath}`);
-        const environment = channelArg === "voidpp-stable" ? "Production" : channelArg === "voidpp-beta" ? "Beta" : isDev ? "Development" : "Development";
+        const environment = channelArg === "voidpp-stable" ? "Production" : channelArg === "voidpp-beta" ? "Beta" : "Development";
         const user = postProcess(readFileSync(userPath, "utf8"), environment);
         writeFileSync(userPath, user);
         rmSync(metaPath, { force: true });
-        if (!isDev) {
-            mkdirSync(join(root, "dist"), { recursive: true });
-            writeFileSync(join(root, "dist/VoidPP.user.js"), user);
-        }
         console.log(`Void++ ${base}.user.js  ${(user.length / 1024).toFixed(1)} KB  ${environment}`);
     } finally {
         try { rmSync(join(tmp, "node_modules"), { force: true }); } catch { /* symlink */ }

@@ -5,20 +5,18 @@
  */
 
 import type {
-    AlertDialogContentProps, AlertDialogProps, AvatarProps, BadgeProps, ButtonProps, ButtonWithPopoverProps, ButtonWithTooltipProps,
+    AlertDialogContentProps, AlertDialogProps, BadgeProps, ButtonProps, ButtonWithPopoverProps, ButtonWithTooltipProps,
     CardProps, CheckboxProps,
-    DialogContentProps, DialogHeaderProps, DialogProps, DialogTriggerProps,
-    DropdownMenuContentProps, DropdownMenuItemProps, DropdownMenuPortalProps,
-    DropdownMenuProps, DropdownMenuSeparatorProps,
-    DropdownMenuSubContentProps, DropdownMenuSubProps, DropdownMenuSubTriggerProps, DropdownMenuTriggerProps,
+    DialogContentProps, DialogHeaderProps, DialogProps,
+    DropdownMenuItemProps, DropdownMenuSeparatorProps,
+    DropdownMenuSubContentProps, DropdownMenuSubProps, DropdownMenuSubTriggerProps,
     InputProps,
     PopoverContentProps, PopoverProps, PopoverTriggerProps,
     RadixSubProps,
     SelectContentProps, SelectItemProps, SelectProps, SelectTriggerProps, SelectValueProps,
-    SeparatorProps,
     SpinnerProps, SwitchProps,
     TextareaProps,
-    TooltipContentProps, TooltipProps, TooltipProviderProps, TooltipTriggerProps,
+    TooltipContentProps, TooltipProps, TooltipTriggerProps,
 } from "@grok-types";
 import type { ComponentType } from "react";
 
@@ -67,7 +65,7 @@ function readStyledDropdown(mod: Record<string, unknown>): Record<string, Compon
         }
         if (src.includes("__scopeDropdownMenu") || src.includes("__scopeMenu")) continue;
         const fromCall = /name:"(DropdownMenu[A-Za-z]*)",Legacy:/.exec(src)?.[1];
-        const displayName = (value as { displayName?: unknown }).displayName;
+        const {displayName} = (value as { displayName?: unknown });
         const fromName = typeof displayName === "string" && /^DropdownMenu[A-Za-z]*$/.test(displayName)
             && (src.includes("keepLegacy") || src.includes("menu:"))
             ? displayName
@@ -105,7 +103,7 @@ function dropdownModule(): Record<string, ComponentType> | null {
         } catch {}
     }
     legacyDropdown = legacy;
-    const size = getModuleCache().size;
+    const {size} = getModuleCache();
     if (legacy && size === dropdownCacheSize) return legacy;
     dropdownCacheSize = size;
     return null;
@@ -339,19 +337,13 @@ export const DialogContent = dialogPart<DialogContentProps>("DialogContent");
 export const DialogHeader = dialogPart<DialogHeaderProps>("DialogHeader");
 export const DialogTitle = dialogPart<RadixSubProps>("DialogTitle");
 export const DialogDescription = dialogPart<RadixSubProps>("DialogDescription");
-export const DialogFooter = dialogPart<RadixSubProps>("DialogFooter");
 export const DialogClose = dialogPart<RadixSubProps>("DialogClose");
-export const DialogTrigger = dialogPart<DialogTriggerProps>("DialogTrigger");
 
-export const DropdownMenu = dropdownLazy<DropdownMenuProps>("DropdownMenu");
-export const DropdownMenuTrigger = dropdownLazy<DropdownMenuTriggerProps>("DropdownMenuTrigger");
-export const DropdownMenuContent = dropdownLazy<DropdownMenuContentProps>("DropdownMenuContent");
 export const DropdownMenuItem = dropdownLazy<DropdownMenuItemProps>("DropdownMenuItem");
-export const DropdownMenuSeparator = dropdownLazy<DropdownMenuSeparatorProps>("DropdownMenuSeparator");
+const DropdownMenuSeparator = dropdownLazy<DropdownMenuSeparatorProps>("DropdownMenuSeparator");
 export const DropdownMenuSub = dropdownLazy<DropdownMenuSubProps>("DropdownMenuSub");
 export const DropdownMenuSubTrigger = dropdownLazy<DropdownMenuSubTriggerProps>("DropdownMenuSubTrigger");
 export const DropdownMenuSubContent = dropdownLazy<DropdownMenuSubContentProps>("DropdownMenuSubContent");
-export const DropdownMenuPortal = dropdownLazy<DropdownMenuPortalProps>("DropdownMenuPortal");
 
 export function accountMenuParts(): AccountMenuParts {
     const kit = accountMenuKit();
@@ -403,57 +395,6 @@ export const SelectTrigger = selectPart<SelectTriggerProps>("SelectTrigger");
 export const SelectContent = selectPart<SelectContentProps>("SelectContent");
 export const SelectItem = selectPart<SelectItemProps>("SelectItem");
 export const SelectValue = selectPart<SelectValueProps>("SelectValue");
-
-let styledSeparator: AnyComponent | null = null;
-let separatorMissAt = -1;
-
-function separatorExport(): AnyComponent | null {
-    if (styledSeparator) return styledSeparator;
-    syncLazyModules();
-    if (getModuleCache().size === separatorMissAt) return null;
-    const take = (value: unknown): AnyComponent | null => {
-        const src = componentSource(value);
-        if (!src || src.includes("__scope") || src.includes("ContextMenu") || src.includes("SelectSeparator")) return null;
-        if (src.includes('role:"separator"') && src.includes("decorative")) return value as AnyComponent;
-        return null;
-    };
-    const scan = (exp: unknown) => {
-        if (styledSeparator || exp == null || typeof exp !== "object") return;
-        for (const value of Object.values(exp as Record<string, unknown>)) {
-            const hit = take(value);
-            if (hit) {
-                styledSeparator = hit;
-                return;
-            }
-        }
-    };
-    for (const [, exp] of getModuleCache()) scan(exp);
-    if (!styledSeparator) {
-        const hit = take(findExportedComponent("Separator"));
-        if (hit) styledSeparator = hit;
-    }
-    if (!styledSeparator) {
-        for (const id of Object.keys(search('displayName="Separator"'))) {
-            scan(requireModule(Number(id)));
-            if (styledSeparator) break;
-        }
-    }
-    if (!styledSeparator) {
-        for (const [, exp] of getModuleCache()) scan(exp);
-    }
-    if (!styledSeparator) separatorMissAt = getModuleCache().size;
-    return styledSeparator;
-}
-
-function renderSeparator(props: SeparatorProps) {
-    if (!createElement) return null;
-    const Inner = separatorExport();
-    if (Inner) return createElement(Inner, props);
-    const className = ["void-settings-sep", props?.className].filter(Boolean).join(" ");
-    return createElement("div", { ...props, role: "separator", className });
-}
-
-export const Separator = renderSeparator as ComponentType<SeparatorProps>;
 
 export { SettingsDescription, SettingsRow, SettingsSwitch, SettingsTitle };
 
@@ -532,12 +473,10 @@ function tooltipPart<P = {}>(name: string): ComponentType<P> {
 export const Tooltip = tooltipPart<TooltipProps>("Tooltip");
 export const TooltipTrigger = tooltipPart<TooltipTriggerProps>("TooltipTrigger");
 export const TooltipContent = tooltipPart<TooltipContentProps>("TooltipContent");
-export const TooltipProvider = tooltipPart<TooltipProviderProps>("TooltipProvider");
 
 export const Textarea = lazyExport<TextareaProps>("Textarea");
 export const Checkbox = lazyExport<CheckboxProps>("Checkbox");
 export const Spinner = lazyExport<SpinnerProps>("Spinner");
-export const Avatar = lazyExport<AvatarProps>("Avatar");
 
 const popoverLazy = createModuleLazy("Popover", "PopoverContent", "PopoverTrigger");
 const Popover = popoverLazy<PopoverProps>("Popover");

@@ -179,7 +179,7 @@ imports:
   - components: "@components"
   - stores: "@turbopack/common/stores"
   - utils: "@turbopack/common/utils"
-  - guards/text/react/misc/css/Logger: "@utils/<name>"
+  - text/react/misc/css/Logger: "@utils/<name>"
   - icons: "@components/icons"
 
 components:

@@ -7,7 +7,6 @@
 import { clamp } from "@utils/misc";
 
 export const CREDITS_CONFIG_PATH = "/grok_api_v2.GrokBuildBilling/GetGrokCreditsConfig";
-export const OFFICIAL_USAGE_PATH = "/?_s=usage";
 export const REQUEST_TIMEOUT_MS = 12_000;
 export const BOT_WEEKLY_LABEL = "Weekly Grok Bot Limit";
 const WEEKLY_LIMIT_RE = /Weekly SuperGrok.{0,24}Limit|每周.{0,24}SuperGrok.{0,24}(?:Limit|限额)/i;
@@ -71,18 +70,6 @@ export function usageTone(value: unknown): "waiting" | "danger" | "warning" | "n
     if (percent >= 90) return "danger";
     if (percent >= 70) return "warning";
     return "normal";
-}
-
-export function isOfficialUsagePage(): boolean {
-    try {
-        return new URL(location.href).searchParams.get("_s")?.toLowerCase() === "usage";
-    } catch {
-        return false;
-    }
-}
-
-export function officialUsageUrl(): string {
-    return new URL(OFFICIAL_USAGE_PATH, location.href).href;
 }
 
 function readProtoVarint(bytes: Uint8Array, startIndex: number): ProtoVarint | null {
