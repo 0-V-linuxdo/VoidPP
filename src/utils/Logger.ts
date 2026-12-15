@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-export type LogLevel = "log" | "error" | "warn" | "info" | "debug";
+type LogLevel = "log" | "error" | "warn" | "info" | "debug";
 
 const isBrowser = typeof window !== "undefined";
 

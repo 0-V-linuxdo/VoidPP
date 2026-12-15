@@ -4,15 +4,11 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import "./Paragraph.css";
-
-import { Tooltip, TooltipContent, TooltipTrigger } from "@turbopack/common/components";
 import { React } from "@turbopack/common/react";
 import { ClassNames } from "@turbopack/common/utils";
 import type { HTMLAttributes, ReactNode } from "react";
 
 import { Flex } from "./Flex";
-import { InfoIcon } from "./icons";
 import { Text, type TextColor } from "./Text";
 
 export interface ParagraphProps extends HTMLAttributes<HTMLParagraphElement> {
@@ -25,21 +21,6 @@ export function Paragraph({ color = "secondary", className, children, ...props }
         <Text as="p" size="xs" color={color} className={ClassNames.cn("text-pretty", className)} {...props}>
             {children}
         </Text>
-    );
-}
-
-export function InfoHint({ children }: { children: ReactNode }) {
-    return (
-        <Tooltip>
-            <TooltipTrigger asChild>
-                <span className="void-info-hint" aria-label={typeof children === "string" ? children : undefined}>
-                    <InfoIcon size={16} />
-                </span>
-            </TooltipTrigger>
-            <TooltipContent side="right" sideOffset={8} className="void-info-hint-content">
-                {children}
-            </TooltipContent>
-        </Tooltip>
     );
 }
 

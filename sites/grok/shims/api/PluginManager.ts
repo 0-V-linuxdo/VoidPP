@@ -1,11 +1,17 @@
 // @ts-nocheck
+/*
+ * Void++, a modification for grok.com
+ * Copyright (c) 2026 Void++ Contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+import type { Plugin } from "@utils/types";
 import { U } from "../../u.js";
 
 function api() {
     return U;
 }
 
-export const plugins = new Proxy({}, {
+export const plugins: Record<string, Plugin> = new Proxy({} as Record<string, Plugin>, {
     get(_, key) { return api().plugins[key]; },
     ownKeys() { return Reflect.ownKeys(api().plugins); },
     getOwnPropertyDescriptor(_, key) {
@@ -13,24 +19,12 @@ export const plugins = new Proxy({}, {
     },
 });
 
-export const isPluginEnabled = name => api().isPluginEnabled(name);
-export const togglePlugin = name => api().togglePlugin(name);
-export function startPlugin(plugin, _force) {
+export const isPluginEnabled = (name: string): boolean => api().isPluginEnabled(name);
+export function startPlugin(plugin: Plugin | string, _force?: boolean): boolean {
     const name = typeof plugin === "string" ? plugin : plugin?.name;
     return api().startPlugin(name);
 }
-export function stopPlugin(plugin) {
+export function stopPlugin(plugin: Plugin | string): boolean {
     const name = typeof plugin === "string" ? plugin : plugin?.name;
     return api().stopPlugin(name);
 }
-export function registerPlugin(def) { return api().registerPlugin(def); }
-export function addPatch(patch, pluginName) { return api().addPatch(patch, pluginName); }
-export function isNewPlugin(name) {
-    const p = api().plugins[name];
-    if (!p?.updatedAt) return false;
-    return Date.now() - p.updatedAt < 7 * 24 * 60 * 60 * 1000;
-}
-export function initPluginManager() {}
-export function registerEnabledPatches() {}
-export function retryFailedPlugins() {}
-export function startAllPlugins() {}

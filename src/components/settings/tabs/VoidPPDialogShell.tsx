@@ -6,13 +6,13 @@
 
 import "../shared.css";
 
-import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Flex, Text } from "@components";
+import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@components";
 import { Cross2Icon } from "@components/icons";
 import { React } from "@turbopack/common/react";
 import { classes } from "@utils/css";
 import type { ReactNode } from "react";
 
-export type DialogSize = "sm" | "md" | "lg";
+type DialogSize = "sm" | "md" | "lg";
 
 export function VoidPPDialogShell({ title, subtitle, onClose, children, size = "md", nested }: {
     title: ReactNode;
@@ -41,29 +41,5 @@ export function VoidPPDialogShell({ title, subtitle, onClose, children, size = "
                 {children}
             </DialogContent>
         </Dialog>
-    );
-}
-
-export function DialogField({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
-    return (
-        <Flex flexDirection="column" gap="0.25rem" className={className}>
-            <Text size="sm" weight="medium">{label}</Text>
-            {children}
-        </Flex>
-    );
-}
-
-export function DialogActions({ className, onCancel, confirmLabel, onConfirm, confirmDisabled }: {
-    className?: string;
-    onCancel(): void;
-    confirmLabel: string;
-    onConfirm(): void;
-    confirmDisabled?: boolean;
-}) {
-    return (
-        <DialogFooter className={classes("void-dialog-footer", className)}>
-            <Button variant="secondary" size="sm" onClick={onCancel}>Cancel</Button>
-            <Button variant="primary" size="sm" onClick={onConfirm} disabled={confirmDisabled}>{confirmLabel}</Button>
-        </DialogFooter>
     );
 }

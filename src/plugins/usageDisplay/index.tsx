@@ -6,7 +6,6 @@
 
 import "./styles.css";
 
-import type { ChatBarButtonDef } from "@api/ChatBarButtons";
 import { type ModalProps, openModal } from "@api/Modals";
 import { definePluginSettings, PlainSettings, SettingsStore } from "@api/Settings";
 import { Button, ConfirmDialog, Flex, Input, Paragraph, Switch, Text } from "@components";
@@ -24,7 +23,7 @@ import { Logger } from "@utils/Logger";
 import { clamp, createExternalStore, formatCountdown } from "@utils/misc";
 import { useExternalStore } from "@utils/react";
 import { pluralize } from "@utils/text";
-import definePlugin, { OptionType } from "@utils/types";
+import definePlugin, { type ChatBarButtonDef, OptionType } from "@utils/types";
 
 import {
     fetchOfficialUsage,

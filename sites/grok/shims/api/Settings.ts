@@ -1,12 +1,47 @@
 // @ts-nocheck
+/*
+ * Void++, a modification for grok.com
+ * Copyright (c) 2026 Void++ Contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+import type { DefinedSettings, SettingsChecks, SettingsDefinition } from "@utils/types";
 import { U, whenApi } from "../../u.js";
 import { OptionType } from "../utils/types.ts";
+
+export interface Settings {
+    plugins: {
+        [plugin: string]: {
+            enabled?: boolean;
+            [setting: string]: unknown;
+        };
+    };
+}
+
+type SettingsListener = (path: string) => void;
+
+interface SettingsStoreHandle<T extends object = Settings> {
+    store: T;
+    plain: T;
+    markReady(): void;
+    flush(): void;
+    setDefaultGetter(prefix: string, getter: (key: string) => unknown): void;
+    markAsChanged(path?: string): void;
+    addGlobalChangeListener(listener: SettingsListener): void;
+    removeGlobalChangeListener(listener: SettingsListener): void;
+    addChangeListener(path: string, listener: SettingsListener): void;
+    removeChangeListener(path: string, listener: SettingsListener): void;
+    addPrefixChangeListener(prefix: string, listener: SettingsListener): void;
+    removePrefixChangeListener(prefix: string, listener: SettingsListener): void;
+}
 
 function api() {
     return U;
 }
 
-export function definePluginSettings(def, checks) {
+export function definePluginSettings<Def extends SettingsDefinition, Checks extends SettingsChecks<Def>, PrivateSettings extends object = {}>(
+    def: Def,
+    checks?: Checks,
+): DefinedSettings<Def, Checks, PrivateSettings> {
     const ds = {
         def,
         checks: checks ?? {},
@@ -19,7 +54,7 @@ export function definePluginSettings(def, checks) {
             if (!this.pluginName) throw new Error("插件注册前不能访问 settings.plain");
             return api().PlainSettings.plugins[this.pluginName] ??= {};
         },
-        use(keys) {
+        use(keys?: string[]) {
             const React = api().findReact?.() || api().react;
             const [, force] = React.useReducer(x => x + 1, 0);
             const name = this.pluginName;
@@ -34,12 +69,12 @@ export function definePluginSettings(def, checks) {
             }, [name]);
             return this.store;
         },
-        withPrivateSettings() { return this; },
+        withPrivateSettings<T extends object>() { return this as unknown as DefinedSettings<Def, Checks, T>; },
     };
-    return ds;
+    return ds as unknown as DefinedSettings<Def, Checks, PrivateSettings>;
 }
 
-export const Settings = new Proxy({}, {
+export const Settings: Settings = new Proxy({} as Settings, {
     get(_, key) { return api().Settings[key]; },
     set(_, key, value) { api().Settings[key] = value; return true; },
     ownKeys() { return Reflect.ownKeys(api().Settings); },
@@ -48,7 +83,7 @@ export const Settings = new Proxy({}, {
     },
 });
 
-export const PlainSettings = new Proxy({}, {
+export const PlainSettings: Settings = new Proxy({} as Settings, {
     get(_, key) { return api().PlainSettings[key]; },
     set(_, key, value) { api().PlainSettings[key] = value; return true; },
     ownKeys() { return Reflect.ownKeys(api().PlainSettings); },
@@ -57,7 +92,7 @@ export const PlainSettings = new Proxy({}, {
     },
 });
 
-export const SettingsStore = new Proxy({}, {
+export const SettingsStore: SettingsStoreHandle<Settings> = new Proxy({} as SettingsStoreHandle<Settings>, {
     get(_, key) {
         const s = api().SettingsStore;
         if (key in s) return s[key].bind?.(s) ?? s[key];
@@ -68,15 +103,12 @@ export const SettingsStore = new Proxy({}, {
     },
 });
 
-export const pluginPath = (name, key) => key ? `plugins.${name}.${key}` : `plugins.${name}`;
+export const pluginPath = (name: string, key?: string): string => key ? `plugins.${name}.${key}` : `plugins.${name}`;
 
-export function migratePluginSettings(name, ...oldNames) {
-    return api().migratePluginSettings(name, ...oldNames);
-}
-export function migratePluginSetting(pluginName, newKey, oldKey) {
+export function migratePluginSetting(pluginName: string, newKey: string, oldKey: string): void {
     return api().migratePluginSetting(pluginName, newKey, oldKey);
 }
-export function migrateSettingsToPlugin(targetPlugin, sourcePlugin, ...settingKeys) {
+export function migrateSettingsToPlugin(targetPlugin: string, sourcePlugin: string, ...settingKeys: string[]): void {
     const run = () => {
         if (!U) return;
         const source = U.PlainSettings.plugins[sourcePlugin];
@@ -94,46 +126,9 @@ export function migrateSettingsToPlugin(targetPlugin, sourcePlugin, ...settingKe
     run();
 }
 
-export function getSettingsPluginData() {
-    return api().Settings.plugins.Settings ?? {};
-}
-export function updateSettingsPluginData(patch) {
-    Object.assign(api().Settings.plugins.Settings ??= { enabled: true }, patch);
-    api().SettingsStore.markAsChanged?.("plugins.Settings");
-}
-export function mergePluginSettings(name, patch) {
+export function mergePluginSettings(name: string, patch: Record<string, unknown>): void {
     Object.assign(api().Settings.plugins[name] ??= {}, patch);
     api().SettingsStore.markAsChanged?.(`plugins.${name}`);
 }
-export function getPinnedPlugins() {
-    const v = getSettingsPluginData().pinnedPlugins;
-    return Array.isArray(v) ? v : [];
-}
-export function getStarredPlugins() {
-    const v = getSettingsPluginData().starredPlugins;
-    return Array.isArray(v) ? v : [];
-}
-export function isPluginPinned(name) { return getPinnedPlugins().includes(name); }
-export function isPluginStarred(name) { return getStarredPlugins().includes(name); }
-export function togglePluginPinned(name) {
-    const list = getPinnedPlugins().filter(n => n !== name);
-    if (!getPinnedPlugins().includes(name)) list.unshift(name);
-    updateSettingsPluginData({ pinnedPlugins: list });
-    return list.includes(name);
-}
-export function togglePluginStarred(name) {
-    const cur = getStarredPlugins();
-    const on = cur.includes(name);
-    const list = on ? cur.filter(n => n !== name) : [...cur, name];
-    updateSettingsPluginData({ starredPlugins: list });
-    return !on;
-}
-export function resolveDefault(setting) {
-    if (!setting) return undefined;
-    if (setting.type === 4) return setting.options?.find(o => o.default)?.value;
-    return setting.default;
-}
 
-export function primeSettingsSync() {}
-export function initSettings() { return Promise.resolve(); }
 export { OptionType };

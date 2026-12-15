@@ -22,7 +22,7 @@ export function humanizeKey(key: string, acronyms?: Record<string, string>): str
     return result;
 }
 
-export function escapeRegExp(s: string): string {
+function escapeRegExp(s: string): string {
     return s.replaceAll(REGEXP_SPECIALS, "\\$&");
 }
 

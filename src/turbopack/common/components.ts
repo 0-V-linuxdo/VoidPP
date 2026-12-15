@@ -5,31 +5,26 @@
  */
 
 import type {
-    AccordionContentProps, AccordionItemProps, AccordionProps, AccordionTriggerProps,
     AlertDialogContentProps, AlertDialogProps, AvatarProps, BadgeProps, ButtonProps, ButtonWithPopoverProps, ButtonWithTooltipProps,
-    CardContentProps, CardHeaderProps, CardProps, CardTitleProps, CheckboxProps,
-    CommandEmptyProps, CommandGroupProps, CommandInputProps, CommandItemProps, CommandListProps, CommandProps,
-    DialogContentProps, DialogHeaderProps, DialogOverlayProps, DialogPortalProps, DialogProps, DialogTriggerProps,
-    DrawerContentProps, DrawerDescriptionProps, DrawerFooterProps, DrawerHeaderProps, DrawerProps, DrawerTitleProps, DrawerTriggerProps,
-    DropdownMenuCheckboxItemProps, DropdownMenuContentProps, DropdownMenuItemProps, DropdownMenuPortalProps,
-    DropdownMenuProps, DropdownMenuRadioGroupProps, DropdownMenuRadioItemProps, DropdownMenuSeparatorProps,
+    CardProps, CheckboxProps,
+    DialogContentProps, DialogHeaderProps, DialogProps, DialogTriggerProps,
+    DropdownMenuContentProps, DropdownMenuItemProps, DropdownMenuPortalProps,
+    DropdownMenuProps, DropdownMenuSeparatorProps,
     DropdownMenuSubContentProps, DropdownMenuSubProps, DropdownMenuSubTriggerProps, DropdownMenuTriggerProps,
-    HoverCardContentProps, HoverCardProps, HoverCardTriggerProps,
-    InputProps, LabelProps, MotionProps,
-    PopoverArrowProps, PopoverContentProps, PopoverProps, PopoverTriggerProps, PortalProps,
-    RadixSubProps, ResponsiveDialogProps,
+    InputProps,
+    PopoverContentProps, PopoverProps, PopoverTriggerProps,
+    RadixSubProps,
     SelectContentProps, SelectItemProps, SelectProps, SelectTriggerProps, SelectValueProps,
     SeparatorProps,
-    SkeletonProps, SliderProps, SpinnerProps, SwitchProps,
-    TableBodyProps, TableCellProps, TableHeaderProps, TableHeadProps, TableProps, TableRowProps,
-    TabsContentProps, TabsListProps, TabsProps, TabsTriggerProps, TextareaProps,
+    SpinnerProps, SwitchProps,
+    TextareaProps,
     TooltipContentProps, TooltipProps, TooltipProviderProps, TooltipTriggerProps,
 } from "@grok-types";
 import type { ComponentType } from "react";
 
 import { getFnSource } from "../fnSource";
 import { getModuleCache, syncLazyModules } from "../patchTurbopack";
-import { common, filters, findByProps, findByPropsLazy, findExportedComponent, requireModule, search, waitFor } from "../turbopack";
+import { common, filters, findByPropsLazy, findExportedComponent, requireModule, search, waitFor } from "../turbopack";
 import { type AnyComponent, createElement, LazyComponent } from "./react";
 import { SettingsDescription, SettingsRow, SettingsSwitch, SettingsTitle } from "./settingsPrimitives";
 
@@ -230,7 +225,6 @@ function buttonWithTooltip(props: ButtonWithTooltipProps) {
 }
 
 export const ButtonWithTooltip = buttonWithTooltip as ComponentType<ButtonWithTooltipProps>;
-export const ButtonWithTooltipOptimized = ButtonWithTooltip;
 
 function componentDisplayName(value: unknown): string {
     if (value == null || (typeof value !== "function" && typeof value !== "object")) return "";
@@ -283,9 +277,6 @@ function cardPart<P = {}>(name: string): ComponentType<P> {
 }
 
 export const Card = cardPart<CardProps>("Card");
-export const CardContent = cardPart<CardContentProps>("CardContent");
-export const CardHeader = cardPart<CardHeaderProps>("CardHeader");
-export const CardTitle = cardPart<CardTitleProps>("CardTitle");
 
 function componentSource(value: unknown): string {
     try {
@@ -351,26 +342,11 @@ export const DialogDescription = dialogPart<RadixSubProps>("DialogDescription");
 export const DialogFooter = dialogPart<RadixSubProps>("DialogFooter");
 export const DialogClose = dialogPart<RadixSubProps>("DialogClose");
 export const DialogTrigger = dialogPart<DialogTriggerProps>("DialogTrigger");
-export const DialogOverlay = dialogPart<DialogOverlayProps>("DialogOverlay");
-export const DialogPortal = dialogPart<DialogPortalProps>("DialogPortal");
-
-const drawerLazy = createModuleLazy("Drawer", "DrawerContent", "DrawerTrigger");
-export const Drawer = drawerLazy<DrawerProps>("Drawer");
-export const DrawerContent = drawerLazy<DrawerContentProps>("DrawerContent");
-export const DrawerTrigger = drawerLazy<DrawerTriggerProps>("DrawerTrigger");
-export const DrawerDescription = drawerLazy<DrawerDescriptionProps>("DrawerDescription");
-export const DrawerFooter = drawerLazy<DrawerFooterProps>("DrawerFooter");
-export const DrawerHeader = drawerLazy<DrawerHeaderProps>("DrawerHeader");
-export const DrawerTitle = drawerLazy<DrawerTitleProps>("DrawerTitle");
-export const ResponsiveDialog = drawerLazy<ResponsiveDialogProps>("ResponsiveDialog");
 
 export const DropdownMenu = dropdownLazy<DropdownMenuProps>("DropdownMenu");
 export const DropdownMenuTrigger = dropdownLazy<DropdownMenuTriggerProps>("DropdownMenuTrigger");
 export const DropdownMenuContent = dropdownLazy<DropdownMenuContentProps>("DropdownMenuContent");
 export const DropdownMenuItem = dropdownLazy<DropdownMenuItemProps>("DropdownMenuItem");
-export const DropdownMenuCheckboxItem = dropdownLazy<DropdownMenuCheckboxItemProps>("DropdownMenuCheckboxItem");
-export const DropdownMenuRadioGroup = dropdownLazy<DropdownMenuRadioGroupProps>("DropdownMenuRadioGroup");
-export const DropdownMenuRadioItem = dropdownLazy<DropdownMenuRadioItemProps>("DropdownMenuRadioItem");
 export const DropdownMenuSeparator = dropdownLazy<DropdownMenuSeparatorProps>("DropdownMenuSeparator");
 export const DropdownMenuSub = dropdownLazy<DropdownMenuSubProps>("DropdownMenuSub");
 export const DropdownMenuSubTrigger = dropdownLazy<DropdownMenuSubTriggerProps>("DropdownMenuSubTrigger");
@@ -399,11 +375,6 @@ export function accountMenuParts(): AccountMenuParts {
     };
 }
 
-const hoverCardLazy = createModuleLazy("HoverCard", "HoverCardContent", "HoverCardTrigger");
-export const HoverCard = hoverCardLazy<HoverCardProps>("HoverCard");
-export const HoverCardContent = hoverCardLazy<HoverCardContentProps>("HoverCardContent");
-export const HoverCardTrigger = hoverCardLazy<HoverCardTriggerProps>("HoverCardTrigger");
-
 function renderInput(props: InputProps) {
     const Inner = findExportedComponent("Input");
     const src = Inner ? componentSource(Inner) : "";
@@ -415,9 +386,6 @@ function renderInput(props: InputProps) {
 }
 
 export const Input = renderInput as ComponentType<InputProps>;
-export const Label = lazyExport<LabelProps>("Label");
-export const MotionDiv: ComponentType<MotionProps> = LazyComponent("MotionDiv", () => findByProps("motion")?.motion?.div);
-export const Portal = lazyExport<PortalProps>("Portal");
 
 const SELECT_PARTS = ["Select", "SelectTrigger", "SelectContent", "SelectItem", "SelectValue"] as const;
 const selectCache: { current: Record<string, AnyComponent> | null } = { current: null };
@@ -489,8 +457,6 @@ export const Separator = renderSeparator as ComponentType<SeparatorProps>;
 
 export { SettingsDescription, SettingsRow, SettingsSwitch, SettingsTitle };
 
-export const Skeleton = lazyExport<SkeletonProps>("Skeleton");
-export const Slider = lazyExport<SliderProps>("Slider");
 let styledSwitch: AnyComponent | null = null;
 
 function isStyledSwitchExport(value: unknown): value is AnyComponent {
@@ -520,14 +486,6 @@ function styledSwitchExport(): AnyComponent | null {
 }
 
 export const Switch = LazyComponent("Switch", styledSwitchExport) as unknown as ComponentType<SwitchProps>;
-
-const tableLazy = createModuleLazy("Table", "TableBody", "TableCell");
-export const Table = tableLazy<TableProps>("Table");
-export const TableBody = tableLazy<TableBodyProps>("TableBody");
-export const TableCell = tableLazy<TableCellProps>("TableCell");
-export const TableHead = tableLazy<TableHeadProps>("TableHead");
-export const TableHeader = tableLazy<TableHeaderProps>("TableHeader");
-export const TableRow = tableLazy<TableRowProps>("TableRow");
 
 let styledTooltip: Record<string, AnyComponent> | null = null;
 
@@ -582,10 +540,9 @@ export const Spinner = lazyExport<SpinnerProps>("Spinner");
 export const Avatar = lazyExport<AvatarProps>("Avatar");
 
 const popoverLazy = createModuleLazy("Popover", "PopoverContent", "PopoverTrigger");
-export const Popover = popoverLazy<PopoverProps>("Popover");
-export const PopoverTrigger = popoverLazy<PopoverTriggerProps>("PopoverTrigger");
-export const PopoverContent = popoverLazy<PopoverContentProps>("PopoverContent");
-export const PopoverArrow = popoverLazy<PopoverArrowProps>("PopoverArrow");
+const Popover = popoverLazy<PopoverProps>("Popover");
+const PopoverTrigger = popoverLazy<PopoverTriggerProps>("PopoverTrigger");
+const PopoverContent = popoverLazy<PopoverContentProps>("PopoverContent");
 
 function buttonWithPopover({ popoverContent, popoverProps, popoverContentProps, children, ...rest }: ButtonWithPopoverProps) {
     if (!createElement) return null;
@@ -599,31 +556,10 @@ function buttonWithPopover({ popoverContent, popoverProps, popoverContentProps, 
 
 export const ButtonWithPopover = buttonWithPopover as ComponentType<ButtonWithPopoverProps>;
 
-const tabsLazy = createModuleLazy("Tabs", "TabsList", "TabsTrigger", "TabsContent");
-export const Tabs = tabsLazy<TabsProps>("Tabs");
-export const TabsList = tabsLazy<TabsListProps>("TabsList");
-export const TabsTrigger = tabsLazy<TabsTriggerProps>("TabsTrigger");
-export const TabsContent = tabsLazy<TabsContentProps>("TabsContent");
-
-const accordionLazy = createModuleLazy("Accordion", "AccordionContent", "AccordionItem");
-export const Accordion = accordionLazy<AccordionProps>("Accordion");
-export const AccordionItem = accordionLazy<AccordionItemProps>("AccordionItem");
-export const AccordionTrigger = accordionLazy<AccordionTriggerProps>("AccordionTrigger");
-export const AccordionContent = accordionLazy<AccordionContentProps>("AccordionContent");
-
-const commandLazy = createModuleLazy("Command", "CommandInput", "CommandList", "CommandItem");
-export const Command = commandLazy<CommandProps>("Command");
-export const CommandInput = commandLazy<CommandInputProps>("CommandInput");
-export const CommandList = commandLazy<CommandListProps>("CommandList");
-export const CommandItem = commandLazy<CommandItemProps>("CommandItem");
-export const CommandGroup = commandLazy<CommandGroupProps>("CommandGroup");
-export const CommandEmpty = commandLazy<CommandEmptyProps>("CommandEmpty");
-
 export const Badge = lazyExport<BadgeProps>("Badge");
 
 const alertDialogLazy = createModuleLazy("AlertDialog", "AlertDialogContent", "AlertDialogAction");
 export const AlertDialog = alertDialogLazy<AlertDialogProps>("AlertDialog");
-export const AlertDialogTrigger = alertDialogLazy<RadixSubProps>("AlertDialogTrigger");
 export const AlertDialogContent = alertDialogLazy<AlertDialogContentProps>("AlertDialogContent");
 export const AlertDialogHeader = alertDialogLazy<RadixSubProps>("AlertDialogHeader");
 export const AlertDialogFooter = alertDialogLazy<RadixSubProps>("AlertDialogFooter");
@@ -632,9 +568,4 @@ export const AlertDialogDescription = alertDialogLazy<RadixSubProps>("AlertDialo
 export const AlertDialogAction = alertDialogLazy<RadixSubProps>("AlertDialogAction");
 export const AlertDialogCancel = alertDialogLazy<RadixSubProps>("AlertDialogCancel");
 
-const toggleGroupLazy = createModuleLazy("ToggleGroup", "ToggleGroupItem");
-export const ToggleGroup = toggleGroupLazy<RadixSubProps>("ToggleGroup");
-export const ToggleGroupItem = toggleGroupLazy<RadixSubProps>("ToggleGroupItem");
-
 export const SidebarComponents = findByPropsLazy("Sidebar", "SidebarContent", "SidebarProvider");
-export const AnimatePresence = lazyExport("AnimatePresence");

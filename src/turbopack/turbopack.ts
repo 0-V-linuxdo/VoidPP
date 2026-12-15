@@ -68,8 +68,6 @@ export const search = (...a) => (a.length && a.every(x => typeof x === "string" 
 export const findCssClasses = (...a) => call("findCssClasses", ...a) ?? {};
 export const findBulk = (...a) => call("findBulk", ...a) ?? [];
 export const extractAndLoadChunks = (...a) => call("extractAndLoadChunks", ...a);
-export const extractAndLoadChunksLazy = (...a) => call("extractAndLoadChunksLazy", ...a);
-export const loadChunk = (...a) => call("loadChunk", ...a);
 export const importModule = (...a) => call("importModule", ...a);
 export const getAllStores = () => {
     try {
@@ -102,7 +100,6 @@ export function waitFor(filter, callback, timeoutMs) {
     return () => off();
 }
 
-export const findLazy = filter => proxyLazy(() => find(filter));
 export const findByPropsLazy = (...keys) => proxyLazy(() => findByProps(...keys));
 export const findByCodeLazy = (...code) => proxyLazy(() => findByCode(...code));
 export const findByDisplayNameLazy = name => proxyLazy(() => findByDisplayName(name));
@@ -112,4 +109,3 @@ export const findStoreLazy = name => proxyLazy(() => findStore(name));
 export const findCssClassesLazy = (...a) => proxyLazy(() => findCssClasses(...a));
 export const mapMangledModuleLazy = (...a) => proxyLazy(() => mapMangledModule(...a));
 
-export function reportFailedFinders() {}

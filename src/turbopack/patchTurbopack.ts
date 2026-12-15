@@ -32,18 +32,14 @@ export function rescanRuntimeModules() {
     api()?.rescanRuntimeModules?.();
 }
 export function isBlacklisted() { return false; }
-export function blacklistBadModules() {}
 export function silenceWarns() {}
 export function onModuleLoad(cb) {
     return api()?.onModuleLoad(cb) ?? (() => {});
 }
-export let _resolveReady = () => {};
+let _resolveReady = () => {};
 export const onceReady = new Promise(r => { _resolveReady = r; });
 queueMicrotask(function wait() {
     const u = api();
     if (!u?.onceReady) { setTimeout(wait, 0); return; }
     Promise.resolve(u.onceReady).then(() => _resolveReady());
 });
-
-export function patchTurbopack() {}
-export function getTurbopackHelpers() { return null; }

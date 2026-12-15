@@ -28,11 +28,6 @@ export let useTransition: ReactInstance["useTransition"];
 export let useDeferredValue: ReactInstance["useDeferredValue"];
 export let useSyncExternalStore: ReactInstance["useSyncExternalStore"];
 export let createElement: ReactInstance["createElement"];
-export let useReducedMotion: () => boolean;
-
-waitFor(filters.byProps("useReducedMotion"), mod => {
-    ({ useReducedMotion } = mod as { useReducedMotion: () => boolean });
-});
 
 waitFor(filters.byProps("useState", "createElement"), mod => {
     const m = mod as ReactInstance;

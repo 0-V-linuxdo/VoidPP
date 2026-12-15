@@ -4,20 +4,18 @@
 // @version      20261215.3
 // @description  A modification for grok.com
 // @author       Prism & Void++ Contributors
+// @environment  Development
 // @license      GPL-3.0-or-later
 // @icon         https://raw.githubusercontent.com/0-V-linuxdo/VoidPP/dev/assets/logos/app-icon/voidpp-icon.svg
 // @homepageURL  https://github.com/0-V-linuxdo/VoidPP
 // @supportURL   https://github.com/0-V-linuxdo/VoidPP/issues
-// @updateURL    https://raw.githubusercontent.com/0-V-linuxdo/VoidPP/dev/userscript/VoidPP.meta.js
+// @updateURL    https://raw.githubusercontent.com/0-V-linuxdo/VoidPP/dev/userscript/VoidPP.user.js
 // @downloadURL  https://raw.githubusercontent.com/0-V-linuxdo/VoidPP/dev/userscript/VoidPP.user.js
 // @match        *://grok.com/*
 // @match        *://*.grok-sandbox.com/*
 // @match        *://artifacts.grokusercontent.com/*
 // @match        *://*.grokusercontent.com/*
 // @run-at       document-start
-// @inject-into  auto
-// @sandbox      JavaScript
-// @noframes
 // @grant        unsafeWindow
 // @grant        GM_addValueChangeListener
 // @grant        GM_deleteValue
@@ -30,10 +28,49 @@
 // @grant        GM_setValue
 // @grant        GM_unregisterMenuCommand
 // @grant        GM_xmlhttpRequest
-// @grant        GM.setClipboard
-// @grant        GM.notification
 // @connect      *
 // ==/UserScript==
+(function(){
+  var h = location.hostname;
+  if (!(h === "grok-sandbox.com" || /\.grok-sandbox\.com$/.test(h) || h === "artifacts.grokusercontent.com" || /\.grokusercontent\.com$/.test(h))) return;
+  var ID = "void-better-canvas";
+  function dark() {
+    try { if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) return true; } catch (e) {}
+    return document.documentElement.classList.contains("dark");
+  }
+  function css(d) {
+    var thumb = d ? "#4a4a52" : "#c4c4cc", track = d ? "#141416" : "#f4f4f5", hover = d ? "#9a9aa3" : "#8a8a94", scheme = d ? "dark" : "light";
+    return "html,body,:root{color-scheme:"+scheme+"!important}*{scrollbar-width:thin!important;scrollbar-color:"+thumb+" "+track+"!important}*::-webkit-scrollbar{width:.5rem!important;height:.5rem!important}*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:"+track+"!important}*::-webkit-scrollbar-thumb{background-color:"+thumb+"!important;background-clip:padding-box!important;border:.125rem solid transparent!important;border-radius:999px!important}*::-webkit-scrollbar-thumb:hover{background-color:"+hover+"!important}";
+  }
+  function paint(doc, d) {
+    var el = doc.getElementById(ID);
+    if (!el) { el = doc.createElement("style"); el.id = ID; (doc.head || doc.documentElement).appendChild(el); }
+    el.textContent = css(d);
+  }
+  function tree(d) {
+    (function visit(doc) {
+      try { paint(doc, d); } catch (e) {}
+      try {
+        doc.querySelectorAll("iframe").forEach(function(frame) {
+          var src = "";
+          try { src = frame.getAttribute("srcdoc") || frame.srcdoc || ""; } catch (e) { return; }
+          if (src) {
+            var scheme = d ? "dark" : "light";
+            if (!(src.indexOf('id="'+ID+'"') >= 0 && src.indexOf("color-scheme:"+scheme) >= 0)) {
+              var inject = '<meta name="color-scheme" content="'+scheme+'"><style id="'+ID+'">'+css(d)+"</style>";
+              try { frame.srcdoc = inject + src.replace(/<meta\s+name=["']color-scheme["'][^>]*>/gi, "").replace(/<style\s+id=["']void-better-canvas["']>[\s\S]*?<\/style>/gi, ""); } catch (e) {}
+            }
+          }
+          try { if (frame.contentDocument) visit(frame.contentDocument); } catch (e) {}
+        });
+      } catch (e) {}
+    })(document);
+  }
+  tree(dark());
+  try { new MutationObserver(function(){ tree(dark()); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["srcdoc"] }); } catch (e) {}
+})();
+
+try {
 
 (() => {
   var __defProp = Object.defineProperty;
@@ -1227,9 +1264,9 @@
     const [, f3] = useReducer((x4) => x4 + 1, 0);
     return f3;
   }
-  function useSubscription(subscribe7) {
+  function useSubscription(subscribe6) {
     const force = useForceUpdate();
-    useEffect(() => subscribe7(() => force()), []);
+    useEffect(() => subscribe6(() => force()), []);
   }
   var EBs = /* @__PURE__ */ new WeakMap();
   function getErrorBoundary() {
@@ -1269,7 +1306,7 @@
     return Wrapped;
   };
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/u.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/u.js
   var U3 = null;
   var queued = [];
   var whenApi = (fn2) => {
@@ -1299,9 +1336,9 @@
   var useLayoutEffect2 = hook2("useLayoutEffect");
   var useRef2 = hook2("useRef");
   var useReducer2 = hook2("useReducer");
-  function useSubscription2(subscribe7) {
+  function useSubscription2(subscribe6) {
     const [, force] = useReducer2((x4) => x4 + 1, 0);
-    useEffect2(() => subscribe7(() => force()), []);
+    useEffect2(() => subscribe6(() => force()), []);
   }
   var slotSubscriber = (slot) => (fn2) => U3.onSlotChange(slot, fn2);
   var EB = null;
@@ -1331,7 +1368,7 @@
   }
   var ErrorBoundary2 = (props) => h4(boundaryClass(), props);
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/common.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/common.js
   var find = (f3) => U3.find(f3);
   var findStore = (n2) => U3.findStore(n2);
   var getReact2 = () => U3.findReact();
@@ -1608,7 +1645,7 @@
     timer5 = setInterval(tryRun, 1e3);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/stream.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/stream.js
   var logger2 = null;
   var IN_FLIGHT = /* @__PURE__ */ new Set(["queued", "sending", "sent", "optimistic", "streaming", "reconnecting", "pending"]);
   var recent2 = /* @__PURE__ */ new Map();
@@ -1733,7 +1770,7 @@
     attach2("Message", watchMessages);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/menu-kit.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/menu-kit.js
   function asMenuFn(v3) {
     if (typeof v3 === "function") return v3;
     if (v3 && typeof v3 === "object" && ("render" in v3 || "$$typeof" in v3)) return v3;
@@ -1802,7 +1839,7 @@
     return desktop ? { onClick: run2 } : { onSelect: run2 };
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/lucide.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/lucide.js
   function svg(props = {}, ...children) {
     return h4("svg", {
       width: props.width ?? props.size ?? "1em",
@@ -1891,7 +1928,7 @@
   RotateCcwIcon.displayName = "RotateCcwIcon";
   VoidPPIcon.displayName = "VoidPPIcon";
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/settings-host.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/settings-host.js
   var GROUP_ID = "voidpp";
   var groupLabel = () => U3.scriptName || "Void++";
   var ENTRY_PATH = "plugins.Settings.showSiteEntry";
@@ -2271,7 +2308,7 @@
     ]
   };
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/plugins/GrokMenus/index.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/plugins/GrokMenus/index.js
   var NAME = "GrokMenus";
   var MENU_SLOTS = { conversation: "conversationMenu", message: "messageMenu", user: "userMenu" };
   var logger4 = null;
@@ -2495,7 +2532,7 @@
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/styles.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/styles.js
   var GROK_CSS = `
 :root, :root[data-uspp-voidpp-theme] { --uspp-voidpp-surface-base:var(--surface-base);--uspp-voidpp-surface-l1:var(--surface-l1);--uspp-voidpp-surface-l2:var(--surface-l2);--uspp-voidpp-surface-l3:var(--surface-l3);--uspp-voidpp-fg-primary:var(--fg-primary);--uspp-voidpp-fg-secondary:var(--fg-secondary);--uspp-voidpp-fg-tertiary:var(--fg-tertiary);--uspp-voidpp-fg-danger:var(--fg-danger);--uspp-voidpp-border-l1:var(--border-l1);--uspp-voidpp-border-l2:var(--border-l2);--uspp-voidpp-ring:var(--ring);--uspp-voidpp-button-ghost-hover:var(--button-ghost-hover); }
 .uspp-voidpp-chatbar { display: inline-flex; align-items: center; gap: 2px; }
@@ -2516,7 +2553,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
 button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data-settings-tab^="uspp_voidpp_"]::before { content: ""; position: absolute; inset-inline: 12px; top: -8px; height: 1px; pointer-events: none; background: var(--border-l1, var(--grok-border-l1, rgb(255 255 255 / 8%))); }
 `;
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/migrate.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/migrate.js
   var OLD_KEY = "VoidPPSettings";
   var LEGACY_KEY = "VoidSettings";
   var FLAG = "voidppValuesBackfill";
@@ -2648,7 +2685,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     });
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/index.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/index.js
   var asList = (v3) => v3 == null ? [] : Array.isArray(v3) ? v3 : [v3];
   function aliasVoid(U4) {
     const w4 = typeof unsafeWindow !== "undefined" && unsafeWindow ? unsafeWindow : window;
@@ -2722,7 +2759,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     });
   };
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/plugins/GrokChatBar/index.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/plugins/GrokChatBar/index.js
   var NAME2 = "GrokChatBar";
   var SLOT = "chatBar";
   var val = (v3) => typeof v3 === "function" ? v3() : v3;
@@ -2891,7 +2928,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/plugins/GrokMessages/index.js
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/plugins/GrokMessages/index.js
   var NAME3 = "GrokMessages";
   var MESSAGE_SLOTS = { accessory: "messageAccessory", toolbar: "messageToolbar" };
   var RESPONSE_SELECTOR = '[id^="response-"]';
@@ -3002,7 +3039,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/utils/Logger.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/utils/Logger.ts
   var isBrowser = typeof window !== "undefined";
   var CAP_GRADIENT = {
     log: "linear-gradient(135deg,#b4befe,#cba6f7)",
@@ -3062,7 +3099,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     }
   };
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/utils/lazy.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/utils/lazy.ts
   var logger5 = new Logger2("Lazy");
   var cacheVer = () => 0;
   function setLazyCacheVersion(fn2) {
@@ -3140,7 +3177,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     return new Proxy(proxyDummy, handler);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/utils/lazyReact.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/utils/lazyReact.ts
   var _createElement = null;
   function setCreateElement(fn2) {
     _createElement = fn2;
@@ -3163,7 +3200,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     });
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/match.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/turbopack/match.ts
   function matchesPattern(text, pattern) {
     if (typeof pattern === "string") return text.includes(pattern);
     pattern.lastIndex = 0;
@@ -3173,7 +3210,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     return patterns.every((p3) => matchesPattern(text, p3));
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/patchTurbopack.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/turbopack/patchTurbopack.ts
   function api() {
     return U3;
   }
@@ -3214,7 +3251,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     Promise.resolve(u3.onceReady).then(() => _resolveReady());
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/searchCache.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/turbopack/searchCache.ts
   var META = Symbol.for("uspp.voidpp.factory");
   var srcById = /* @__PURE__ */ new Map();
   var hitsByKey = /* @__PURE__ */ new Map();
@@ -3259,7 +3296,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     return state4.out;
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/fnSource.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/turbopack/fnSource.ts
   var fnSourceCache = /* @__PURE__ */ new WeakMap();
   function getFnSource(fn2) {
     let src = fnSourceCache.get(fn2);
@@ -3270,7 +3307,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     return src;
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/turbopack.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/turbopack/turbopack.ts
   setLazyCacheVersion(() => {
     try {
       return typeof U3?.moduleCacheVersion === "function" ? U3.moduleCacheVersion() : 0;
@@ -3340,7 +3377,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
   var findByPropsLazy = (...keys4) => proxyLazy(() => findByProps(...keys4));
   var findExportedComponentLazy = (...names) => proxyLazy(() => findExportedComponent(...names));
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/common/react.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/turbopack/common/react.tsx
   var React;
   var useState3;
   var useEffect3;
@@ -3355,10 +3392,6 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
   var useDeferredValue;
   var useSyncExternalStore2;
   var createElement;
-  var useReducedMotion;
-  waitFor(filters.byProps("useReducedMotion"), (mod) => {
-    ({ useReducedMotion } = mod);
-  });
   waitFor(filters.byProps("useState", "createElement"), (mod) => {
     const m3 = mod;
     React = m3;
@@ -3367,7 +3400,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
   });
   var Fragment3 = Symbol.for("react.fragment");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/icons.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/icons.tsx
   var svg2 = (props, ...children) => /* @__PURE__ */ h(
     "svg",
     {
@@ -3806,7 +3839,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     /* @__PURE__ */ h("path", { d: "M21 18H3" })
   );
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/utils/constants.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/utils/constants.ts
   var Devs = Object.freeze({
     Prism: "Prism",
     adryd: "adryd",
@@ -3814,7 +3847,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
   });
   var LEGACY_WRITE_STOPPED = "[20260912]";
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/shims/utils/types.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/shims/utils/types.ts
   var StartAt = Object.freeze({
     Init: "Init",
     DOMContentLoaded: "DOMContentLoaded",
@@ -3835,7 +3868,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     return p3;
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/autoCollapse/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/autoCollapse/index.ts
   var autoCollapse_default = definePlugin({
     name: "AutoCollapse",
     icon: ChevronsDownUpIcon,
@@ -3855,7 +3888,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/shims/api/Notifications.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/shims/api/Notifications.ts
   var ToastType = Object.freeze({
     MESSAGE: 0,
     SUCCESS: 1,
@@ -3865,12 +3898,12 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     LOADING: 5
   });
   var NAMES = ["MESSAGE", "SUCCESS", "ERROR", "INFO", "WARNING", "LOADING"];
-  function showToast(message, type = 0, options) {
+  function showToast(message, type = ToastType.MESSAGE, options) {
     const name = typeof type === "number" ? NAMES[type] : type;
     return U3.showToast(message, name, options);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/shims/api/Settings.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/shims/api/Settings.ts
   function api3() {
     return U3;
   }
@@ -3977,7 +4010,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     api3().SettingsStore.markAsChanged?.(`plugins.${name}`);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/common/stores.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/turbopack/common/stores.ts
   var hookHit = /* @__PURE__ */ new Map();
   var didLegacy = /* @__PURE__ */ new Set();
   var inspected = /* @__PURE__ */ new Set();
@@ -4235,7 +4268,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     return hook3 ? { useMessageStore: hook3 } : null;
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/autoRetry/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/autoRetry/index.ts
   var logger6 = new Logger2("AutoRetry");
   var CONTENT_MODERATED = "grok:content-moderated";
   var USER_INTERRUPT = /interrupted by the user|user[- ]interrupt|aborted by the user|cancelled by the user|canceled by the user|请求被用户中断|被用户打断/i;
@@ -4350,8 +4383,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/utils/css.ts
-  var logger7 = new Logger2("Styles", "#a6d189");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/shims/utils/css.ts
   var classNameFactory = (prefix = "") => (...args) => {
     if (args.length === 1 && typeof args[0] === "string") return prefix + args[0];
     const classNames = /* @__PURE__ */ new Set();
@@ -4370,8 +4402,6 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
   function classes(...names) {
     return names.filter(Boolean).join(" ");
   }
-
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/shims/utils/css.ts
   function registerStyle(name, css) {
     whenApi((u3) => u3.registerStyle(name, css));
   }
@@ -4389,7 +4419,7 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     return false;
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/utils/misc.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/utils/misc.ts
   var pageWindow = typeof unsafeWindow !== "undefined" ? unsafeWindow : globalThis;
   function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -4608,8 +4638,8 @@ button[data-settings-tab]:not([data-settings-tab^="uspp_voidpp_"]) + button[data
     }
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterCanvas/index.ts
-  var logger8 = new Logger2("BetterCanvas");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterCanvas/index.ts
+  var logger7 = new Logger2("BetterCanvas");
   var STYLE_NAME = "betterCanvas";
   var FRAME_STYLE_ID = "void-better-canvas";
   var MSG = "void-better-canvas";
@@ -4900,7 +4930,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
       toggle2(false, { animate: false });
       canvasWasOpen = false;
     } catch (e3) {
-      logger8.debug("hide canvas failed", e3);
+      logger7.debug("hide canvas failed", e3);
     } finally {
       collapsing = false;
     }
@@ -4926,7 +4956,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
       if (callFn(api4.closeSidePanel, api4)) return;
       state4.setSidePanelContent?.(null);
     } catch (e3) {
-      logger8.debug("hide right panel failed", e3);
+      logger7.debug("hide right panel failed", e3);
     }
   }
   function bindWorkspace(mod) {
@@ -5016,10 +5046,10 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterFiles/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterFiles/styles.css
   registerStyle("betterFiles", "/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n[data-void-file] {\n    position: relative;\n}\n\n[data-void-file]:hover > .void-sel-wrap,\n[data-void-file]:focus-within > .void-sel-wrap {\n    display: inline-flex;\n    position: absolute;\n    inset-inline-start: 0.5rem;\n    top: 0.5rem;\n    z-index: 10;\n    pointer-events: auto;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/ChatBarButton.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/ChatBarButton.tsx
   var preventOpenFocus = (e3) => e3.preventDefault();
   var TOOLTIP_PROPS = { delayDuration: 100 };
   var TOOLTIP_CONTENT_PROPS = { side: "top", sideOffset: 8 };
@@ -5076,10 +5106,10 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     );
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/ColorSettingRow.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/ColorSettingRow.css
   registerStyle("ColorSettingRow", "/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-color-picker-input {\n    width: 2rem;\n    height: 2rem;\n    border: 1px solid var(--border-l2);\n    border-radius: 0.5rem;\n    cursor: pointer;\n    padding: 0.125rem;\n    background-color: transparent;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/ColorSettingRow.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/ColorSettingRow.tsx
   var cl = classNameFactory("void-color-picker-");
   function ColorSettingRow({ value, onChange: onChange2, title, description }) {
     return /* @__PURE__ */ h(SettingsRow, { action: /* @__PURE__ */ h(Flex, { alignItems: "center", gap: "0.5rem" }, /* @__PURE__ */ h(
@@ -5093,19 +5123,14 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     ), /* @__PURE__ */ h(Text2, { size: "sm", color: "muted" }, value)) }, /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0" }, /* @__PURE__ */ h(SettingsTitle, null, title), /* @__PURE__ */ h(SettingsDescription, null, description)));
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/ConfirmDialog.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/ConfirmDialog.css
   registerStyle("ConfirmDialog", ".void-confirm-dialog {\n    width: 100%;\n    max-width: 28rem;\n    padding: 1.5rem;\n    border-radius: 1rem;\n    border: 1px solid var(--border-l1);\n    background: var(--surface-l1);\n    display: flex;\n    flex-direction: column;\n    gap: 1.5rem;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/common/settingsPrimitives.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/turbopack/common/settingsPrimitives.ts
   var cl2 = classNameFactory("void-settings-");
-  var captured = {};
-  function FallbackTitle({ children, className }) {
-    return React.createElement("div", { className: classes(cl2("title"), className) }, children);
-  }
-  function FallbackDescription({ children }) {
-    return React.createElement("div", { className: cl2("description") }, children);
-  }
-  function FallbackRow({ children, action, hidden, className }) {
+  var SettingsTitle = ({ children, className }) => React.createElement("div", { className: classes(cl2("title"), className) }, children);
+  var SettingsDescription = ({ children }) => React.createElement("div", { className: cl2("description") }, children);
+  var SettingsRow = ({ children, action, hidden, className }) => {
     if (hidden) return null;
     return React.createElement(
       "div",
@@ -5113,22 +5138,10 @@ ${root2}::-webkit-scrollbar-thumb:hover {
       React.createElement("div", { className: cl2("row-body") }, children),
       action ?? null
     );
-  }
-  function FallbackSwitch(props) {
-    return React.createElement(Switch, { size: "sm", ...props });
-  }
-  var fallbacks4 = {
-    SettingsTitle: FallbackTitle,
-    SettingsDescription: FallbackDescription,
-    SettingsRow: FallbackRow,
-    SettingsSwitch: FallbackSwitch
   };
-  var SettingsTitle = (props) => React.createElement(captured.SettingsTitle ?? fallbacks4.SettingsTitle, props);
-  var SettingsDescription = (props) => React.createElement(captured.SettingsDescription ?? fallbacks4.SettingsDescription, props);
-  var SettingsRow = (props) => React.createElement(captured.SettingsRow ?? fallbacks4.SettingsRow, props);
-  var SettingsSwitch = (props) => React.createElement(captured.SettingsSwitch ?? fallbacks4.SettingsSwitch, props);
+  var SettingsSwitch = (props) => React.createElement(Switch, { size: "sm", ...props });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/common/components.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/turbopack/common/components.ts
   function createModuleLazy(...filterProps) {
     let mod = null;
     waitFor(filters.byProps(...filterProps), (m3) => {
@@ -5337,9 +5350,6 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     return LazyComponent(name, () => cardModule()?.[name] ?? findExportedComponent(name));
   }
   var Card = cardPart("Card");
-  var CardContent = cardPart("CardContent");
-  var CardHeader = cardPart("CardHeader");
-  var CardTitle = cardPart("CardTitle");
   function componentSource(value) {
     try {
       if (typeof value === "function") return getFnSource(value);
@@ -5400,24 +5410,10 @@ ${root2}::-webkit-scrollbar-thumb:hover {
   var DialogFooter = dialogPart("DialogFooter");
   var DialogClose = dialogPart("DialogClose");
   var DialogTrigger = dialogPart("DialogTrigger");
-  var DialogOverlay = dialogPart("DialogOverlay");
-  var DialogPortal = dialogPart("DialogPortal");
-  var drawerLazy = createModuleLazy("Drawer", "DrawerContent", "DrawerTrigger");
-  var Drawer = drawerLazy("Drawer");
-  var DrawerContent = drawerLazy("DrawerContent");
-  var DrawerTrigger = drawerLazy("DrawerTrigger");
-  var DrawerDescription = drawerLazy("DrawerDescription");
-  var DrawerFooter = drawerLazy("DrawerFooter");
-  var DrawerHeader = drawerLazy("DrawerHeader");
-  var DrawerTitle = drawerLazy("DrawerTitle");
-  var ResponsiveDialog = drawerLazy("ResponsiveDialog");
   var DropdownMenu = dropdownLazy("DropdownMenu");
   var DropdownMenuTrigger = dropdownLazy("DropdownMenuTrigger");
   var DropdownMenuContent = dropdownLazy("DropdownMenuContent");
   var DropdownMenuItem = dropdownLazy("DropdownMenuItem");
-  var DropdownMenuCheckboxItem = dropdownLazy("DropdownMenuCheckboxItem");
-  var DropdownMenuRadioGroup = dropdownLazy("DropdownMenuRadioGroup");
-  var DropdownMenuRadioItem = dropdownLazy("DropdownMenuRadioItem");
   var DropdownMenuSeparator = dropdownLazy("DropdownMenuSeparator");
   var DropdownMenuSub = dropdownLazy("DropdownMenuSub");
   var DropdownMenuSubTrigger = dropdownLazy("DropdownMenuSubTrigger");
@@ -5444,10 +5440,6 @@ ${root2}::-webkit-scrollbar-thumb:hover {
       desktop: false
     };
   }
-  var hoverCardLazy = createModuleLazy("HoverCard", "HoverCardContent", "HoverCardTrigger");
-  var HoverCard = hoverCardLazy("HoverCard");
-  var HoverCardContent = hoverCardLazy("HoverCardContent");
-  var HoverCardTrigger = hoverCardLazy("HoverCardTrigger");
   function renderInput(props) {
     const Inner = findExportedComponent("Input");
     const src = Inner ? componentSource(Inner) : "";
@@ -5458,9 +5450,6 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     return createElement("input", { ...props, className });
   }
   var Input = renderInput;
-  var Label = lazyExport("Label");
-  var MotionDiv = LazyComponent("MotionDiv", () => findByProps("motion")?.motion?.div);
-  var Portal = lazyExport("Portal");
   var SELECT_PARTS = ["Select", "SelectTrigger", "SelectContent", "SelectItem", "SelectValue"];
   var selectCache = { current: null };
   function selectModule() {
@@ -5474,8 +5463,6 @@ ${root2}::-webkit-scrollbar-thumb:hover {
   var SelectContent = selectPart("SelectContent");
   var SelectItem = selectPart("SelectItem");
   var SelectValue = selectPart("SelectValue");
-  var Skeleton = lazyExport("Skeleton");
-  var Slider = lazyExport("Slider");
   var styledSwitch = null;
   function isStyledSwitchExport(value) {
     const src = componentSource(value);
@@ -5502,13 +5489,6 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     return null;
   }
   var Switch = LazyComponent("Switch", styledSwitchExport);
-  var tableLazy = createModuleLazy("Table", "TableBody", "TableCell");
-  var Table = tableLazy("Table");
-  var TableBody = tableLazy("TableBody");
-  var TableCell = tableLazy("TableCell");
-  var TableHead = tableLazy("TableHead");
-  var TableHeader = tableLazy("TableHeader");
-  var TableRow = tableLazy("TableRow");
   var styledTooltip = null;
   function readStyledTooltip(mod) {
     let Tooltip3 = null;
@@ -5559,7 +5539,6 @@ ${root2}::-webkit-scrollbar-thumb:hover {
   var Popover2 = popoverLazy("Popover");
   var PopoverTrigger = popoverLazy("PopoverTrigger");
   var PopoverContent = popoverLazy("PopoverContent");
-  var PopoverArrow = popoverLazy("PopoverArrow");
   function buttonWithPopover({ popoverContent, popoverProps, popoverContentProps, children, ...rest }) {
     if (!createElement) return null;
     return createElement(
@@ -5570,27 +5549,9 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     );
   }
   var ButtonWithPopover = buttonWithPopover;
-  var tabsLazy = createModuleLazy("Tabs", "TabsList", "TabsTrigger", "TabsContent");
-  var Tabs = tabsLazy("Tabs");
-  var TabsList = tabsLazy("TabsList");
-  var TabsTrigger = tabsLazy("TabsTrigger");
-  var TabsContent = tabsLazy("TabsContent");
-  var accordionLazy = createModuleLazy("Accordion", "AccordionContent", "AccordionItem");
-  var Accordion = accordionLazy("Accordion");
-  var AccordionItem = accordionLazy("AccordionItem");
-  var AccordionTrigger = accordionLazy("AccordionTrigger");
-  var AccordionContent = accordionLazy("AccordionContent");
-  var commandLazy = createModuleLazy("Command", "CommandInput", "CommandList", "CommandItem");
-  var Command = commandLazy("Command");
-  var CommandInput = commandLazy("CommandInput");
-  var CommandList = commandLazy("CommandList");
-  var CommandItem = commandLazy("CommandItem");
-  var CommandGroup = commandLazy("CommandGroup");
-  var CommandEmpty = commandLazy("CommandEmpty");
   var Badge = lazyExport("Badge");
   var alertDialogLazy = createModuleLazy("AlertDialog", "AlertDialogContent", "AlertDialogAction");
   var AlertDialog = alertDialogLazy("AlertDialog");
-  var AlertDialogTrigger = alertDialogLazy("AlertDialogTrigger");
   var AlertDialogContent = alertDialogLazy("AlertDialogContent");
   var AlertDialogHeader = alertDialogLazy("AlertDialogHeader");
   var AlertDialogFooter = alertDialogLazy("AlertDialogFooter");
@@ -5598,18 +5559,14 @@ ${root2}::-webkit-scrollbar-thumb:hover {
   var AlertDialogDescription = alertDialogLazy("AlertDialogDescription");
   var AlertDialogAction = alertDialogLazy("AlertDialogAction");
   var AlertDialogCancel = alertDialogLazy("AlertDialogCancel");
-  var toggleGroupLazy = createModuleLazy("ToggleGroup", "ToggleGroupItem");
-  var ToggleGroup = toggleGroupLazy("ToggleGroup");
-  var ToggleGroupItem = toggleGroupLazy("ToggleGroupItem");
   var SidebarComponents = findByPropsLazy("Sidebar", "SidebarContent", "SidebarProvider");
-  var AnimatePresence = lazyExport("AnimatePresence");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/ConfirmDialog.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/ConfirmDialog.tsx
   function ConfirmDialog({ open: open4, onOpenChange, title, description, confirmText = "Confirm", cancelText = "Cancel", danger, onConfirm }) {
     return /* @__PURE__ */ h(AlertDialog, { open: open4, onOpenChange }, /* @__PURE__ */ h(AlertDialogContent, { className: "void-confirm-dialog" }, /* @__PURE__ */ h(AlertDialogHeader, null, /* @__PURE__ */ h(AlertDialogTitle, null, title), /* @__PURE__ */ h(AlertDialogDescription, null, description)), /* @__PURE__ */ h(AlertDialogFooter, null, /* @__PURE__ */ h(AlertDialogCancel, { asChild: true }, /* @__PURE__ */ h(Button, { variant: "secondary", size: "sm" }, cancelText)), /* @__PURE__ */ h(AlertDialogAction, { asChild: true }, /* @__PURE__ */ h(Button, { variant: danger ? "danger" : "primary", size: "sm", onClick: onConfirm }, confirmText)))));
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/ErrorBoundary.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/ErrorBoundary.tsx
   var ErrorBoundaryClass = null;
   function getErrorBoundaryClass() {
     if (ErrorBoundaryClass) return ErrorBoundaryClass;
@@ -5645,7 +5602,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     configurable: true
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/Flex.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/Flex.tsx
   function Flex({ flexDirection, gap: gap2 = "1em", justifyContent, alignItems, flexWrap, children, style, ref, ...restProps }) {
     return /* @__PURE__ */ h(
       "div",
@@ -5666,10 +5623,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     );
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/Paragraph.css
-  registerStyle("Paragraph", "/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-info-hint {\n    display: inline-flex;\n    align-items: center;\n    color: var(--fg-secondary);\n    cursor: default;\n    flex-shrink: 0;\n}\n\n.void-info-hint svg {\n    width: 1rem;\n    height: 1rem;\n}\n\n.void-info-hint-content {\n    z-index: 1000 !important;\n}\n");
-
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/common/utils.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/turbopack/common/utils.ts
   var ApiClients = findByPropsLazy("chatApi", "modelsApi");
   var Toaster = findByPropsLazy("Toaster", "toast");
   function cn2(...inputs) {
@@ -5702,7 +5656,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
   var ClassNames = { cn: cn2, middleTruncate };
   var FileUtils = findByPropsLazy("downloadBlob");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/Text.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/Text.tsx
   var sizeClasses = {
     xs: "text-xs",
     sm: "text-sm",
@@ -5729,7 +5683,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     });
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/Paragraph.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/Paragraph.tsx
   function Paragraph({ color = "secondary", className, children, ...props }) {
     return /* @__PURE__ */ h(Text2, { as: "p", size: "xs", color, className: ClassNames.cn("text-pretty", className), ...props }, children);
   }
@@ -5737,10 +5691,10 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     return /* @__PURE__ */ h(Flex, { flexDirection: "column", gap: "0", className: ClassNames.cn("max-w-sm min-w-0", className) }, /* @__PURE__ */ h(Text2, { size: "sm", weight: "medium" }, title), description && /* @__PURE__ */ h(Paragraph, null, description));
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/SelectionUI.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/SelectionUI.css
   registerStyle("SelectionUI", '/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-sel-wrap {\n    display: none;\n    align-items: center;\n}\n\n.void-sel-wrap:has([data-state="checked"]) {\n    display: inline-flex;\n}\n\n.void-sel-checkbox {\n    border-color: var(--border-l2) !important;\n}\n\n.void-sel-action-bar {\n    display: flex;\n    flex-direction: column;\n    gap: 0.5rem;\n    padding: 0.75rem;\n}\n\n.void-sel-count {\n    font-size: 0.75rem;\n    font-weight: 600;\n    color: var(--fg-tertiary);\n}\n\n.void-sel-buttons {\n    display: flex;\n    gap: 0.75rem;\n}\n\n.void-sel-buttons > button {\n    flex: 1;\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/utils/react.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/utils/react.ts
   function findFiberKey(el) {
     for (const k4 in el) {
       if (k4.startsWith("__reactFiber$")) return k4;
@@ -5792,7 +5746,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     return [busy3, execute];
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/utils/text.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/utils/text.ts
   var CAMEL_BOUNDARY = /([a-z])([A-Z])/g;
   var WORD_SEPARATOR = /[-_]/g;
   var WORD_START = /\b\w/g;
@@ -5817,7 +5771,7 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     return quotes ? base.replaceAll('"', "&quot;") : base;
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/SelectionUI.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/SelectionUI.tsx
   var cl3 = classNameFactory("void-sel-");
   function SelectionCheckbox({ selection: selection3, id }) {
     const checked = useSelectionHas(selection3, id);
@@ -5856,8 +5810,8 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     ));
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterFiles/index.tsx
-  var logger9 = new Logger2("BetterFiles");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterFiles/index.tsx
+  var logger8 = new Logger2("BetterFiles");
   var selection = createSelectionStore();
   var assetsById = /* @__PURE__ */ new Map();
   function fileId(item) {
@@ -5876,9 +5830,9 @@ ${root2}::-webkit-scrollbar-thumb:hover {
       const asset = assetsById.get(id);
       try {
         const ok = await deleteAsset(id, asset);
-        if (ok === false) logger9.error("Failed to delete asset", id);
+        if (ok === false) logger8.error("Failed to delete asset", id);
       } catch (e3) {
-        logger9.error("Failed to delete asset", id, e3);
+        logger8.error("Failed to delete asset", id, e3);
       }
       assetsById.delete(id);
     }));
@@ -5955,11 +5909,11 @@ ${root2}::-webkit-scrollbar-thumb:hover {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterImagine/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterImagine/styles.css
   registerStyle("betterImagine", "/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-imagine-chip {\n    background: var(--surface-l1);\n}\n\n.void-imagine-chip:hover {\n    background: var(--surface-l2);\n}\n\n.void-imagine-search {\n    width: 10rem;\n    flex-shrink: 0;\n    border-radius: 9999px;\n}\n\n.void-imagine-date-select,\n.void-imagine-sort-select {\n    flex-shrink: 0;\n    border-radius: 9999px;\n    font-size: 0.875rem;\n    background: var(--surface-l1);\n    color: var(--fg-secondary);\n    border: none;\n}\n\n.void-imagine-sort-active {\n    color: var(--fg-primary);\n    background: var(--surface-l2);\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterImagine/index.tsx
-  var logger10 = new Logger2("BetterImagine");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterImagine/index.tsx
+  var logger9 = new Logger2("BetterImagine");
   var cl4 = classNameFactory("void-imagine-");
   var settings3 = definePluginSettings({
     hideDefaultPreviews: {
@@ -6199,7 +6153,7 @@ ${p3.originalPrompt ?? ""}`.toLowerCase();
         if (pending.has(video)) return;
         video.pause();
         video.currentTime = 0;
-      }).catch((e3) => logger10.warn("Failed to pause video:", e3));
+      }).catch((e3) => logger9.warn("Failed to pause video:", e3));
     } else {
       video.pause();
       video.currentTime = 0;
@@ -6207,7 +6161,7 @@ ${p3.originalPrompt ?? ""}`.toLowerCase();
   }
   var onMouseEnter = (e3) => {
     const video = e3.currentTarget.querySelector("video");
-    if (video) pending.set(video, video.play().catch((e4) => logger10.error("Failed to play video", e4)));
+    if (video) pending.set(video, video.play().catch((e4) => logger9.error("Failed to play video", e4)));
   };
   var onMouseLeave = (e3) => {
     const video = e3.currentTarget.querySelector("video");
@@ -6247,7 +6201,7 @@ ${p3.originalPrompt ?? ""}`.toLowerCase();
       await copyToClipboard(lines.join("\n"));
       Toaster.toast.success(`Copied ${pluralize(lines.length, label)} to clipboard.`);
     } catch (e3) {
-      logger10.error(`Failed to copy ${label}s`, e3);
+      logger9.error(`Failed to copy ${label}s`, e3);
       Toaster.toast.error(`Failed to copy ${label}s.`);
     }
   }
@@ -6291,7 +6245,7 @@ ${p3.originalPrompt ?? ""}`.toLowerCase();
           await state4.upscaleVideo(id, video.id);
           upscaled++;
         } catch (e3) {
-          logger10.error("Failed to upscale video:", id, video.id, e3);
+          logger9.error("Failed to upscale video:", id, video.id, e3);
         }
       }
     }
@@ -6568,7 +6522,7 @@ ${p3.originalPrompt ?? ""}`.toLowerCase();
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterLinks/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterLinks/index.tsx
   var DEFAULT_LINK = "#4a9eff";
   var DEFAULT_VISITED = "#9b59b6";
   var STYLE_NAME2 = "better-links-dynamic";
@@ -6708,7 +6662,7 @@ ${p3.originalPrompt ?? ""}`.toLowerCase();
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterModeSelect/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterModeSelect/styles.css
   registerStyle("betterModeSelect", `/*
  * Void++, a modification for grok.com
  * Copyright (c) 2026 Void++ Contributors
@@ -7305,7 +7259,7 @@ html.void-cms-picked .void-cms-ghost {
 }
 `);
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterModeSelect/attachOpen.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterModeSelect/attachOpen.ts
   var ATTACH_SEL = '[data-testid="attach-button"]';
   var MENU_SEL = '[role="menu"], [role="listbox"], [data-base-ui-popup], [data-radix-menu-content]';
   var collapsedPlusAtPointerDown = null;
@@ -7399,7 +7353,7 @@ html.void-cms-picked .void-cms-ghost {
     document.addEventListener("pointercancel", onAttachPointerCancel, opt);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterModeSelect/glyphs.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterModeSelect/glyphs.ts
   var HEAVY = "heavy";
   var CONNECTORS_MARKS = ["M12 12H19V16", "17.7236"];
   function isConnectorsGlyph(markup) {
@@ -7410,8 +7364,8 @@ html.void-cms-picked .void-cms-ghost {
     return !isConnectorsGlyph(markup);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterModeSelect/index.tsx
-  var logger11 = new Logger2("BetterModeSelect");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterModeSelect/index.tsx
+  var logger10 = new Logger2("BetterModeSelect");
   var cl5 = classNameFactory("void-cms-");
   var MODES = [
     { id: "auto", pin: "pinAuto", label: "Auto", Icon: AutoModeIcon },
@@ -7543,7 +7497,7 @@ html.void-cms-picked .void-cms-ghost {
       delete menuRec[OLD_NAME];
     }
     SettingsStore.markAsChanged();
-    logger11.info("Migrated CompactModeSelect into BetterModeSelect");
+    logger10.info("Migrated CompactModeSelect into BetterModeSelect");
   }
   var pluginName = Object.getOwnPropertyDescriptor(settings5, "pluginName");
   if (pluginName?.set && pluginName.get) {
@@ -7891,7 +7845,7 @@ html.void-cms-picked .void-cms-ghost {
       lockGhosts();
       await waitForGone();
     } catch (e3) {
-      logger11.warn("Failed to harvest mode icons:", e3);
+      logger10.warn("Failed to harvest mode icons:", e3);
     } finally {
       setPicking(false);
       harvesting = false;
@@ -8001,7 +7955,7 @@ html.void-cms-picked .void-cms-ghost {
   }
   function useStoreSlice(hook3, sel, fallback) {
     const store3 = isStoreHook(hook3) ? hook3 : null;
-    const subscribe7 = store3?.subscribe ?? (() => () => {
+    const subscribe6 = store3?.subscribe ?? (() => () => {
     });
     const get = () => {
       try {
@@ -8011,7 +7965,7 @@ html.void-cms-picked .void-cms-ghost {
         return fallback;
       }
     };
-    return React.useSyncExternalStore(subscribe7, get, () => fallback);
+    return React.useSyncExternalStore(subscribe6, get, () => fallback);
   }
   function storesReady() {
     return isStoreHook(ModesStore.useModesStore);
@@ -8098,7 +8052,7 @@ html.void-cms-picked .void-cms-ghost {
           if (typeof load2 === "function") void load2();
         }
       } catch (e3) {
-        logger11.debug("modes not ready", e3);
+        logger10.debug("modes not ready", e3);
       }
       bindModelHotkey();
       watchIncognitoMenu();
@@ -8106,7 +8060,7 @@ html.void-cms-picked .void-cms-ghost {
         offIncognitoWatch = SettingsStore2.useSettingsStore.subscribe(() => watchIncognitoMenu());
         offRouteWatch = RoutingStore.useRoutingStore.subscribe(() => watchIncognitoMenu());
       } catch (e3) {
-        logger11.debug("incognito watch failed", e3);
+        logger10.debug("incognito watch failed", e3);
       }
       attachOpenAbort?.abort();
       attachOpenAbort = new AbortController();
@@ -8238,11 +8192,11 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterNavigator/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterNavigator/styles.css
   registerStyle("betterNavigator", '.void-bn-host {\n    pointer-events: none;\n    position: fixed;\n    z-index: 60;\n}\n\n.void-bn-self {\n    top: 0;\n    right: 0.75rem;\n    display: flex;\n    flex-direction: column;\n    align-items: flex-end;\n    justify-content: center;\n    height: 100%;\n    transform: none;\n}\n\n.void-bn-native {\n    position: absolute;\n    top: 0;\n    right: 100%;\n    height: 100%;\n    pointer-events: none;\n}\n\n.void-bn-fill {\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    align-items: flex-end;\n}\n\n.void-bn-ticks {\n    display: flex;\n    flex-direction: column;\n    align-items: flex-end;\n    gap: 0;\n    flex: 0 0 auto;\n    height: auto;\n    max-height: 100%;\n    overflow: hidden;\n    pointer-events: auto;\n    scrollbar-width: none;\n}\n\n.void-bn-ticks::-webkit-scrollbar {\n    display: none;\n}\n\n.void-bn-tick {\n    box-sizing: border-box;\n    display: flex;\n    align-items: center;\n    justify-content: flex-end;\n    width: 2.5rem;\n    flex: 0 0 auto;\n    height: 0.75rem;\n    padding: 0 0.25rem;\n    border: 0;\n    background: transparent;\n    cursor: pointer;\n}\n\n.void-bn-dense .void-bn-tick {\n    height: 0.45rem;\n}\n\n.void-bn-tick::after {\n    content: "";\n    display: block;\n    height: 1px;\n    width: 0.375rem;\n    border-radius: 9999px;\n    background: hsl(from var(--fg-tertiary) h s l / 50%);\n    transition: width 0.15s ease, background-color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;\n}\n\n.void-bn-tick-asst::after {\n    width: 0.75rem;\n}\n\n.void-bn-tick.void-bn-current::after {\n    width: 1rem;\n    background: var(--fg-primary);\n    opacity: 1;\n}\n\n.void-bn-tick-live::after {\n    height: 0;\n    background: none;\n    border-radius: 0;\n    border-top: 1px dashed hsl(from var(--fg-tertiary) h s l / 50%);\n}\n\n.void-bn-tick-live.void-bn-current::after {\n    background: none;\n    border-top-color: var(--fg-primary);\n}\n\nbutton.void-bn-native-live {\n    position: relative;\n}\n\nbutton.void-bn-native-live > * {\n    opacity: 0;\n}\n\nbutton.void-bn-native-live::before {\n    content: "";\n    position: absolute;\n    left: 50%;\n    top: 50%;\n    width: 0.75rem;\n    border-top: 1px dashed hsl(from var(--fg-tertiary) h s l / 70%);\n    transform: translate(-50%, -50%);\n    pointer-events: none;\n}\n\nbutton.void-bn-native-dim > * {\n    width: 0.375rem !important;\n    max-width: 0.375rem !important;\n    background: hsl(from var(--fg-tertiary) h s l / 50%) !important;\n}\n\nbutton.void-bn-native-edge {\n    position: relative;\n}\n\nbutton.void-bn-native-edge > * {\n    opacity: 0;\n}\n\nbutton.void-bn-native-edge::before {\n    content: "";\n    position: absolute;\n    left: 50%;\n    top: 50%;\n    width: 1rem;\n    height: 1px;\n    background: var(--fg-primary);\n    transform: translate(-50%, -50%);\n    pointer-events: none;\n}\n\n.void-bn-native-dash {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    width: 100%;\n    height: 0.75rem;\n    pointer-events: none;\n}\n\n.void-bn-native-dash::before {\n    content: "";\n    width: 0.75rem;\n    border-top: 1px dashed hsl(from var(--fg-tertiary) h s l / 70%);\n}\n\n.void-bn-menu {\n    pointer-events: auto;\n    position: absolute;\n    top: 50%;\n    right: 0;\n    z-index: 50;\n    box-sizing: border-box;\n    width: min(18rem, 70vw);\n    max-height: none;\n    overflow: auto;\n    padding: 0.375rem;\n    border: 1px solid var(--border-l1);\n    border-radius: 1.25rem;\n    background: var(--surface-l1);\n    color: var(--fg-primary);\n    opacity: 0;\n    visibility: hidden;\n    transform: translate(0.5rem, -50%);\n    transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease;\n    scrollbar-width: thin;\n}\n\n.void-bn-self .void-bn-menu,\n.void-bn-fill .void-bn-menu {\n    right: calc(100% + 0.25rem);\n}\n\n.void-bn-open .void-bn-menu,\n.void-bn-rail.void-bn-open .void-bn-menu,\n.void-bn-rail:hover .void-bn-menu,\n.void-bn-rail:focus-within .void-bn-menu,\n.void-bn-host:hover .void-bn-menu,\n.void-bn-host:focus-within .void-bn-menu {\n    opacity: 1;\n    visibility: visible;\n    transform: translate(0, -50%);\n}\n\n.void-bn-meta {\n    padding: 0.25rem 0.625rem 0.375rem;\n    color: var(--fg-secondary);\n    font-size: 0.75rem;\n    line-height: 1.4;\n    letter-spacing: -0.2px;\n}\n\n.void-bn-list {\n    display: flex;\n    flex-direction: column;\n    gap: 0.125rem;\n    margin: 0;\n    padding: 0;\n    list-style: none;\n}\n\n.void-bn-item {\n    box-sizing: border-box;\n    display: flex;\n    align-items: center;\n    gap: 0.375rem;\n    width: 100%;\n    padding: 0.4rem 0.5rem;\n    border: 1px solid transparent;\n    border-radius: 0.75rem;\n    background: transparent;\n    color: var(--fg-secondary);\n    font: inherit;\n    font-size: 0.875rem;\n    line-height: 1.4;\n    letter-spacing: -0.2px;\n    text-align: start;\n    cursor: pointer;\n}\n\n.void-bn-item:hover,\n.void-bn-item:focus-visible,\n.void-bn-item.void-bn-aim {\n    background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n    color: var(--fg-primary);\n}\n\n.void-bn-item.void-bn-active {\n    background: transparent;\n    color: var(--fg-primary);\n    border-color: var(--border-l1);\n}\n\n.void-bn-item.void-bn-active:hover,\n.void-bn-item.void-bn-active:focus-visible,\n.void-bn-item.void-bn-active.void-bn-aim {\n    background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n    color: var(--fg-primary);\n    border-color: var(--border-l1);\n}\n\n.void-bn-emoji {\n    flex: none;\n    font-size: 1rem;\n    line-height: 1;\n}\n\n.void-bn-label {\n    overflow: hidden;\n    min-width: 0;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.void-bn-flash {\n    outline: 2px solid var(--fg-primary);\n    outline-offset: 4px;\n    border-radius: 0.75rem;\n}\n\nhtml.void-bn-hidetip:has(button[aria-label^="Go to response "][data-state]:not([data-state="closed"])) [data-radix-popper-content-wrapper]:is(:has([data-radix-hover-card-content]), :has([role="tooltip"])),\nhtml.void-bn-hidetip:has(:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) > button[aria-label^="Go to response "]) [data-radix-popper-content-wrapper]:is(:has([data-radix-hover-card-content]), :has([role="tooltip"])),\nhtml.void-bn-hidetip:has(button[aria-label^="Go to message "]:not(.void-bn-tick)[data-state]:not([data-state="closed"])) [data-radix-popper-content-wrapper]:is(:has([data-radix-hover-card-content]), :has([role="tooltip"])),\nhtml.void-bn-hidetip:has(:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) > button[aria-label^="Go to message "]:not(.void-bn-tick)) [data-radix-popper-content-wrapper]:is(:has([data-radix-hover-card-content]), :has([role="tooltip"])) {\n    display: none !important;\n}\n\nhtml.void-bn-fullticks button[aria-label^="Go to response "],\nhtml.void-bn-fullticks button[aria-label^="Go to message "]:not(.void-bn-tick) {\n    position: absolute !important;\n    width: 0 !important;\n    height: 0 !important;\n    margin: 0 !important;\n    padding: 0 !important;\n    overflow: hidden !important;\n    opacity: 0 !important;\n    pointer-events: none !important;\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .void-bn-menu,\n    .void-bn-tick::after {\n        transition: none;\n    }\n\n    .void-bn-flash {\n        outline: none;\n        background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n    }\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterNavigator/index.ts
-  var logger12 = new Logger2("BetterNavigator");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterNavigator/index.ts
+  var logger11 = new Logger2("BetterNavigator");
   var cl6 = classNameFactory("void-bn-");
   var MSG_SEL = "[data-testid='user-message'], [data-testid='assistant-message']";
   var ASST_SEL = "[data-testid='assistant-message']";
@@ -8564,7 +8518,7 @@ html.void-cms-picked .void-cms-ghost {
       }
       return false;
     } catch (e3) {
-      logger12.debugOnce("stream-stores", "stream stores unavailable:", e3);
+      logger11.debugOnce("stream-stores", "stream stores unavailable:", e3);
       return null;
     }
   }
@@ -8608,12 +8562,12 @@ html.void-cms-picked .void-cms-ghost {
     try {
       const page2 = ChatPageStore.useChatPageStore?.getState?.();
       if (!page2) {
-        logger12.debugOnce("chat-page", "chat page unavailable");
+        logger11.debugOnce("chat-page", "chat page unavailable");
         return "";
       }
       return page2.conversationId || page2.optimisticConversationId || "";
     } catch (e3) {
-      logger12.debugOnce("chat-page", "chat page unavailable:", e3);
+      logger11.debugOnce("chat-page", "chat page unavailable:", e3);
       return "";
     }
   }
@@ -8622,7 +8576,7 @@ html.void-cms-picked .void-cms-ghost {
     try {
       return MessageStore.useMessageStore?.getState?.()?.conversations?.[cid];
     } catch (e3) {
-      logger12.debugOnce("message-store", "message store unavailable:", e3);
+      logger11.debugOnce("message-store", "message store unavailable:", e3);
       return;
     }
   }
@@ -8728,7 +8682,7 @@ html.void-cms-picked .void-cms-ghost {
     try {
       return MessageStore.nodeToResponse?.(cid, node2) ?? node2.content;
     } catch (e3) {
-      logger12.debug("nodeToResponse failed:", e3);
+      logger11.debug("nodeToResponse failed:", e3);
       return node2.content;
     }
   }
@@ -9006,7 +8960,7 @@ html.void-cms-picked .void-cms-ghost {
       MessageStore.useMessageStore.getState().loadOlderHistory?.({ convId: cid, leafId: gw.defaultLeafId });
       return true;
     } catch (e3) {
-      logger12.debug("loadOlderHistory failed:", e3);
+      logger11.debug("loadOlderHistory failed:", e3);
       return false;
     }
   }
@@ -9908,7 +9862,7 @@ html.void-cms-picked .void-cms-ghost {
       const genKey = gen3 ? `${gen3.userId}:${gen3.assistantId}:${genNode?.status ?? ""}:${phase}` : "";
       return `${cid}|${gw.defaultLeafId ?? ""}|${genKey}|${lastKey2}|${path2.map((n2) => `${n2.id}:${n2.status}`).join(",")}`;
     } catch (e3) {
-      logger12.debugOnce("message-key", "message key failed:", e3);
+      logger11.debugOnce("message-key", "message key failed:", e3);
       return "";
     }
   }
@@ -10007,11 +9961,11 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQueue/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterQueue/styles.css
   registerStyle("betterQueue", '.void-ms-qchip {\n    display: grid;\n    flex-shrink: 0;\n    place-items: center;\n    width: 1.5rem;\n    height: 1.5rem;\n    margin-block-start: 0.125rem;\n    padding: 0;\n    border: 0;\n    border-radius: 999px;\n    background: transparent;\n    color: var(--fg-secondary);\n    cursor: pointer;\n}\n\n.void-ms-qchip:is(:hover, :focus-visible) {\n    background: var(--button-ghost-hover);\n    color: var(--fg-primary);\n}\n\n.void-ms-qchip:focus-visible {\n    outline: none;\n    box-shadow: 0 0 0 1px var(--fg-accent);\n}\n\n.void-ms-qchip svg {\n    display: block;\n    width: 0.875rem;\n    height: 0.875rem;\n}\n\n.void-ms-qmenu {\n    position: fixed;\n    z-index: 90;\n    min-width: 8.75rem;\n    padding: 0.25rem;\n    border-radius: 0.75rem;\n    background: var(--surface-l2);\n    box-shadow:\n        inset 0 0 0 1px var(--border-l2),\n        0 0.5rem 1.25rem rgb(0 0 0 / 24%);\n    color: var(--fg-primary);\n}\n\n.void-ms-qopt {\n    display: flex;\n    width: 100%;\n    align-items: center;\n    gap: 0.5rem;\n    height: 2rem;\n    padding: 0 0.5rem;\n    border: 0;\n    border-radius: 0.5rem;\n    background: transparent;\n    color: inherit;\n    font-size: 0.875rem;\n    line-height: 1;\n    cursor: pointer;\n}\n\n.void-ms-qopt:is(:hover, :focus-visible) {\n    background: var(--button-ghost-hover);\n}\n\n.void-ms-qopt[aria-selected="true"],\n.void-ms-qopt.void-ms-qopt-on {\n    background: rgb(255 255 255 / 14%);\n    color: #fff;\n}\n\n.void-ms-qopt > span:first-of-type {\n    flex: 1;\n    text-align: start;\n}\n\n.void-ms-qcheck {\n    display: grid;\n    margin-inline-start: auto;\n    place-items: center;\n    width: 0.875rem;\n    height: 0.875rem;\n    color: #fff;\n}\n\n.void-ms-qcheck svg,\n.void-ms-qopt svg {\n    display: block;\n    width: 1rem;\n    height: 1rem;\n    flex-shrink: 0;\n}\n\n.void-ms-qcheck svg {\n    width: 0.875rem;\n    height: 0.875rem;\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/utils/idb.ts
-  var logger13 = new Logger2("IDB");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/utils/idb.ts
+  var logger12 = new Logger2("IDB");
   var DB_NAME = "VoidPP";
   var LEGACY_DB_NAME = "Void";
   var STORE_NAME = "kv";
@@ -10086,11 +10040,11 @@ html.void-cms-picked .void-cms-ghost {
       legacy = await openExisting(LEGACY_DB_NAME);
       if (legacy) {
         await copyStore(legacy, db2);
-        logger13.info(`Migrated leftover IndexedDB ${LEGACY_DB_NAME} onto ${DB_NAME}; writes to ${LEGACY_DB_NAME} stopped at ${LEGACY_WRITE_STOPPED}`);
+        logger12.info(`Migrated leftover IndexedDB ${LEGACY_DB_NAME} onto ${DB_NAME}; writes to ${LEGACY_DB_NAME} stopped at ${LEGACY_WRITE_STOPPED}`);
         drop2 = true;
       }
     } catch (e3) {
-      if (false) logger13.warn(e3);
+      if (false) logger12.warn(e3);
     } finally {
       legacy?.close();
     }
@@ -10104,7 +10058,7 @@ html.void-cms-picked .void-cms-ghost {
     });
     promise.catch((e3) => {
       dbPromise = null;
-      if (false) logger13.warn(e3);
+      if (false) logger12.warn(e3);
     });
     dbPromise = promise;
     return promise;
@@ -10130,7 +10084,7 @@ html.void-cms-picked .void-cms-ghost {
     });
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQueue/sync.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterQueue/sync.ts
   var TTL_MS = 24 * 60 * 60 * 1e3;
   var MAX_ITEMS = 30;
   var PENDING_MS = 2e3;
@@ -10257,8 +10211,8 @@ html.void-cms-picked .void-cms-ghost {
     return clipText(value, QUOTE_MAX);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQueue/persist.ts
-  var logger14 = new Logger2("QueuePersist");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterQueue/persist.ts
+  var logger13 = new Logger2("QueuePersist");
   var ENQUEUE_FORCE = Symbol.for("voidpp.modeSync.enqueueIntent");
   var DB_KEY = "queue-persist:v1";
   var LOCAL_ACCOUNT = "local";
@@ -10365,7 +10319,7 @@ html.void-cms-picked .void-cms-ghost {
       if (intent2.modelMode && prevModel !== intent2.modelMode) chat.setModelMode(intent2.modelMode);
       if (intent2.activeModelId && prevActive !== intent2.activeModelId) chat.setActiveModelId(intent2.activeModelId);
     } catch (e3) {
-      logger14.debug("intent apply failed", e3);
+      logger13.debug("intent apply failed", e3);
     }
     try {
       if (intent2?.modeId) pageWindow[ENQUEUE_FORCE] = intent2;
@@ -10377,7 +10331,7 @@ html.void-cms-picked .void-cms-ghost {
         if (chat && prevModel && String(chat.modelMode || "") !== prevModel) chat.setModelMode(prevModel);
         if (chat && prevActive && String(chat.activeModelId || "") !== prevActive) chat.setActiveModelId(prevActive);
       } catch (e3) {
-        logger14.debug("intent restore failed", e3);
+        logger13.debug("intent restore failed", e3);
       }
     }
   }
@@ -10557,7 +10511,7 @@ html.void-cms-picked .void-cms-ghost {
     try {
       await idbSet(DB_KEY, doc);
     } catch (e3) {
-      logger14.debug("persist failed", e3);
+      logger13.debug("persist failed", e3);
     }
   }
   async function load() {
@@ -10566,7 +10520,7 @@ html.void-cms-picked .void-cms-ghost {
       if (raw2 && raw2.version === 1 && raw2.buckets && typeof raw2.buckets === "object") doc = raw2;
       else doc = emptyDoc();
     } catch (e3) {
-      logger14.debug("load failed", e3);
+      logger13.debug("load failed", e3);
       doc = emptyDoc();
     }
     bucketsToMemory(accountId());
@@ -10618,7 +10572,7 @@ html.void-cms-picked .void-cms-ghost {
           });
         });
       } catch (e3) {
-        logger14.debug("replay failed", e3);
+        logger13.debug("replay failed", e3);
       } finally {
         suppress = false;
       }
@@ -10683,7 +10637,7 @@ html.void-cms-picked .void-cms-ghost {
         decided.add(cid);
       }
     } catch (e3) {
-      logger14.debug("restore failed", e3);
+      logger13.debug("restore failed", e3);
       retry3 = true;
     } finally {
       replaying = false;
@@ -10876,7 +10830,7 @@ html.void-cms-picked .void-cms-ghost {
     onPersistPage();
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQueue/modeSend.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterQueue/modeSend.ts
   function modeSlug(s3) {
     return s3.replace(/^MODEL_MODE_/, "").replaceAll("_", "-").toLowerCase();
   }
@@ -10913,7 +10867,7 @@ html.void-cms-picked .void-cms-ghost {
     return !sessionModelMatches(acked, chip);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQueue/settings.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterQueue/settings.ts
   var settings7 = definePluginSettings({
     showQueueMode: {
       type: OptionType.BOOLEAN,
@@ -10932,8 +10886,8 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQueue/mode.ts
-  var logger15 = new Logger2("ModeSync");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterQueue/mode.ts
+  var logger14 = new Logger2("ModeSync");
   var CHAT_POST = /\/rest\/app-chat\/conversations/;
   var STOP_URL = /stop|abort|cancel/i;
   var MENU_SEL2 = "[role='menuitem'], [role='option'], [data-radix-collection-item]";
@@ -11170,7 +11124,7 @@ html.void-cms-picked .void-cms-ghost {
       if (stored !== settled2 && !keepBuild) chat.setModelMode(settled2);
       if (settled2 !== slug && modeSlug2(intent.modeId) === slug) setIntent(captureIntent(settled2, snapshot()));
     } catch (e3) {
-      logger15.debug("apply failed", e3);
+      logger14.debug("apply failed", e3);
     } finally {
       applying = false;
     }
@@ -11210,7 +11164,7 @@ html.void-cms-picked .void-cms-ghost {
       try {
         ModesStore.useModesStore.getState().setSelectedModeId("auto", { source: "sync" });
       } catch (e3) {
-        logger15.debug("incognito build hide failed", e3);
+        logger14.debug("incognito build hide failed", e3);
       } finally {
         applying = false;
       }
@@ -11221,7 +11175,7 @@ html.void-cms-picked .void-cms-ghost {
     userPicking = false;
     awaitingMenu = false;
     applyIntent(intent);
-    logger15.info("intent", intent.modeId);
+    logger14.info("intent", intent.modeId);
   }
   function rememberSnapshot() {
     const next = snapshot();
@@ -11230,7 +11184,7 @@ html.void-cms-picked .void-cms-ghost {
     userPicking = false;
     awaitingMenu = false;
     syncModelMode(modeSlug2(intent.modeId));
-    logger15.info("intent", intent.modeId);
+    logger14.info("intent", intent.modeId);
   }
   function syncModelMode(slug) {
     if (!slug || applying) return;
@@ -11248,7 +11202,7 @@ html.void-cms-picked .void-cms-ghost {
       }
     } catch (e3) {
       applying = false;
-      logger15.debug("model sync failed", e3);
+      logger14.debug("model sync failed", e3);
     }
   }
   var MODE_IDS = new Set(CATALOG.map((m3) => m3.id));
@@ -11292,7 +11246,7 @@ html.void-cms-picked .void-cms-ghost {
         try {
           ModesStore.useModesStore.getState().setSelectedModeId("auto", { source: "sync" });
         } catch (e3) {
-          logger15.debug("incognito build hide failed", e3);
+          logger14.debug("incognito build hide failed", e3);
         } finally {
           applying = false;
         }
@@ -11317,7 +11271,7 @@ html.void-cms-picked .void-cms-ghost {
           try {
             ModesStore.useModesStore.getState().setSelectedModeId("auto", { source: "sync" });
           } catch (e3) {
-            logger15.debug("incognito build hide failed", e3);
+            logger14.debug("incognito build hide failed", e3);
           } finally {
             applying = false;
           }
@@ -11332,7 +11286,7 @@ html.void-cms-picked .void-cms-ghost {
     try {
       ModesStore.useModesStore.getState().setSelectedModeId("build", { source: "sync" });
     } catch (e3) {
-      logger15.debug("incognito build restore failed", e3);
+      logger14.debug("incognito build restore failed", e3);
     } finally {
       applying = false;
     }
@@ -11367,7 +11321,7 @@ html.void-cms-picked .void-cms-ghost {
       wrapped2.voidPicker = true;
       store3.setState({ setSelectedModeId: wrapped2 });
     } catch (e3) {
-      logger15.debug("picker hook failed", e3);
+      logger14.debug("picker hook failed", e3);
     }
   }
   function markedBuild(cid) {
@@ -11433,7 +11387,7 @@ html.void-cms-picked .void-cms-ghost {
       try {
         modes.setSelectedModeId(slug, { source: "sync" });
       } catch (e3) {
-        logger15.debug("picker sync failed", e3);
+        logger14.debug("picker sync failed", e3);
       } finally {
         applying = false;
       }
@@ -11442,7 +11396,7 @@ html.void-cms-picked .void-cms-ghost {
     if (modeSlug2(intent.modeId) === slug && modeSlug2(intent.modelMode) === slug) return;
     const snap = snapshot();
     setIntent(captureIntent(snap.modeId || slug, snap));
-    logger15.info("intent", intent.modeId, "from send", slug);
+    logger14.info("intent", intent.modeId, "from send", slug);
   }
   var alignTimer = null;
   var alignN = 0;
@@ -11465,15 +11419,15 @@ html.void-cms-picked .void-cms-ghost {
       followModelMode();
     };
     const bind2 = (hook3, sel, label) => {
-      const subscribe7 = hook3?.subscribe;
-      if (typeof subscribe7 !== "function") {
-        logger15.debugOnce(label, "align subscribe failed", label);
+      const subscribe6 = hook3?.subscribe;
+      if (typeof subscribe6 !== "function") {
+        logger14.debugOnce(label, "align subscribe failed", label);
         return;
       }
       try {
-        alignOff.push(subscribe7(sel, onChange2));
+        alignOff.push(subscribe6(sel, onChange2));
       } catch (e3) {
-        logger15.debugOnce(label, "align subscribe failed", e3);
+        logger14.debugOnce(label, "align subscribe failed", e3);
       }
     };
     bind2(ChatPageStore.useChatPageStore, modeChatKey, "chat");
@@ -11489,7 +11443,7 @@ html.void-cms-picked .void-cms-ghost {
     const slug = modeSlug2(intent.modeId);
     const cid = currentCid3();
     if (modeSlug2(cur.modeId) === slug && (!cid || sessionAdjusted(cid) === slug) && (!intent.modelMode || modeSlug2(cur.modelMode) === slug) && (!intent.activeModelId || cur.activeModelId === intent.activeModelId)) return;
-    logger15.info("hydrate fought", cur.modeId, "->", intent.modeId);
+    logger14.info("hydrate fought", cur.modeId, "->", intent.modeId);
     applyIntent(intent);
   }
   function navKey() {
@@ -11601,7 +11555,7 @@ html.void-cms-picked .void-cms-ghost {
   function currentCid3() {
     const chat = readStoreState(ChatPageStore.useChatPageStore);
     if (!chat) {
-      logger15.debugOnce("chat-page", "ChatPageStore unavailable");
+      logger14.debugOnce("chat-page", "ChatPageStore unavailable");
       return "";
     }
     return String(chat.conversationId || chat.optimisticConversationId || "");
@@ -11652,7 +11606,7 @@ html.void-cms-picked .void-cms-ghost {
       if (diverting) {
         mapGetOrCreate(held, cid, () => []).push({ id, args: diverting, intent: { ...saved3 } });
         diverting = null;
-        logger15.info("held", id, "for", saved3.modeId);
+        logger14.info("held", id, "for", saved3.modeId);
         return true;
       }
       return false;
@@ -11719,7 +11673,7 @@ html.void-cms-picked .void-cms-ghost {
     state4.removeQueuedMessage({ convId: cid, queueItemId: turn.id });
     state4.sendMessage({ ...turn.args, text: QueueItems.queueItemText(queued2.item), parentId });
     forgetItem(turn.id);
-    logger15.info("flushed", turn.id, "as", item.modeId, "session", ackedModel.get(cid) ?? "?", busy.has(cid) ? "busy" : "idle");
+    logger14.info("flushed", turn.id, "as", item.modeId, "session", ackedModel.get(cid) ?? "?", busy.has(cid) ? "busy" : "idle");
   }
   function visibleChip() {
     try {
@@ -11820,7 +11774,7 @@ html.void-cms-picked .void-cms-ghost {
       modes.setSelectedModeId(other, { source: "user" });
       modes.setSelectedModeId(slug, { source: "user" });
     } catch (e3) {
-      logger15.debug("session align failed", e3);
+      logger14.debug("session align failed", e3);
     }
   }
   var MAX_NUDGE = 2;
@@ -11831,19 +11785,19 @@ html.void-cms-picked .void-cms-ghost {
     if (!needsSessionAlign(key === "*" ? "" : key, slug)) return Promise.resolve(true);
     const gen3 = alignGen;
     pokeSession(cid, slug, 0);
-    logger15.info("session align", key, ackedModel.get(key) ?? "?", "->", slug);
+    logger14.info("session align", key, ackedModel.get(key) ?? "?", "->", slug);
     const arm2 = (pass, pending4) => {
       if (gen3 !== alignGen) return Promise.resolve(false);
       return waitSessionAck(key, slug).then((ok) => {
         if (gen3 !== alignGen) return false;
         if (ok || sessionModelMatches(ackedModel.get(key), slug)) return true;
         if (updateInFlight(key, slug) && pending4 < MAX_PENDING) {
-          logger15.info("session update pending", key, slug);
+          logger14.info("session update pending", key, slug);
           return arm2(pass, pending4 + 1);
         }
         if (pass + 1 >= MAX_NUDGE) return false;
         pokeSession(cid, slug, pass + 1);
-        logger15.info("session align retry", key, slug);
+        logger14.info("session align retry", key, slug);
         return arm2(pass + 1, 0);
       });
     };
@@ -11887,11 +11841,11 @@ html.void-cms-picked .void-cms-ghost {
           const slug = sendSlug();
           if (needsSessionAlign(cid, slug)) {
             alignSessionToChip(cid, slug).then((ok) => {
-              if (!ok) logger15.info("session align gave up", cid || "?", "want", slug, "acked", ackedModel.get(cid) ?? "?");
+              if (!ok) logger14.info("session align gave up", cid || "?", "want", slug, "acked", ackedModel.get(cid) ?? "?");
               try {
                 orig.call(this, data);
               } catch (e3) {
-                logger15.debug("held send failed", e3);
+                logger14.debug("held send failed", e3);
               }
             });
             return;
@@ -12070,7 +12024,7 @@ html.void-cms-picked .void-cms-ghost {
       wrappedGwSend = wrapped2;
       mgr.send = wrapped2;
     } catch (e3) {
-      logger15.debug("gateway wrap failed", e3);
+      logger14.debug("gateway wrap failed", e3);
     }
   }
   function unwrapGatewaySend() {
@@ -12079,7 +12033,7 @@ html.void-cms-picked .void-cms-ghost {
     try {
       if (gwHost && origGwSend && gwHost.send === wrappedGwSend) gwHost.send = origGwSend;
     } catch (e3) {
-      logger15.debug("gateway unwrap failed", e3);
+      logger14.debug("gateway unwrap failed", e3);
     }
     origGwSend = null;
     wrappedGwSend = null;
@@ -12195,7 +12149,7 @@ html.void-cms-picked .void-cms-ghost {
     const next = rewriteJsonBody(text, live2);
     if (!next || next === text) return null;
     applyIntent(live2);
-    logger15.info("rewrite", live2.modeId, url.replace(/^https?:\/\/[^/]+/, ""));
+    logger14.info("rewrite", live2.modeId, url.replace(/^https?:\/\/[^/]+/, ""));
     return next;
   }
   function patchFetchArgs(input, init) {
@@ -12241,7 +12195,7 @@ html.void-cms-picked .void-cms-ghost {
           return origFetch.call(pageWindow, i3, n2);
         }
       } catch (e3) {
-        logger15.debug("fetch patch failed", e3);
+        logger14.debug("fetch patch failed", e3);
       }
       return origFetch.call(pageWindow, input, init);
     };
@@ -12260,7 +12214,7 @@ html.void-cms-picked .void-cms-ghost {
       try {
         xhrMeta.set(this, `${String(method).toUpperCase()} ${requestUrl(url)}`);
       } catch (e3) {
-        logger15.debug("xhr open failed", e3);
+        logger14.debug("xhr open failed", e3);
       }
       return origXhrOpen.call(this, method, url, ...rest);
     };
@@ -12344,7 +12298,7 @@ html.void-cms-picked .void-cms-ghost {
       const turn = list2.find((h5) => h5.id === id);
       if (turn) turn.intent = next;
     }
-    logger15.info("queue item", id, "->", next.modeId);
+    logger14.info("queue item", id, "->", next.modeId);
     schedulePaint();
   }
   function menuCurrent(chip, id) {
@@ -12644,7 +12598,7 @@ html.void-cms-picked .void-cms-ghost {
       try {
         ModesStore.useModesStore.getState().setSelectedModeId("auto", { source: "sync" });
       } catch (e3) {
-        logger15.debug("incognito build hide failed", e3);
+        logger14.debug("incognito build hide failed", e3);
       } finally {
         applying = false;
       }
@@ -12710,7 +12664,7 @@ html.void-cms-picked .void-cms-ghost {
       hookSocket();
       hookSelectedMode();
     } catch (e3) {
-      logger15.warn("Failed to hook send path", e3);
+      logger14.warn("Failed to hook send path", e3);
     }
     try {
       offIncognito?.();
@@ -12724,7 +12678,7 @@ html.void-cms-picked .void-cms-ghost {
         schedulePaint();
       });
     } catch (e3) {
-      logger15.debug("incognito subscribe failed", e3);
+      logger14.debug("incognito subscribe failed", e3);
     }
     if (!onImaginePage()) followModelMode();
     alignIncognitoBuild();
@@ -12826,8 +12780,8 @@ html.void-cms-picked .void-cms-ghost {
     fightHydrate();
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQueue/index.ts
-  var logger16 = new Logger2("BetterQueue");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterQueue/index.ts
+  var logger15 = new Logger2("BetterQueue");
   function dropName(list2) {
     if (!Array.isArray(list2)) return void 0;
     const next = list2.filter((n2) => typeof n2 === "string" && n2 !== "ModeSync" && n2 !== "QueuePersist");
@@ -12860,7 +12814,7 @@ html.void-cms-picked .void-cms-ghost {
       }
     }
     SettingsStore.markAsChanged();
-    logger16.info("Migrated ModeSync / QueuePersist into BetterQueue");
+    logger15.info("Migrated ModeSync / QueuePersist into BetterQueue");
   }
   var pluginName2 = Object.getOwnPropertyDescriptor(settings7, "pluginName");
   if (pluginName2?.set && pluginName2.get) {
@@ -12940,10 +12894,10 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQuotes/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterQuotes/styles.css
   registerStyle("betterQuotes", ".void-qj-hit {\n    border-radius: 0.25rem;\n    outline: 2px solid var(--fg-primary);\n    outline-offset: 2px;\n    background: hsl(from var(--fg-primary) h s l / 12%);\n}\n\n::highlight(void-qj) {\n    background-color: hsl(from var(--fg-primary) h s l / 18%);\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .void-qj-hit {\n        outline: none;\n        background: var(--button-ghost-hover);\n    }\n}\n\n.void-qs-chip {\n    position: fixed;\n    z-index: 40;\n    display: flex;\n    align-items: center;\n    gap: 0.5rem;\n    box-sizing: border-box;\n    max-width: calc(100vw - 24px);\n    min-height: 2rem;\n    margin: 0;\n    padding: 0.25rem 0.25rem 0.25rem 0.5rem;\n    border-radius: 0.75rem;\n    background: var(--surface-base, hsl(0 0% 8%));\n    color: var(--fg-secondary);\n    cursor: pointer;\n    pointer-events: auto;\n}\n\n.void-qs-mark {\n    flex: none;\n    display: block;\n    width: 0.875rem;\n    height: 0.875rem;\n    align-self: center;\n    color: inherit;\n}\n\n.void-qs-mark svg {\n    display: block;\n    width: 0.875rem;\n    height: 0.875rem;\n}\n\n.void-qs-text {\n    flex: 1;\n    min-width: 0;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    line-height: 1.25;\n}\n\n.void-qs-x {\n    display: grid;\n    flex: none;\n    place-items: center;\n    width: 1.5rem;\n    height: 1.5rem;\n    padding: 0;\n    border: 0;\n    border-radius: 999px;\n    background: transparent;\n    color: inherit;\n    cursor: pointer;\n}\n\n.void-qs-x:is(:hover, :focus-visible) {\n    background: var(--button-ghost-hover);\n    color: var(--fg-primary);\n}\n\n.void-qs-x:focus-visible {\n    outline: none;\n    box-shadow: 0 0 0 1px var(--fg-accent);\n}\n\n.void-qs-x svg {\n    display: block;\n    width: 0.875rem;\n    height: 0.875rem;\n}\n\n[data-void-qj-preview],\n[data-void-qj-preview] * {\n    cursor: pointer;\n}\n\n.void-qj-back {\n    position: absolute;\n    z-index: 30;\n    display: grid;\n    place-items: center;\n    width: 1.5rem;\n    height: 1.5rem;\n    padding: 0;\n    border: 0;\n    border-radius: 999px;\n    background: transparent;\n    color: var(--fg-secondary);\n    cursor: pointer;\n}\n\n.void-qj-back:is(:hover, :focus-visible) {\n    background: var(--button-ghost-hover);\n    color: var(--fg-primary);\n}\n\n.void-qj-back:focus-visible {\n    outline: none;\n    box-shadow: 0 0 0 1px var(--fg-accent);\n}\n\n.void-qj-mark,\n.void-qj-mark svg {\n    display: block;\n    width: 0.875rem;\n    height: 0.875rem;\n    pointer-events: none;\n}\n\n.void-qj-count {\n    position: absolute;\n    top: -0.1875rem;\n    right: -0.1875rem;\n    min-width: 0.75rem;\n    height: 0.75rem;\n    padding: 0 0.125rem;\n    border-radius: 999px;\n    background: var(--fg-primary);\n    color: var(--surface-l1);\n    font-size: 0.5625rem;\n    font-weight: 650;\n    line-height: 0.75rem;\n    text-align: center;\n    pointer-events: none;\n}\n\n.void-qj-menu {\n    position: fixed;\n    z-index: 31;\n    display: flex;\n    flex-direction: column;\n    gap: 0.125rem;\n    width: max-content;\n    max-width: 16rem;\n    padding: 0.25rem;\n    border-radius: 0.75rem;\n    background: var(--surface-l2);\n    color: var(--fg-primary);\n    box-shadow:\n        inset 0 0 0 1px var(--border-l2),\n        0 0.5rem 1.25rem rgb(0 0 0 / 24%);\n}\n\n.void-qj-item {\n    max-width: 16rem;\n    padding: 0.35rem 0.5rem;\n    border: 0;\n    border-radius: 0.5rem;\n    background: transparent;\n    color: inherit;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    text-align: start;\n    font-size: 0.75rem;\n    line-height: 1.3;\n    cursor: pointer;\n}\n\n.void-qj-item:is(:hover, :focus-visible) {\n    background: var(--button-ghost-hover);\n    color: var(--fg-primary);\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQuotes/shared.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterQuotes/shared.ts
   var QUERY = ":is(.query-bar, form[data-composer])";
   var DISMISS = /close|remove|dismiss|clear|delete|取消|关闭|删除/i;
   var KEEP = /submit|send|attach|dictat|mode|file|stop|abort|cancel|暂停|停止/i;
@@ -12983,7 +12937,7 @@ html.void-cms-picked .void-cms-ghost {
     }
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQuotes/icon.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterQuotes/icon.ts
   var MARK = "data-void-bq-glyph";
   var ORIG = "data-void-bq-orig";
   var VB = "data-void-bq-vb";
@@ -13207,8 +13161,8 @@ html.void-cms-picked .void-cms-ghost {
     clearPaint();
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQuotes/jump.ts
-  var logger17 = new Logger2("QuoteJump");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterQuotes/jump.ts
+  var logger16 = new Logger2("QuoteJump");
   var cl7 = classNameFactory("void-qj-");
   var HL = "void-qj";
   var EDITOR = ".tiptap, [contenteditable='true']";
@@ -13999,11 +13953,11 @@ html.void-cms-picked .void-cms-ghost {
     try {
       await ResponseStore.useResponseStore.getState().loadResponses?.(cid);
     } catch (e3) {
-      logger17.debug("loadResponses failed", e3);
+      logger16.debug("loadResponses failed", e3);
       try {
         await ResponseStore.useResponseStore.getState().loadMoreResponses?.(cid);
       } catch (err) {
-        logger17.debug("loadMoreResponses failed", err);
+        logger16.debug("loadMoreResponses failed", err);
       }
     }
     try {
@@ -14012,7 +13966,7 @@ html.void-cms-picked .void-cms-ghost {
         MessageStore.useMessageStore.getState().loadOlderHistory?.({ convId: cid, leafId: gw.defaultLeafId });
       }
     } catch (e3) {
-      logger17.debug("loadOlderHistory failed", e3);
+      logger16.debug("loadOlderHistory failed", e3);
     }
   }
   function resolveNeedle(origin) {
@@ -14156,7 +14110,7 @@ html.void-cms-picked .void-cms-ghost {
       el = pickMessage([], needle, skip);
     }
     if (mine !== gen || !el) {
-      if (!el) logger17.debug("no source message");
+      if (!el) logger16.debug("no source message");
       return;
     }
     await land(el, needle, mine, pinned);
@@ -14195,7 +14149,7 @@ html.void-cms-picked .void-cms-ghost {
         }
       }
     } catch (e3) {
-      logger17.debug("message nodes failed", e3);
+      logger16.debug("message nodes failed", e3);
     }
     try {
       const store3 = ResponseStore.useResponseStore.getState();
@@ -14476,7 +14430,7 @@ html.void-cms-picked .void-cms-ghost {
     const root2 = host5();
     const card = root2?.querySelector(JUMP_BTN) ?? el;
     if (!card) {
-      logger17.debug("no citing message", cite.id);
+      logger16.debug("no citing message", cite.id);
       return;
     }
     openAncestors(card, cite.quoted);
@@ -14537,7 +14491,7 @@ html.void-cms-picked .void-cms-ghost {
       e3.stopPropagation();
       void jump2(origin);
     } catch (err) {
-      logger17.debug("click", err);
+      logger16.debug("click", err);
     }
   }
   function startJump() {
@@ -14569,8 +14523,8 @@ html.void-cms-picked .void-cms-ghost {
     clearBadges();
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQuotes/sticky.ts
-  var logger18 = new Logger2("QuoteSticky");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterQuotes/sticky.ts
+  var logger17 = new Logger2("QuoteSticky");
   var cl8 = classNameFactory("void-qs-");
   var KEEP2 = 40;
   var RESTORE_GAP_MS = 80;
@@ -14799,7 +14753,7 @@ html.void-cms-picked .void-cms-ghost {
         applying2 = false;
       }
     } catch (e3) {
-      logger18.debug("clear failed", e3);
+      logger17.debug("clear failed", e3);
     }
   }
   function applyQuote(key, text, popup) {
@@ -14810,7 +14764,7 @@ html.void-cms-picked .void-cms-ghost {
       if (chat.quotedText !== text) chat.setQuotedText(text);
       if (typeof chat.setQuotePopupData === "function" && popupSig(chat.quotePopupData) !== popupSig(popup)) chat.setQuotePopupData(popup);
     } catch (e3) {
-      logger18.debug("apply failed", e3);
+      logger17.debug("apply failed", e3);
     } finally {
       applying2 = false;
     }
@@ -14919,11 +14873,11 @@ html.void-cms-picked .void-cms-ghost {
       if (!same && now2 - lastRestoreAt >= RESTORE_GAP_MS) {
         lastRestoreAt = now2;
         applyQuote(key, snap.text, popupFor(snap));
-        logger18.info("restored", key);
+        logger17.info("restored", key);
       }
       paintFallback(key, snap);
     } catch (e3) {
-      logger18.debug("restore failed", e3);
+      logger17.debug("restore failed", e3);
       paintFallback(key, snap);
     }
   }
@@ -14963,7 +14917,7 @@ html.void-cms-picked .void-cms-ghost {
       if (chat.quotedText) chat.setQuotedText("");
       if (typeof chat.setQuotePopupData === "function" && chat.quotePopupData != null) chat.setQuotePopupData(null);
     } catch (e3) {
-      logger18.debug("dismiss failed", e3);
+      logger17.debug("dismiss failed", e3);
     } finally {
       applying2 = false;
     }
@@ -15093,7 +15047,7 @@ html.void-cms-picked .void-cms-ghost {
         applying2 = false;
       }
     } catch (e3) {
-      logger18.debug("consume clear failed", e3);
+      logger17.debug("consume clear failed", e3);
     }
   }
   function isComposerSend(el) {
@@ -15413,7 +15367,7 @@ html.void-cms-picked .void-cms-ghost {
       if (typeof chat.setQuotePopupData === "function") chat.setQuotePopupData(void 0);
       window.getSelection()?.removeAllRanges();
     } catch (e3) {
-      logger18.debug("native quote", e3);
+      logger17.debug("native quote", e3);
     }
   }
   function onQuotePointerDown(e3) {
@@ -15518,8 +15472,8 @@ html.void-cms-picked .void-cms-ghost {
     toolbarLive = false;
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterQuotes/index.ts
-  var logger19 = new Logger2("BetterQuotes");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterQuotes/index.ts
+  var logger18 = new Logger2("BetterQuotes");
   var settings8 = definePluginSettings({
     jumpToPassage: {
       type: OptionType.BOOLEAN,
@@ -15561,7 +15515,7 @@ html.void-cms-picked .void-cms-ghost {
       }
     }
     SettingsStore.markAsChanged();
-    logger19.info("Migrated QuoteJump / QuoteSticky into BetterQuotes");
+    logger18.info("Migrated QuoteJump / QuoteSticky into BetterQuotes");
   }
   var pluginName3 = Object.getOwnPropertyDescriptor(settings8, "pluginName");
   if (pluginName3?.set && pluginName3.get) {
@@ -15620,10 +15574,10 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterSidebar/compactLibrary.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterSidebar/compactLibrary.css
   registerStyle("compactLibrary", '/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n/* stylelint-disable number-max-precision, property-no-deprecated, no-descending-specificity */\n\nhtml.void-sb-clib #app-sidebar {\n    position: relative;\n}\n\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])) {\n    position: fixed !important;\n    top: 12px !important;\n    left: 48px !important;\n    right: auto !important;\n    inset-inline-start: 48px !important;\n    z-index: 6;\n    box-sizing: border-box;\n    width: 32px;\n    height: 32px;\n    min-width: 32px;\n    min-height: 32px;\n    max-width: 32px;\n    padding: 0 !important;\n    margin: 0 !important;\n    justify-content: center !important;\n    gap: 0 !important;\n    overflow: hidden;\n    border-radius: 8px;\n    color: var(--grok-text-secondary, var(--fg-secondary)) !important;\n    box-shadow: none !important;\n    transition: background-color 0.12s cubic-bezier(0.2, 0, 0, 1), color 0.12s cubic-bezier(0.2, 0, 0, 1);\n}\n\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])):is(:hover, :focus-visible) {\n    background: var(--button-ghost-hover, var(--grok-bg-hover, rgb(255 255 255 / 8%))) !important;\n    color: var(--grok-text-primary, var(--fg-primary)) !important;\n}\n\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])):focus-visible {\n    box-shadow: 0 0 0 1px var(--fg-accent, color(srgb 0.0615042 0.517638 0.996113 / 80%)) !important;\n}\n\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])):active {\n    background: var(--button-ghost-active, var(--button-ghost-hover, rgb(255 255 255 / 10%))) !important;\n}\n\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])) svg {\n    width: 20px !important;\n    height: 20px !important;\n}\n\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])) [data-sidebar-item-label],\nhtml.void-sb-clib #app-sidebar :is(a[href="/library"], a[href="/library/"], button[aria-label="Library"], button:has(use[href^="#icon-"][href$="-library"])) [data-slot="sidebar-item-shortcut"] {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    padding: 0;\n    margin: -1px;\n    overflow: hidden;\n    clip: rect(0, 0, 0, 0);\n    white-space: nowrap;\n    border: 0;\n}\n\nhtml.void-sb-clib :is(\n    button[aria-label="Search"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button[aria-label="Search"],\n    button[aria-label="搜索"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button:has(use[href="#icon-xs-search"]),\n    #app-sidebar button:has(use[href="#icon-sm-search"])\n) {\n    box-sizing: border-box;\n    display: inline-flex !important;\n    align-items: center;\n    justify-content: center !important;\n    width: 32px;\n    height: 32px;\n    min-width: 32px;\n    min-height: 32px;\n    max-width: 32px;\n    padding: 0 !important;\n    margin: 0 !important;\n    gap: 0 !important;\n    overflow: hidden;\n    border-radius: 8px;\n    color: var(--grok-text-secondary, var(--fg-secondary)) !important;\n    background: transparent !important;\n    box-shadow: none !important;\n    transition: background-color 0.12s cubic-bezier(0.2, 0, 0, 1), color 0.12s cubic-bezier(0.2, 0, 0, 1);\n}\n\nhtml.void-sb-clib button[aria-label="Search"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\nhtml.void-sb-clib button[aria-label="搜索"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *) {\n    position: fixed !important;\n    top: 12px !important;\n    left: 176px !important;\n    right: auto !important;\n    z-index: 6;\n    width: 32px !important;\n    height: 32px !important;\n    min-width: 32px !important;\n    min-height: 32px !important;\n    max-width: 32px !important;\n    max-height: 32px !important;\n    overflow: hidden !important;\n}\n\nhtml.void-sb-clib #app-sidebar :is(button[aria-label="Search"], button:has(use[href="#icon-xs-search"]), button:has(use[href="#icon-sm-search"])) {\n    position: absolute;\n    top: 12px;\n    inset-inline-end: 48px;\n    z-index: 4;\n}\n\nhtml.void-sb-clib :is(\n    button[aria-label="Search"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button[aria-label="Search"],\n    button[aria-label="搜索"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button:has(use[href="#icon-xs-search"]),\n    #app-sidebar button:has(use[href="#icon-sm-search"])\n):is(:hover, :focus-visible) {\n    background: var(--button-ghost-hover, var(--grok-bg-hover, rgb(255 255 255 / 8%))) !important;\n    color: var(--grok-text-primary, var(--fg-primary)) !important;\n}\n\nhtml.void-sb-clib :is(\n    button[aria-label="Search"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button[aria-label="Search"],\n    button[aria-label="搜索"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button:has(use[href="#icon-xs-search"]),\n    #app-sidebar button:has(use[href="#icon-sm-search"])\n):focus-visible {\n    box-shadow: 0 0 0 1px var(--fg-accent, color(srgb 0.0615042 0.517638 0.996113 / 80%)) !important;\n}\n\nhtml.void-sb-clib :is(\n    button[aria-label="Search"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button[aria-label="Search"],\n    button[aria-label="搜索"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button:has(use[href="#icon-xs-search"]),\n    #app-sidebar button:has(use[href="#icon-sm-search"])\n):active {\n    background: var(--button-ghost-active, var(--button-ghost-hover, rgb(255 255 255 / 10%))) !important;\n}\n\nhtml.void-sb-clib :is(\n    button[aria-label="Search"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button[aria-label="Search"],\n    button[aria-label="搜索"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button:has(use[href="#icon-xs-search"]),\n    #app-sidebar button:has(use[href="#icon-sm-search"])\n) svg {\n    width: 20px !important;\n    height: 20px !important;\n}\n\nhtml.void-sb-clib :is(\n    button[aria-label="Search"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button[aria-label="Search"],\n    button[aria-label="搜索"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\n    #app-sidebar button:has(use[href="#icon-xs-search"]),\n    #app-sidebar button:has(use[href="#icon-sm-search"])\n) :is([data-sidebar-item-label], [data-slot="sidebar-item-shortcut"]) {\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    padding: 0;\n    margin: -1px;\n    overflow: hidden;\n    clip: rect(0, 0, 0, 0);\n    white-space: nowrap;\n    border: 0;\n}\n\nhtml.void-sb-clib.void-sb-cnc button[aria-label="Search"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *),\nhtml.void-sb-clib.void-sb-cnc button[aria-label="搜索"]:not(#app-sidebar *, form[data-composer] *, [role="dialog"] *, [role="menu"] *, main *) {\n    left: 176px !important;\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterSidebar/compactNewChat.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterSidebar/compactNewChat.css
   registerStyle("compactNewChat", `/*
  * Void++, a modification for grok.com
  * Copyright (c) 2026 Void++ Contributors
@@ -15709,13 +15663,13 @@ html.void-cms-picked .void-cms-ghost {
 }
 `);
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterSidebar/headerHover.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterSidebar/headerHover.css
   registerStyle("headerHover", '/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n/* stylelint-disable no-descending-specificity */\n\n@media (width >= 48rem) {\n    [data-sidebar="sidebar"] [data-void-bots-plus],\n    [data-sidebar="sidebar"] .void-bots-plus,\n    [data-sidebar="sidebar"] button[aria-label="New bot"],\n    [data-sidebar="sidebar"] [data-void-chats-plus],\n    [data-sidebar="sidebar"] .void-chats-plus,\n    [data-sidebar="sidebar"] button[aria-label="New project"],\n    [data-sidebar="sidebar"] button[aria-label="Projects options"],\n    [data-sidebar="sidebar"] button[aria-label="Add project"],\n    [data-sidebar="sidebar"] button[aria-label="All projects"],\n    [data-sidebar="sidebar"] [data-sidebar="group"] > :first-child:has([aria-expanded]) :is(button, [role="button"]):not([aria-expanded]),\n    #app-sidebar div:has(> button[aria-expanded]) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="New project"],\n        button[aria-label="Projects options"],\n        button[aria-label="Add project"],\n        button[aria-label="All projects"],\n        button[aria-label="Chats options"],\n        button[aria-label="New chat"]\n    ) {\n        opacity: 0 !important;\n        transition: opacity 0.15s ease;\n    }\n\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) [data-void-bots-plus],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) .void-bots-plus,\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="New bot"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) [data-void-chats-plus],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) .void-chats-plus,\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="New project"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="Projects options"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="Add project"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:is(:hover, :focus-within) button[aria-label="All projects"],\n    [data-sidebar="sidebar"] [data-sidebar="group"]:has(> :first-child [aria-expanded]):is(:hover, :focus-within) > :first-child :is(button, [role="button"]):not([aria-expanded]),\n    [data-sidebar="sidebar"] :has(> :is([data-void-bots-plus], [data-void-chats-plus], .void-bots-plus, .void-chats-plus)):is(:hover, :focus-within) > :is([data-void-bots-plus], [data-void-chats-plus], .void-bots-plus, .void-chats-plus),\n    [data-sidebar="sidebar"] [data-void-bots-plus]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] .void-bots-plus:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="New bot"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] [data-void-chats-plus]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] .void-chats-plus:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="New project"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="Projects options"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="Add project"]:is(:hover, :focus-visible, [data-state="open"]),\n    [data-sidebar="sidebar"] button[aria-label="All projects"]:is(:hover, :focus-visible, [data-state="open"]),\n    #app-sidebar div:has(> button[aria-expanded]):is(:hover, :focus-within) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="New project"],\n        button[aria-label="Projects options"],\n        button[aria-label="Add project"],\n        button[aria-label="All projects"],\n        button[aria-label="Chats options"],\n        button[aria-label="New chat"]\n    ),\n    #app-sidebar div:has(> button[aria-expanded]) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="New project"],\n        button[aria-label="Projects options"],\n        button[aria-label="Add project"],\n        button[aria-label="All projects"],\n        button[aria-label="Chats options"],\n        button[aria-label="New chat"]\n    ):is(:hover, :focus-visible, [data-state="open"]) {\n        opacity: 1 !important;\n    }\n}\n\n@media (width >= 48rem) and (prefers-reduced-motion: reduce) {\n    [data-sidebar="sidebar"] [data-void-bots-plus],\n    [data-sidebar="sidebar"] .void-bots-plus,\n    [data-sidebar="sidebar"] button[aria-label="New bot"],\n    [data-sidebar="sidebar"] [data-void-chats-plus],\n    [data-sidebar="sidebar"] .void-chats-plus,\n    [data-sidebar="sidebar"] button[aria-label="New project"],\n    [data-sidebar="sidebar"] button[aria-label="Projects options"],\n    [data-sidebar="sidebar"] button[aria-label="Add project"],\n    [data-sidebar="sidebar"] button[aria-label="All projects"],\n    [data-sidebar="sidebar"] [data-sidebar="group"] > :first-child:has([aria-expanded]) :is(button, [role="button"]):not([aria-expanded]),\n    #app-sidebar div:has(> button[aria-expanded]) > button[aria-expanded] + span :is(\n        button[aria-label="New bot"],\n        button[aria-label="Group by section"],\n        button[aria-label="New project"],\n        button[aria-label="Projects options"],\n        button[aria-label="Add project"],\n        button[aria-label="All projects"],\n        button[aria-label="Chats options"],\n        button[aria-label="New chat"]\n    ) {\n        transition: none;\n    }\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterSidebar/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterSidebar/styles.css
   registerStyle("betterSidebar", '.group.peer [data-sidebar="sidebar"] + div,\n.group.peer [data-sidebar="content"] > .grow {\n    cursor: default !important;\n}\n\n.group.peer [data-sidebar="sidebar"] + div::after {\n    background-color: transparent !important;\n}\n\n.void-sidebar-card {\n    display: flex;\n    align-items: center;\n    gap: 0.5rem;\n    padding: 0.375rem;\n    border-radius: 0.5rem;\n    cursor: pointer;\n    transition: background-color 0.15s ease;\n    min-width: 0;\n    flex: 1;\n}\n\n.void-sidebar-card:hover {\n    background-color: var(--surface-l2);\n}\n\n.void-sidebar-card button[data-state] {\n    pointer-events: none;\n    background-color: transparent !important;\n    outline: none !important;\n    box-shadow: none !important;\n}\n\n.void-sidebar-info {\n    min-width: 0;\n    overflow: hidden;\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .void-sidebar-card { transition: none; }\n}\n\n.void-sidebar-name,\n.void-sidebar-plan {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    user-select: none;\n}\n\n/* stylelint-disable-next-line selector-class-pattern */\n.group\\/sidebar-menu-item:hover .void-sel-wrap {\n    display: inline-flex;\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/common/plan.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/turbopack/common/plan.ts
   var PLAN_NAMES = {
     SUBSCRIPTION_TIER_X_BASIC: "X Basic",
     SUBSCRIPTION_TIER_X_PREMIUM: "X Premium",
@@ -15744,7 +15698,7 @@ html.void-cms-picked .void-cms-ghost {
     return (bestSubscription ? PLAN_NAMES[bestSubscription] : void 0) ?? (xSubscriptionType ? X_SUB_NAMES[xSubscriptionType] : void 0) ?? "Free";
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/turbopack/common/subscriptions.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/turbopack/common/subscriptions.ts
   var COMMERCE_BILLING = "BILLING_SYSTEM_COMMERCE";
   var SubscriptionsApi = findByPropsLazy("useSubscriptions", "getSubscriptionTierName");
   var QueryClientApi = findByPropsLazy("getQueryClient");
@@ -15790,8 +15744,8 @@ html.void-cms-picked .void-cms-ghost {
     return !!tier && tier !== "SUBSCRIPTION_TIER_INVALID";
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/betterSidebar/index.tsx
-  var logger20 = new Logger2("BetterSidebar");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/betterSidebar/index.tsx
+  var logger19 = new Logger2("BetterSidebar");
   var cl9 = classNameFactory("void-sidebar-");
   var settings9 = definePluginSettings({
     clickToToggle: {
@@ -15888,7 +15842,7 @@ html.void-cms-picked .void-cms-ghost {
         bots.setState({ rosterLoaded: false });
       }
     } catch (e3) {
-      logger20.warn("Roster gate", e3);
+      logger19.warn("Roster gate", e3);
     }
   }
   function applyHeaderHover() {
@@ -16181,7 +16135,7 @@ html.void-cms-picked .void-cms-ghost {
     }
     const { fetchSoftDeleteConversation } = ConversationStore.useConversationStore.getState();
     await Promise.allSettled(ids.map(
-      (id) => fetchSoftDeleteConversation(id).catch((e3) => logger20.error("Failed to delete", id, e3))
+      (id) => fetchSoftDeleteConversation(id).catch((e3) => logger19.error("Failed to delete", id, e3))
     ));
   }
   function SelectCheckbox({ id, route }) {
@@ -16482,7 +16436,7 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/chatStateFavicons/detect.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/chatStateFavicons/detect.ts
   var EDITOR_SEL = '.tiptap.ProseMirror[contenteditable="true"]';
   var STOP_SELECTORS = [
     'button[aria-label="Stop model response"]',
@@ -16613,7 +16567,7 @@ html.void-cms-picked .void-cms-ghost {
     return token ? `${base}|${token}` : `${base}|draft`;
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/chatStateFavicons/icons.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/chatStateFavicons/icons.ts
   var ICON_STYLES = ["original", "badge", "dot", "hole", "bg"];
   var DEFAULT_STYLE = "hole";
   var STYLE_OPTIONS = [
@@ -16724,18 +16678,18 @@ html.void-cms-picked .void-cms-ghost {
     };
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/chatStateFavicons/index.ts
-  var logger21 = new Logger2("ChatStateFavicons");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/chatStateFavicons/index.ts
+  var logger20 = new Logger2("ChatStateFavicons");
   function hookState(hook3, miss) {
     const get = hook3?.getState;
     if (typeof get !== "function") {
-      logger21.debugOnce(miss, miss);
+      logger20.debugOnce(miss, miss);
       return;
     }
     try {
       return get.call(hook3);
     } catch (e3) {
-      logger21.debugOnce(miss, miss, e3);
+      logger20.debugOnce(miss, miss, e3);
       return;
     }
   }
@@ -16861,7 +16815,7 @@ html.void-cms-picked .void-cms-ghost {
       }
       return false;
     } catch (e3) {
-      logger21.debug("interrupt DOM unavailable:", e3);
+      logger20.debug("interrupt DOM unavailable:", e3);
       return false;
     }
   }
@@ -17163,11 +17117,11 @@ html.void-cms-picked .void-cms-ghost {
         });
       }
     } catch (e3) {
-      logger21.debug("RoutingStore subscribe failed:", e3);
+      logger20.debug("RoutingStore subscribe failed:", e3);
       try {
         unsubRoute = RoutingStore.useRoutingStore.subscribe(() => scheduleEvaluate());
       } catch (err) {
-        logger21.debug("RoutingStore full subscribe failed:", err);
+        logger20.debug("RoutingStore full subscribe failed:", err);
       }
     }
     try {
@@ -17183,7 +17137,7 @@ html.void-cms-picked .void-cms-ghost {
         });
       }
     } catch (e3) {
-      logger21.debug("ChatPageStore subscribe failed:", e3);
+      logger20.debug("ChatPageStore subscribe failed:", e3);
     }
     try {
       const responseStore = ResponseStore.useResponseStore;
@@ -17194,7 +17148,7 @@ html.void-cms-picked .void-cms-ghost {
         });
       }
     } catch (e3) {
-      logger21.debug("ResponseStore subscribe failed:", e3);
+      logger20.debug("ResponseStore subscribe failed:", e3);
     }
   }
   function restoreOfficial() {
@@ -17269,7 +17223,7 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/cleaner/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/cleaner/index.ts
   var settings11 = definePluginSettings({
     hideUpgradePlan: {
       type: OptionType.BOOLEAN,
@@ -17463,28 +17417,17 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/cloneChats/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/cloneChats/styles.css
   registerStyle("cloneChats", ".void-clone-icon {\n    width: var(--grok-icon-size, 16px);\n    height: var(--grok-icon-size, 16px);\n    color: var(--fg-secondary, var(--grok-text-secondary));\n    flex-shrink: 0;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/api/ContextMenus.tsx
-  var menuPrimitivesContext = null;
-  function getMenuPrimitivesContext() {
-    return menuPrimitivesContext ??= React.createContext(null);
-  }
-  function makeMenuPrimitive(key, fallback) {
-    return (props) => {
-      const ctx = React.useContext(getMenuPrimitivesContext());
-      const C4 = ctx?.[key] ?? fallback;
-      return /* @__PURE__ */ h(C4, { ...props });
-    };
-  }
-  var MenuItem = makeMenuPrimitive("Item", DropdownMenuItem);
-  var MenuSub = makeMenuPrimitive("Sub", DropdownMenuSub);
-  var MenuSubTrigger = makeMenuPrimitive("SubTrigger", DropdownMenuSubTrigger);
-  var MenuSubContent = makeMenuPrimitive("SubContent", DropdownMenuSubContent);
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/shims/api/ContextMenus.ts
+  var MenuItem = DropdownMenuItem;
+  var MenuSub = DropdownMenuSub;
+  var MenuSubTrigger = DropdownMenuSubTrigger;
+  var MenuSubContent = DropdownMenuSubContent;
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/cloneChats/index.tsx
-  var logger22 = new Logger2("CloneChats");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/cloneChats/index.tsx
+  var logger21 = new Logger2("CloneChats");
   async function cloneChat(conversationId3) {
     const lastResponseId = ResponseStore.useResponseStore.getState().nodesByConversationId[conversationId3]?.at(-1)?.responseId;
     if (!lastResponseId) throw new Error("No responses found in conversation.");
@@ -17505,7 +17448,7 @@ html.void-cms-picked .void-cms-ghost {
   }
   function CloneItem({ conversationId: conversationId3 }) {
     const streaming = useIsStreaming(conversationId3);
-    return /* @__PURE__ */ h(MenuItem, { onSelect: () => cloneChat(conversationId3).catch((e3) => logger22.error("Failed to clone chat:", e3)), disabled: streaming }, /* @__PURE__ */ h(MenuGlyphIcon, { icon: CopyIcon, className: "void-clone-icon" }), "Clone");
+    return /* @__PURE__ */ h(MenuItem, { onSelect: () => cloneChat(conversationId3).catch((e3) => logger21.error("Failed to clone chat:", e3)), disabled: streaming }, /* @__PURE__ */ h(MenuGlyphIcon, { icon: CopyIcon, className: "void-clone-icon" }), "Clone");
   }
   var cloneChats_default = definePlugin({
     name: "CloneChats",
@@ -17521,7 +17464,7 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/collapseThoughts/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/collapseThoughts/index.ts
   var settings12 = definePluginSettings({
     collapseSingle: {
       type: OptionType.BOOLEAN,
@@ -17557,11 +17500,11 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/completeToast/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/completeToast/styles.css
   registerStyle("completeToast", ".void-ct-host {\n    contain: layout style;\n    position: fixed;\n    top: 3.5rem;\n    right: 1rem;\n    z-index: 80;\n    width: min(22rem, calc(100vw - 1.5rem));\n}\n\n.void-ct-card {\n    display: flex;\n    align-items: stretch;\n    overflow: hidden;\n    border: 1px solid var(--border-l2);\n    border-radius: 0.75rem;\n    background: var(--surface-l1);\n    animation: void-ct-in 0.18s ease;\n}\n\n.void-ct-card:is(:hover, :focus-within) {\n    background: var(--surface-l2);\n}\n\n.void-ct-main {\n    display: flex;\n    flex: 1;\n    min-width: 0;\n    align-items: center;\n    gap: 0.75rem;\n    padding: 0.75rem 0.25rem 0.75rem 0.85rem;\n    border: none;\n    background: none;\n    color: inherit;\n    text-align: start;\n    cursor: pointer;\n}\n\n.void-ct-icon {\n    flex: none;\n    display: flex;\n    color: var(--fg-primary);\n}\n\n.void-ct-body {\n    display: flex;\n    flex: 1;\n    min-width: 0;\n    flex-direction: column;\n    gap: 0.125rem;\n}\n\n.void-ct-title,\n.void-ct-preview {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.void-ct-title {\n    color: var(--fg-primary);\n    font-size: 0.875rem;\n    font-weight: 600;\n    line-height: 1.3;\n}\n\n.void-ct-preview {\n    color: var(--fg-secondary);\n    font-size: 0.75rem;\n    line-height: 1.35;\n}\n\n.void-ct-x {\n    flex: none;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    width: 2rem;\n    margin: 0.35rem 0.35rem 0.35rem 0;\n    border: none;\n    border-radius: 0.5rem;\n    background: none;\n    color: var(--fg-secondary);\n    cursor: pointer;\n    opacity: 0.7;\n}\n\n.void-ct-x:hover {\n    background: var(--button-ghost-hover);\n    color: var(--fg-primary);\n    opacity: 1;\n}\n\n.void-ct-main:focus-visible,\n.void-ct-x:focus-visible {\n    outline: none;\n    box-shadow: inset 0 0 0 2px var(--fg-primary);\n}\n\n@keyframes void-ct-in {\n    from {\n        opacity: 0;\n        transform: translateY(-0.4rem);\n    }\n\n    to {\n        opacity: 1;\n        transform: translateY(0);\n    }\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .void-ct-card {\n        animation: none;\n    }\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/completeToast/index.ts
-  var logger23 = new Logger2("CompleteToast");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/completeToast/index.ts
+  var logger22 = new Logger2("CompleteToast");
   var cl10 = classNameFactory("void-ct-");
   var HOST = "void-ct-host";
   var NS = "http://www.w3.org/2000/svg";
@@ -17641,20 +17584,20 @@ html.void-cms-picked .void-cms-ghost {
   function chatPage() {
     try {
       const page2 = readStoreState(ChatPageStore.useChatPageStore);
-      if (!page2) logger23.debugOnce("chat-page", "ChatPageStore unavailable");
+      if (!page2) logger22.debugOnce("chat-page", "ChatPageStore unavailable");
       return page2;
     } catch {
-      logger23.debugOnce("chat-page", "ChatPageStore unavailable");
+      logger22.debugOnce("chat-page", "ChatPageStore unavailable");
       return;
     }
   }
   function responseState() {
     try {
       const state4 = readStoreState(ResponseStore.useResponseStore);
-      if (!state4) logger23.debugOnce("response", "ResponseStore unavailable");
+      if (!state4) logger22.debugOnce("response", "ResponseStore unavailable");
       return state4;
     } catch {
-      logger23.debugOnce("response", "ResponseStore unavailable");
+      logger22.debugOnce("response", "ResponseStore unavailable");
       return;
     }
   }
@@ -17698,7 +17641,7 @@ html.void-cms-picked .void-cms-ghost {
       add(route.conversationId);
       add(route.chat);
     } catch (e3) {
-      logger23.debug("route ids unavailable:", e3);
+      logger22.debug("route ids unavailable:", e3);
     }
     try {
       const url = new URL(location.href);
@@ -17706,7 +17649,7 @@ html.void-cms-picked .void-cms-ghost {
       add(url.searchParams.get("conversationId"));
       add(url.pathname.match(/^\/(?:c|chat)\/([^/?#]+)/i)?.[1]);
     } catch (e3) {
-      logger23.debug("url ids unavailable:", e3);
+      logger22.debug("url ids unavailable:", e3);
     }
     return ids;
   }
@@ -17763,7 +17706,7 @@ html.void-cms-picked .void-cms-ghost {
     try {
       return MessageStore.useMessageStore.getState().conversations?.[cid];
     } catch (e3) {
-      logger23.debug("MessageStore unavailable:", e3);
+      logger22.debug("MessageStore unavailable:", e3);
       return;
     }
   }
@@ -17803,7 +17746,7 @@ html.void-cms-picked .void-cms-ghost {
         if (gw.activeGeneration?.assistantId === responseId || gw.activeGeneration?.responseId === responseId) return id;
       }
     } catch (e3) {
-      logger23.debug("gateway cid lookup failed:", e3);
+      logger22.debug("gateway cid lookup failed:", e3);
     }
     try {
       const { byConversationId } = responseState() ?? {};
@@ -17811,7 +17754,7 @@ html.void-cms-picked .void-cms-ghost {
         if (list2?.some((r3) => r3.responseId === responseId)) return id;
       }
     } catch (e3) {
-      logger23.debug("response cid lookup failed:", e3);
+      logger22.debug("response cid lookup failed:", e3);
     }
     return "";
   }
@@ -17820,7 +17763,7 @@ html.void-cms-picked .void-cms-ghost {
       const { byId, byIdWithWorkspaces } = ConversationStore.useConversationStore.getState();
       return byId[cid] ?? byIdWithWorkspaces[cid];
     } catch (e3) {
-      logger23.debug("conversation lookup failed:", e3);
+      logger22.debug("conversation lookup failed:", e3);
       return;
     }
   }
@@ -17833,7 +17776,7 @@ html.void-cms-picked .void-cms-ghost {
       const conv = byId[cid] ?? byIdWithWorkspaces[cid];
       return asWorkspaceId(conv?.workspaceId) || asWorkspaceId(conv?.workspaces);
     } catch (e3) {
-      logger23.debug("workspace lookup failed:", e3);
+      logger22.debug("workspace lookup failed:", e3);
       return "";
     }
   }
@@ -17894,7 +17837,7 @@ html.void-cms-picked .void-cms-ghost {
       if (!id) chat.setOptimisticConversationId(void 0);
       chat.setProjectId(ws || void 0);
     } catch (e3) {
-      logger23.debug("ChatPageStore update failed:", e3);
+      logger22.debug("ChatPageStore update failed:", e3);
     }
   }
   function navigateTo(id) {
@@ -17908,11 +17851,11 @@ html.void-cms-picked .void-cms-ghost {
       routing.push(dest);
       applyChatPage(cid, ws);
     } catch (e3) {
-      logger23.error("Failed to navigate:", e3);
+      logger22.error("Failed to navigate:", e3);
       try {
         location.assign(hrefFor(cid, ws));
       } catch (navErr) {
-        logger23.error("Fallback navigation failed:", navErr);
+        logger22.error("Fallback navigation failed:", navErr);
       }
     }
   }
@@ -18085,11 +18028,11 @@ html.void-cms-picked .void-cms-ghost {
       const dest = id ? { page: "imagine-post", postId: id, teamId: routing.route.teamId ?? null } : { page: "imagine", teamId: routing.route.teamId ?? null };
       routing.push(dest);
     } catch (e3) {
-      logger23.error("Failed to navigate to Imagine:", e3);
+      logger22.error("Failed to navigate to Imagine:", e3);
       try {
         location.assign(id ? `/imagine/post/${encodeURIComponent(id)}` : "/imagine");
       } catch (navErr) {
-        logger23.error("Fallback Imagine navigation failed:", navErr);
+        logger22.error("Fallback Imagine navigation failed:", navErr);
       }
     }
   }
@@ -18129,7 +18072,7 @@ html.void-cms-picked .void-cms-ghost {
     try {
       item = MediaStore.useMediaStore.getState().byId[id];
     } catch (e3) {
-      logger23.debug("Imagine item unavailable:", e3);
+      logger22.debug("Imagine item unavailable:", e3);
       return;
     }
     if (!item) return;
@@ -18227,7 +18170,7 @@ html.void-cms-picked .void-cms-ghost {
         if (isLiveCid(id)) ids.add(id);
       }
     } catch (e3) {
-      logger23.debug("gateway live scan failed:", e3);
+      logger22.debug("gateway live scan failed:", e3);
     }
     const liveByConv = responseState()?.byConversationId;
     if (liveByConv) {
@@ -18256,7 +18199,7 @@ html.void-cms-picked .void-cms-ghost {
         watched.add(id);
       }
     } catch (e3) {
-      logger23.debug("seed gateway failed:", e3);
+      logger22.debug("seed gateway failed:", e3);
     }
   }
   function finishClosed() {
@@ -18429,7 +18372,7 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/composerOpacity/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/composerOpacity/index.ts
   var STYLE_NAME3 = "composerOpacity";
   var SHELL = ".query-bar:not(form[data-composer] .query-bar)";
   var FRAME = "form:not([data-composer]):has(.query-bar),form:not([data-composer]):has(.query-bar)>:first-child";
@@ -18479,8 +18422,8 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/connectorsFlyout/index.tsx
-  var logger24 = new Logger2("ConnectorsFlyout");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/connectorsFlyout/index.tsx
+  var logger23 = new Logger2("ConnectorsFlyout");
   var settings15 = definePluginSettings({});
   var NEW_NAME2 = "ConnectorsFlyout";
   var OLD_NAMES = ["AvatarPluginsFlyout", "BetterAvatarPlugins", "NoSidebarPlugins"];
@@ -18545,7 +18488,7 @@ html.void-cms-picked .void-cms-ghost {
     }
     if (!moved) return;
     SettingsStore.markAsChanged();
-    logger24.info("Migrated AvatarPluginsFlyout, BetterAvatarPlugins, and NoSidebarPlugins into ConnectorsFlyout");
+    logger23.info("Migrated AvatarPluginsFlyout, BetterAvatarPlugins, and NoSidebarPlugins into ConnectorsFlyout");
   }
   var pluginName4 = Object.getOwnPropertyDescriptor(settings15, "pluginName");
   if (pluginName4?.set && pluginName4.get) {
@@ -18780,7 +18723,7 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/consoleJanitor/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/consoleJanitor/index.ts
   var warnNoop = { match: /console\.warn\(\i\)/, replace: "void 0" };
   var consoleJanitor_default = definePlugin({
     name: "ConsoleJanitor",
@@ -18797,13 +18740,13 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/customGreeting/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/customGreeting/styles.css
   registerStyle("customGreeting", '.void-ph-root {\n    contain: layout;\n}\n\n.void-ph-tabrow {\n    display: flex;\n    align-items: center;\n    gap: 0.5rem;\n}\n\n.void-ph-tabs {\n    flex: 1;\n    min-width: 0;\n    display: flex;\n    gap: 0.25rem;\n    padding: 0.25rem;\n    border: 1px solid var(--border-l2);\n    border-radius: 0.75rem;\n    background: var(--surface-l2);\n}\n\n.void-ph-tab {\n    flex: 1;\n    appearance: none;\n    border: 0;\n    background: transparent;\n    color: var(--fg-secondary);\n    font: inherit;\n    font-size: 0.875rem;\n    font-weight: 500;\n    line-height: 1.25rem;\n    padding: 0.375rem 0.75rem;\n    border-radius: 0.5rem;\n    cursor: pointer;\n}\n\n.void-ph-tab-active {\n    background: var(--surface-l1);\n    color: var(--fg-primary);\n    box-shadow: inset 0 0 0 1px var(--border-l2);\n}\n\n.void-ph-tab:focus-visible {\n    outline: none;\n    box-shadow: inset 0 0 0 2px var(--fg-primary);\n}\n\n.void-ph-hint-pop {\n    z-index: 1000 !important;\n    max-width: min(20rem, calc(100vw - 2rem));\n}\n\n.void-ph-textarea-wrap {\n    border: 1px solid var(--border-l2);\n    border-radius: 0.75rem;\n    background: var(--surface-l2);\n}\n\n.void-ph-textarea-wrap:focus-within {\n    border-color: var(--fg-primary);\n    box-shadow: inset 0 0 0 1px var(--fg-primary);\n}\n\n.void-ph-textarea {\n    width: 100%;\n    min-height: 7.5rem;\n    padding: 0.75rem;\n    background: transparent;\n    border: none;\n    border-radius: 0.75rem;\n    color: var(--fg-primary);\n    font-size: 0.875rem;\n    resize: vertical;\n}\n\n.void-ph-textarea:focus,\n.void-ph-textarea:focus-visible {\n    outline: none;\n    box-shadow: none;\n}\n\nform[data-composer]:not(#void-ph-x):focus-within .tiptap::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p.is-empty::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p.is-editor-empty::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p.is-editor-empty:first-child::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p.is-empty:only-child::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p[data-placeholder]::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p::before,\nform[data-composer]:not(#void-ph-x):focus-within [data-composer-field] p.is-empty::before,\nform[data-composer]:not(#void-ph-x):focus-within [data-composer-field] p.is-editor-empty::before,\nform[data-composer]:not(#void-ph-x):focus-within [data-composer-field] p[data-placeholder]::before,\nform[data-composer]:not(#void-ph-x):focus-within [data-composer-field] p::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p.is-empty::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p.is-editor-empty::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p.is-editor-empty:first-child::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p.is-empty:only-child::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p[data-placeholder]::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p::before,\n.query-bar:not(#void-ph-x):focus-within [data-composer-field] p.is-empty::before,\n.query-bar:not(#void-ph-x):focus-within [data-composer-field] p.is-editor-empty::before,\n.query-bar:not(#void-ph-x):focus-within [data-composer-field] p[data-placeholder]::before,\n.query-bar:not(#void-ph-x):focus-within [data-composer-field] p::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x)::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p.is-empty::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p.is-editor-empty::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p.is-editor-empty:first-child::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p.is-empty:only-child::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p[data-placeholder]::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p::before,\nform[data-composer]:not(#void-ph-x) .ProseMirror-focused p::before,\n.query-bar:not(#void-ph-x) .ProseMirror-focused p::before {\n    content: none !important;\n    visibility: hidden !important;\n    color: transparent !important;\n}\n\nform[data-composer]:not(#void-ph-x):focus-within div.absolute.inset-0.pointer-events-none[aria-hidden="true"],\n.query-bar:not(#void-ph-x):focus-within div.absolute.inset-0.pointer-events-none[aria-hidden="true"] {\n    visibility: hidden !important;\n    opacity: 0 !important;\n}\n\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap p::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap p.is-empty::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap p.is-editor-empty::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap p[data-placeholder]::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] [data-composer-field] p::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap p::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap p.is-empty::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap p.is-editor-empty::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap p[data-placeholder]::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar [data-composer-field] p::before,\nform[data-composer]:not(#void-ph-x) .tiptap:focus::before,\nform[data-composer]:not(#void-ph-x) .tiptap:focus p::before,\nform[data-composer]:not(#void-ph-x) .ProseMirror:focus p::before,\nform[data-composer]:not(#void-ph-x) [contenteditable="true"]:focus p::before,\n.query-bar:not(#void-ph-x) .tiptap:focus::before,\n.query-bar:not(#void-ph-x) .tiptap:focus p::before,\n.query-bar:not(#void-ph-x) .ProseMirror:focus p::before,\n.query-bar:not(#void-ph-x) [contenteditable="true"]:focus p::before {\n    content: none !important;\n    visibility: hidden !important;\n    color: transparent !important;\n}\n\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] div.absolute.inset-0.pointer-events-none[aria-hidden="true"],\nhtml.void-ph-hide:not(#void-ph-x) .query-bar div.absolute.inset-0.pointer-events-none[aria-hidden="true"] {\n    visibility: hidden !important;\n    opacity: 0 !important;\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/customGreeting/placeholderFocus.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/customGreeting/placeholderFocus.css
   registerStyle("placeholderFocus", 'form[data-composer]:not(#void-ph-x):focus-within .tiptap::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p.is-empty::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p.is-editor-empty::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p.is-editor-empty:first-child::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p.is-empty:only-child::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p[data-placeholder]::before,\nform[data-composer]:not(#void-ph-x):focus-within .tiptap p::before,\nform[data-composer]:not(#void-ph-x):focus-within [data-composer-field] p.is-empty::before,\nform[data-composer]:not(#void-ph-x):focus-within [data-composer-field] p.is-editor-empty::before,\nform[data-composer]:not(#void-ph-x):focus-within [data-composer-field] p[data-placeholder]::before,\nform[data-composer]:not(#void-ph-x):focus-within [data-composer-field] p::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p.is-empty::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p.is-editor-empty::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p.is-editor-empty:first-child::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p.is-empty:only-child::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p[data-placeholder]::before,\n.query-bar:not(#void-ph-x):focus-within .tiptap p::before,\n.query-bar:not(#void-ph-x):focus-within [data-composer-field] p.is-empty::before,\n.query-bar:not(#void-ph-x):focus-within [data-composer-field] p.is-editor-empty::before,\n.query-bar:not(#void-ph-x):focus-within [data-composer-field] p[data-placeholder]::before,\n.query-bar:not(#void-ph-x):focus-within [data-composer-field] p::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x)::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p.is-empty::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p.is-editor-empty::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p.is-editor-empty:first-child::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p.is-empty:only-child::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p[data-placeholder]::before,\n.tiptap.ProseMirror-focused:not(#void-ph-x) p::before,\nform[data-composer]:not(#void-ph-x) .ProseMirror-focused p::before,\n.query-bar:not(#void-ph-x) .ProseMirror-focused p::before {\n    content: none !important;\n    visibility: hidden !important;\n    color: transparent !important;\n}\n\nform[data-composer]:not(#void-ph-x):focus-within div.absolute.inset-0.pointer-events-none[aria-hidden="true"],\n.query-bar:not(#void-ph-x):focus-within div.absolute.inset-0.pointer-events-none[aria-hidden="true"] {\n    visibility: hidden !important;\n    opacity: 0 !important;\n}\n\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap p::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap p.is-empty::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap p.is-editor-empty::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] .tiptap p[data-placeholder]::before,\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] [data-composer-field] p::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap p::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap p.is-empty::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap p.is-editor-empty::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar .tiptap p[data-placeholder]::before,\nhtml.void-ph-hide:not(#void-ph-x) .query-bar [data-composer-field] p::before,\nform[data-composer]:not(#void-ph-x) .tiptap:focus::before,\nform[data-composer]:not(#void-ph-x) .tiptap:focus p::before,\nform[data-composer]:not(#void-ph-x) .ProseMirror:focus p::before,\nform[data-composer]:not(#void-ph-x) [contenteditable="true"]:focus p::before,\n.query-bar:not(#void-ph-x) .tiptap:focus::before,\n.query-bar:not(#void-ph-x) .tiptap:focus p::before,\n.query-bar:not(#void-ph-x) .ProseMirror:focus p::before,\n.query-bar:not(#void-ph-x) [contenteditable="true"]:focus p::before {\n    content: none !important;\n    visibility: hidden !important;\n    color: transparent !important;\n}\n\nhtml.void-ph-hide:not(#void-ph-x) form[data-composer] div.absolute.inset-0.pointer-events-none[aria-hidden="true"],\nhtml.void-ph-hide:not(#void-ph-x) .query-bar div.absolute.inset-0.pointer-events-none[aria-hidden="true"] {\n    visibility: hidden !important;\n    opacity: 0 !important;\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/customGreeting/clamp.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/customGreeting/clamp.ts
   var ELLIPSIS = "…";
   function tokens(text) {
     return text.trim().split(/\s+/).filter(Boolean);
@@ -18818,8 +18761,8 @@ html.void-cms-picked .void-cms-ghost {
     return ELLIPSIS;
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/customGreeting/index.tsx
-  var logger25 = new Logger2("CustomGreeting");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/customGreeting/index.tsx
+  var logger24 = new Logger2("CustomGreeting");
   var cl11 = classNameFactory("void-ph-");
   var HERO_STYLE = "placeholderHero";
   var INPUT_STYLE = "placeholderInput";
@@ -18935,7 +18878,7 @@ html.void-cms-picked .void-cms-ghost {
       delete menuRec[OLD_NAME2];
     }
     SettingsStore.markAsChanged();
-    logger25.info("Migrated Placeholder into CustomGreeting");
+    logger24.info("Migrated Placeholder into CustomGreeting");
   }
   var pluginName5 = Object.getOwnPropertyDescriptor(settings16, "pluginName");
   if (pluginName5?.set && pluginName5.get) {
@@ -19475,10 +19418,10 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/customInstructions/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/customInstructions/styles.css
   registerStyle("customInstructions", ".void-ci-root {\n    display: flex;\n    flex-direction: column;\n    gap: 0.75rem;\n}\n\n.void-ci-grid {\n    display: grid;\n    grid-template-columns: repeat(2, 1fr);\n    gap: 0.5rem;\n}\n\n.void-ci-card {\n    position: relative;\n    display: flex;\n    width: 100%;\n    align-items: center;\n    gap: 0.625rem;\n    border-radius: 1rem;\n    padding: 0.625rem 0.75rem;\n    height: 3.25rem;\n    color: var(--fg-primary);\n    background: var(--surface-l1);\n    box-shadow: inset 0 0 0 1px var(--border-l1);\n    cursor: pointer;\n}\n\n.void-ci-card:hover {\n    background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n}\n\n.void-ci-card-add {\n    justify-content: center;\n    box-shadow: none;\n    border: 1px dashed var(--border-l1);\n}\n\n.void-ci-avatar {\n    position: relative;\n    flex-shrink: 0;\n}\n\n.void-ci-card-name {\n    display: flex;\n    flex-direction: column;\n    align-items: flex-start;\n    min-width: 0;\n    flex: 1;\n    gap: 0.125rem;\n}\n\n.void-ci-card-name>* {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    max-width: 100%;\n}\n\n.void-ci-card-actions {\n    position: absolute;\n    inset-block: 0;\n    inset-inline-end: 0.5rem;\n    display: flex;\n    align-items: center;\n    gap: 0.125rem;\n    opacity: 0;\n    transition: opacity 0.15s;\n}\n\n.void-ci-card:hover .void-ci-card-actions {\n    opacity: 1;\n}\n\n.void-ci-card:focus-visible {\n    outline: none;\n    box-shadow: inset 0 0 0 2px var(--fg-primary);\n}\n\n.void-ci-card-add:focus-visible {\n    box-shadow: none;\n    border-color: var(--fg-primary);\n}\n\n.void-ci-editor {\n    display: flex;\n    flex-direction: column;\n    gap: 0.5rem;\n}\n\n.void-ci-label {\n    padding-inline: 0.75rem;\n    font-size: 0.875rem;\n    font-weight: 600;\n    color: var(--fg-primary);\n}\n\n.void-ci-input {\n    width: 100%;\n}\n\n.void-ci-textarea-wrap {\n    border: 1px solid var(--border-l2);\n    border-radius: 0.75rem;\n    background: var(--surface-l2);\n}\n\n.void-ci-textarea-wrap:focus-within {\n    border-color: var(--fg-primary);\n    box-shadow: inset 0 0 0 1px var(--fg-primary);\n}\n\n.void-ci-textarea-wrap-error {\n    border-color: var(--fg-danger);\n}\n\n.void-ci-textarea-wrap-error:focus-within {\n    border-color: var(--fg-danger);\n    box-shadow: inset 0 0 0 1px var(--fg-danger);\n}\n\n.void-ci-textarea {\n    width: 100%;\n    min-height: 7.5rem;\n    padding: 0.75rem;\n    background: transparent;\n    border: none;\n    border-radius: 0.75rem;\n    color: var(--fg-primary);\n    font-size: 0.875rem;\n    resize: vertical;\n}\n\n.void-ci-textarea:focus,\n.void-ci-textarea:focus-visible {\n    outline: none;\n    box-shadow: none;\n}\n\n.void-ci-editor-footer {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    padding-inline: 0.25rem;\n}\n\n.void-ci-error-text {\n    color: var(--fg-danger);\n}\n\n.void-ci-menu-item {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.5rem;\n    width: 100%;\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .void-ci-card-actions {\n        transition: none;\n    }\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/customInstructions/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/customInstructions/index.tsx
   var cl12 = classNameFactory("void-ci-");
   var PixelAvatarModule = findByPropsLazy("PixelAvatar");
   var CheckIcon = findExportedComponentLazy("CheckIcon");
@@ -19602,10 +19545,10 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/customSidebarIdentity/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/customSidebarIdentity/styles.css
   registerStyle("customSidebarIdentity", '.void-csi-name {\n    min-width: 0;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    font-size: 0.875rem;\n    font-weight: 500;\n    line-height: 1.25;\n    color: var(--fg-primary);\n    user-select: none;\n}\n\n.void-sidebar-card > .void-csi-name,\n[data-sidebar="footer"] button .void-csi-name {\n    flex: 1;\n}\n\n.void-csi-hide {\n    display: none !important;\n}\n\nhtml.void-streamer-sidebar-name .void-csi-name {\n    filter: blur(6px);\n    transition: filter 0.2s ease;\n}\n\nhtml.void-streamer-sidebar-name .void-sidebar-card:hover .void-csi-name,\nhtml.void-streamer-sidebar-name [data-sidebar="footer"] button[data-state]:hover .void-csi-name {\n    filter: none;\n}\n\n@media (prefers-reduced-motion: reduce) {\n    html.void-streamer-sidebar-name .void-csi-name {\n        transition: none;\n    }\n}\n\n.void-csi-avatar {\n    display: flex;\n    align-items: center;\n    gap: 0.5rem;\n    min-width: 0;\n}\n\n.void-csi-preview {\n    width: var(--void-csi-avatar-size, 2rem);\n    height: var(--void-csi-avatar-size, 2rem);\n    flex-shrink: 0;\n    border-radius: 999px;\n    object-fit: cover;\n    background: var(--surface-l2);\n}\n\n[data-sidebar="footer"] img[alt="pfp"],\n#app-sidebar footer button[data-account-trigger] img {\n    width: var(--void-csi-avatar-size, 2rem) !important;\n    height: var(--void-csi-avatar-size, 2rem) !important;\n    min-width: var(--void-csi-avatar-size, 2rem) !important;\n    min-height: var(--void-csi-avatar-size, 2rem) !important;\n    max-width: var(--void-csi-avatar-size, 2rem) !important;\n    max-height: var(--void-csi-avatar-size, 2rem) !important;\n    object-fit: cover !important;\n    flex-shrink: 0 !important;\n}\n\n[data-sidebar="footer"] :has(> img[alt="pfp"]:only-child):not(button, .void-sidebar-card),\n#app-sidebar footer button[data-account-trigger] :has(> img:only-child) {\n    width: var(--void-csi-avatar-size, 2rem) !important;\n    height: var(--void-csi-avatar-size, 2rem) !important;\n    min-width: var(--void-csi-avatar-size, 2rem) !important;\n    min-height: var(--void-csi-avatar-size, 2rem) !important;\n    max-width: var(--void-csi-avatar-size, 2rem) !important;\n    max-height: var(--void-csi-avatar-size, 2rem) !important;\n    flex-shrink: 0 !important;\n}\n\n[data-collapsible="icon"] [data-sidebar="footer"] img[alt="pfp"],\n[data-collapsible="icon"] [data-sidebar="footer"] :has(> img[alt="pfp"]:only-child):not(button, .void-sidebar-card) {\n    width: 2rem !important;\n    height: 2rem !important;\n    min-width: 2rem !important;\n    min-height: 2rem !important;\n    max-width: 2rem !important;\n    max-height: 2rem !important;\n}\n\n.void-csi-url {\n    flex: 1;\n    min-width: 0;\n    width: 100%;\n}\n\n.void-csi-crop {\n    min-width: 0;\n}\n\n.void-csi-stage {\n    position: relative;\n    width: 10rem;\n    height: 10rem;\n    flex-shrink: 0;\n    align-self: center;\n    overflow: hidden;\n    border-radius: 999px;\n    cursor: grab;\n    touch-action: none;\n    background: var(--surface-l2);\n    user-select: none;\n}\n\n.void-csi-stage:active {\n    cursor: grabbing;\n}\n\n.void-csi-stage::after {\n    content: "";\n    position: absolute;\n    inset: 0;\n    border-radius: inherit;\n    box-shadow: inset 0 0 0 1px hsl(from var(--fg-primary) h s l / 18%);\n    pointer-events: none;\n}\n\n.void-csi-stage-img {\n    position: absolute;\n    max-width: none;\n    pointer-events: none;\n    user-select: none;\n}\n\n.void-csi-zoom-row {\n    min-width: 0;\n}\n\n.void-csi-zoom {\n    flex: 1;\n    min-width: 0;\n    height: 0.375rem;\n    accent-color: var(--fg-primary);\n}\n\n.void-csi-zoom-val {\n    flex-shrink: 0;\n    min-width: 2.75rem;\n    text-align: right;\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/customSidebarIdentity/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/customSidebarIdentity/index.tsx
   var FOOTER = '[data-sidebar="footer"], #app-sidebar footer';
   var MENU = '[role="menu"]';
   var PFP = 'img[alt="pfp"]';
@@ -20222,12 +20165,12 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/downloadTTS/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/downloadTTS/styles.css
   registerStyle("downloadTTS", ".void-download-tts-spinner {\n    pointer-events: none;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/downloadTTS/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/downloadTTS/index.tsx
   var cl14 = classNameFactory("void-download-tts-");
-  var logger26 = new Logger2("DownloadTTS");
+  var logger25 = new Logger2("DownloadTTS");
   async function fetchAndDownload() {
     const { currentStreamId } = TextToSpeechStore.useTextToSpeechStore.getState();
     if (!currentStreamId) return;
@@ -20244,7 +20187,7 @@ html.void-cms-picked .void-cms-ghost {
       try {
         await fetchAndDownload();
       } catch (e3) {
-        logger26.error("Failed to download TTS audio:", e3);
+        logger25.error("Failed to download TTS audio:", e3);
       }
     });
     return /* @__PURE__ */ h(
@@ -20277,8 +20220,8 @@ html.void-cms-picked .void-cms-ghost {
     _renderDownloadButton: ErrorBoundary3.wrap(DownloadButton)
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/errorPageRetry/index.ts
-  var logger27 = new Logger2("ErrorPageRetry");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/errorPageRetry/index.ts
+  var logger26 = new Logger2("ErrorPageRetry");
   var STORE = "void-epr";
   var STALE_MS = 5 * 60 * 1e3;
   var TITLE = /^(something went wrong|出错了|出了点问题)$/i;
@@ -20310,7 +20253,7 @@ html.void-cms-picked .void-cms-ghost {
       if (Date.now() - parsed.t > STALE_MS) return { n: 0, t: 0 };
       return parsed;
     } catch (e3) {
-      logger27.warn(e3);
+      logger26.warn(e3);
       return { n: 0, t: 0 };
     }
   }
@@ -20318,14 +20261,14 @@ html.void-cms-picked .void-cms-ghost {
     try {
       sessionStorage.setItem(slotKey(), JSON.stringify(slot));
     } catch (e3) {
-      logger27.warn(e3);
+      logger26.warn(e3);
     }
   }
   function clearSlot() {
     try {
       sessionStorage.removeItem(slotKey());
     } catch (e3) {
-      logger27.warn(e3);
+      logger26.warn(e3);
     }
   }
   function isCrashScreen() {
@@ -20355,11 +20298,11 @@ html.void-cms-picked .void-cms-ghost {
     const max = settings19.store.maxRetries;
     const slot = readSlot();
     if (slot.n >= max) {
-      logger27.warn(`max retries (${max}) for ${location.pathname}`);
+      logger26.warn(`max retries (${max}) for ${location.pathname}`);
       return;
     }
     const delaySec = settings19.store.delay;
-    logger27.info(`reload ${slot.n + 1}/${max} in ${delaySec}s`);
+    logger26.info(`reload ${slot.n + 1}/${max} in ${delaySec}s`);
     timer2 = setTimeout(() => {
       timer2 = null;
       const next = readSlot();
@@ -20413,10 +20356,10 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/experiments/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/experiments/styles.css
   registerStyle("experiments", ".void-experiments-section {\n    padding: 0 1.25rem;\n}\n\n.void-experiments-modified {\n    margin-left: 0.375rem;\n    color: var(--fg-warning);\n}\n\n.void-experiments-warning {\n    margin: 0 1.25rem;\n    padding: 0.625rem 0.75rem;\n    border-radius: 0.5rem;\n    background: hsl(from var(--fg-warning) h s l / 12%);\n    border-color: hsl(from var(--fg-warning) h s l / 40%);\n    color: var(--fg-warning);\n}\n\n.void-experiments-warning-text {\n    color: inherit;\n    line-height: 1.5;\n}\n\n.void-experiments-clear-btn {\n    flex-shrink: 0;\n    border-color: hsl(from var(--fg-warning) h s l / 40%);\n    color: var(--fg-warning);\n}\n\n.void-experiments-search-input {\n    flex: 1;\n}\n\n.void-experiments-filter-select {\n    width: 7rem;\n}\n\n.void-experiments-empty {\n    text-align: center;\n    padding: 2rem;\n}\n\n.void-experiments-badge {\n    margin-left: 0.375rem;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/experiments/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/experiments/index.tsx
   var cl15 = classNameFactory("void-experiments-");
   var NEW_FLAG_TTL = 24 * 60 * 60 * 1e3;
   var settings20 = definePluginSettings({
@@ -20642,11 +20585,11 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/exportChat/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/exportChat/styles.css
   registerStyle("exportChat", ".void-export-icon {\n    width: var(--grok-icon-size, 16px);\n    height: var(--grok-icon-size, 16px);\n    color: var(--fg-secondary, var(--grok-text-secondary));\n    flex-shrink: 0;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/exportChat/index.tsx
-  var logger28 = new Logger2("ExportChat");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/exportChat/index.tsx
+  var logger27 = new Logger2("ExportChat");
   function buildExportMessage(r3) {
     return {
       id: r3.responseId,
@@ -20794,7 +20737,7 @@ html.void-cms-picked .void-cms-ghost {
   }
   function ExportMenu({ conversationId: conversationId3 }) {
     const streaming = useIsStreaming(conversationId3);
-    return /* @__PURE__ */ h(MenuSub, null, /* @__PURE__ */ h(MenuSubTrigger, { disabled: streaming }, /* @__PURE__ */ h(MenuGlyphIcon, { icon: DownloadIcon, className: "void-export-icon" }), "Export"), /* @__PURE__ */ h(MenuSubContent, null, FORMATS.map(({ fmt, label }) => /* @__PURE__ */ h(MenuItem, { key: fmt, onSelect: () => exportChat(conversationId3, fmt).catch((e3) => logger28.error("Failed to export chat", e3)) }, label))));
+    return /* @__PURE__ */ h(MenuSub, null, /* @__PURE__ */ h(MenuSubTrigger, { disabled: streaming }, /* @__PURE__ */ h(MenuGlyphIcon, { icon: DownloadIcon, className: "void-export-icon" }), "Export"), /* @__PURE__ */ h(MenuSubContent, null, FORMATS.map(({ fmt, label }) => /* @__PURE__ */ h(MenuItem, { key: fmt, onSelect: () => exportChat(conversationId3, fmt).catch((e3) => logger27.error("Failed to export chat", e3)) }, label))));
   }
   var exportChat_default = definePlugin({
     name: "ExportChat",
@@ -20810,7 +20753,7 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/_core/fixChrome.chrome/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/_core/fixChrome.chrome/index.ts
   var fixChrome_default = definePlugin({
     name: "FixChrome",
     icon: ChromiumIcon,
@@ -20829,7 +20772,7 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/incognito/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/incognito/index.ts
   var store = () => SettingsStore2.useSettingsStore.getState();
   var unsubscribe = null;
   function enforce2() {
@@ -20853,10 +20796,10 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/inputHistory/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/inputHistory/styles.css
   registerStyle("inputHistory", ".void-ih-hud {\n    contain: content;\n    position: fixed;\n    z-index: 2147483646;\n    display: flex;\n    align-items: center;\n    gap: 0.125rem;\n    padding: 0.25rem 0.5rem;\n    border: 1px solid var(--border-l2);\n    border-radius: 0.5rem;\n    background: var(--surface-l2);\n    color: var(--fg-secondary);\n    font-size: 0.75rem;\n    font-variant-numeric: tabular-nums;\n    line-height: 1.2;\n    pointer-events: none;\n    opacity: 0;\n    transform: translate(-50%, -100%);\n    transition: opacity 0.12s ease;\n}\n\n.void-ih-hud-on {\n    opacity: 1;\n}\n\n.void-ih-hud-on :is(.void-ih-hud-count, .void-ih-hud-x) {\n    pointer-events: auto;\n    cursor: pointer;\n}\n\n.void-ih-hud-count,\n.void-ih-hud-x {\n    margin: 0;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    color: inherit;\n    font: inherit;\n    font-variant-numeric: inherit;\n    line-height: inherit;\n}\n\n.void-ih-hud-x {\n    width: 0.875rem;\n    font-size: 0.875rem;\n    line-height: 1;\n}\n\n.void-ih-hud-count:hover,\n.void-ih-hud-x:hover {\n    color: var(--fg-primary);\n}\n\n.void-ih-hud-count:focus-visible,\n.void-ih-hud-x:focus-visible {\n    outline: 1px solid var(--fg-primary);\n    outline-offset: 1px;\n}\n\n.void-ih-panel {\n    min-width: 0;\n}\n\n.void-ih-toolbar {\n    flex-shrink: 0;\n    min-width: 0;\n}\n\n.void-ih-search {\n    width: 100%;\n    min-width: 0;\n}\n\n.void-ih-meta {\n    min-width: 0;\n}\n\n.void-ih-count {\n    margin: 0;\n    flex: 1;\n    min-width: 0;\n    color: var(--fg-secondary);\n    font-variant-numeric: tabular-nums;\n    white-space: nowrap;\n}\n\n.void-ih-empty {\n    margin: 0;\n    color: var(--fg-tertiary);\n}\n\n.void-ih-list {\n    display: flex;\n    flex-direction: column;\n    gap: 0.25rem;\n    min-width: 0;\n    max-height: min(18rem, 40vh);\n    overflow: auto;\n    overscroll-behavior: contain;\n    scrollbar-width: thin;\n    scrollbar-color: hsl(from var(--border-l2) h s l / 80%) transparent;\n}\n\n.void-ih-list-picker {\n    max-height: min(24rem, 55vh);\n}\n\n.void-ih-item {\n    display: grid;\n    grid-template-columns: 3ch minmax(0, 1fr) auto;\n    align-items: center;\n    gap: 0.375rem;\n    width: 100%;\n    padding: 0.28rem 0.5rem;\n    border: 1px solid transparent;\n    border-radius: 0.5rem;\n}\n\n.void-ih-item:hover {\n    background: var(--surface-l2);\n    border-color: hsl(from var(--border-l2) h s l / 45%);\n}\n\n.void-ih-item-on {\n    align-items: start;\n    background: var(--surface-l2);\n    border-color: hsl(from var(--border-l2) h s l / 60%);\n}\n\n.void-ih-list-picker .void-ih-item {\n    grid-template-columns: max-content minmax(0, 1fr) auto;\n    gap: 0.35rem;\n    padding-inline: 0 0.35rem;\n}\n\n.void-ih-index {\n    min-width: 0;\n    color: var(--fg-tertiary);\n    font-size: 0.75rem;\n    font-variant-numeric: tabular-nums;\n    line-height: 1.45;\n    text-align: right;\n}\n\n.void-ih-list-picker .void-ih-index {\n    min-width: 2ch;\n    text-align: start;\n}\n\n.void-ih-item-live {\n    border-color: hsl(from var(--fg-primary) h s l / 45%);\n}\n\n.void-ih-item-live .void-ih-index {\n    color: var(--fg-primary);\n}\n\n.void-ih-item-on .void-ih-index {\n    padding-top: 0.1rem;\n}\n\n.void-ih-main {\n    min-width: 0;\n    cursor: pointer;\n}\n\n.void-ih-main:focus-visible {\n    outline: none;\n    border-radius: 0.25rem;\n    box-shadow: inset 0 0 0 1px var(--fg-primary);\n}\n\n.void-ih-body {\n    display: block;\n    white-space: pre-wrap;\n    overflow-wrap: anywhere;\n    color: var(--fg-primary);\n    font-size: 0.8125rem;\n    line-height: 1.45;\n}\n\n.void-ih-clamp {\n    display: -webkit-box;\n    -webkit-box-orient: vertical;\n    -webkit-line-clamp: 1;\n    overflow: hidden;\n}\n\n.void-ih-list-picker .void-ih-clamp {\n    display: block;\n    overflow-wrap: normal;\n    word-break: normal;\n    white-space: nowrap;\n    text-overflow: ellipsis;\n}\n\n.void-ih-item-on .void-ih-body {\n    max-height: 8rem;\n    overflow: auto;\n    overscroll-behavior: contain;\n    scrollbar-width: thin;\n}\n\n.void-ih-actions {\n    display: flex;\n    flex-shrink: 0;\n    gap: 0.125rem;\n}\n\n.void-ih-actions :is(button) {\n    width: 1.5rem;\n    height: 1.5rem;\n    min-width: 1.5rem;\n    min-height: 1.5rem;\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .void-ih-hud {\n        transition: none;\n    }\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/sites/grok/shims/api/Modals.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/sites/grok/shims/api/Modals.ts
   function openModal(render, options) {
     return U3.openModal(render, options);
   }
@@ -20864,10 +20807,10 @@ html.void-cms-picked .void-cms-ghost {
     return U3.closeModal(key);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/settings/shared.css
-  registerStyle("shared", "/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-dialog-content {\n    width: 32rem;\n    max-width: calc(100vw - 2rem);\n    max-height: calc(100vh - 2rem);\n    padding: 1.5rem;\n    border-radius: 1rem;\n    border: 1px solid var(--border-l1);\n    background: var(--surface-l1);\n    display: flex;\n    flex-direction: column;\n    gap: 1rem;\n    overflow: hidden;\n}\n\n.void-dialog-content-sm {\n    width: 28rem;\n}\n\n.void-dialog-content-md {\n    width: 32rem;\n}\n\n.void-dialog-content-lg {\n    width: 37.5rem;\n    min-height: 26.25rem;\n}\n\n.void-dialog-overlay-nested {\n    background: transparent;\n}\n\n.void-dialog-close {\n    position: absolute;\n    right: 1rem;\n    top: 1rem;\n    z-index: 10;\n}\n\n.void-dialog-header {\n    text-align: left;\n    padding-right: 2.5rem;\n}\n\n.void-dialog-footer {\n    justify-content: flex-end;\n    gap: 0.5rem;\n    margin-top: auto;\n}\n\n.void-search-bar-input {\n    flex: 1;\n    min-width: 0;\n}\n\n.void-search-bar-select {\n    width: 7.5rem;\n}\n\n.void-tab-root {\n    padding: 0 1.25rem;\n}\n\n.void-tab-empty {\n    text-align: center;\n    padding: 2rem 0;\n}\n");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/settings/shared.css
+  registerStyle("shared", "/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-dialog-content {\n    width: 32rem;\n    max-width: calc(100vw - 2rem);\n    max-height: calc(100vh - 2rem);\n    padding: 1.5rem;\n    border-radius: 1rem;\n    border: 1px solid var(--border-l1);\n    background: var(--surface-l1);\n    display: flex;\n    flex-direction: column;\n    gap: 1rem;\n    overflow: hidden;\n}\n\n.void-dialog-content-sm {\n    width: 28rem;\n}\n\n.void-dialog-content-md {\n    width: 32rem;\n}\n\n.void-dialog-content-lg {\n    width: 37.5rem;\n    min-height: 26.25rem;\n}\n\n.void-dialog-overlay-nested {\n    background: transparent;\n}\n\n.void-dialog-close {\n    position: absolute;\n    right: 1rem;\n    top: 1rem;\n    z-index: 10;\n}\n\n.void-dialog-header {\n    text-align: left;\n    padding-right: 2.5rem;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/components/settings/tabs/VoidPPDialogShell.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/components/settings/tabs/VoidPPDialogShell.tsx
   function VoidPPDialogShell({ title, subtitle, onClose, children, size = "md", nested }) {
     return /* @__PURE__ */ h(Dialog, { open: true, onOpenChange: (v3) => {
       if (!v3) onClose();
@@ -20884,8 +20827,8 @@ html.void-cms-picked .void-cms-ghost {
     ));
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/inputHistory/index.tsx
-  var logger29 = new Logger2("InputHistory");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/inputHistory/index.tsx
+  var logger28 = new Logger2("InputHistory");
   var cl16 = classNameFactory("void-ih-");
   var COMPOSER = ":is(.query-bar, form[data-composer])";
   var EDITOR_INNER = '.tiptap.ProseMirror[contenteditable="true"]';
@@ -21077,7 +21020,7 @@ html.void-cms-picked .void-cms-ghost {
         return normalize(serializePmDoc(view.state.doc, br));
       }
     } catch (err) {
-      logger29.debug("editorText pm failed:", err);
+      logger28.debug("editorText pm failed:", err);
     }
     if (imeLocked(void 0, el)) return normalize((el.textContent ?? "").replaceAll(ZWSP, ""));
     const blocks = el.querySelectorAll(":scope > *");
@@ -21165,7 +21108,7 @@ html.void-cms-picked .void-cms-ghost {
       if (!pmSel) return;
       view.dispatch(view.state.tr.setSelection(pmSel).scrollIntoView());
     } catch (err) {
-      logger29.debug("syncPm failed:", err);
+      logger28.debug("syncPm failed:", err);
     }
   }
   function applyRange(el, range) {
@@ -21398,7 +21341,7 @@ html.void-cms-picked .void-cms-ghost {
         return;
       }
     } catch (err) {
-      logger29.debug("placeCaret pm failed:", err);
+      logger28.debug("placeCaret pm failed:", err);
     }
     const native = window.getSelection();
     if (!native) return;
@@ -21461,7 +21404,7 @@ html.void-cms-picked .void-cms-ghost {
       view.dispatch(tr.scrollIntoView());
       return true;
     } catch (err) {
-      logger29.debug("insertLinesPm failed:", err);
+      logger28.debug("insertLinesPm failed:", err);
       return false;
     }
   }
@@ -21473,7 +21416,7 @@ html.void-cms-picked .void-cms-ghost {
     try {
       return document.execCommand("insertHTML", false, linesToHtml(text));
     } catch (err) {
-      logger29.debug("insertLinesHtml failed:", err);
+      logger28.debug("insertLinesHtml failed:", err);
       return false;
     }
   }
@@ -21511,7 +21454,7 @@ html.void-cms-picked .void-cms-ghost {
       document.execCommand("delete");
       if (text && !insertLinesPm(el, text) && !insertLinesHtml(text)) insertLinesDom(text);
     } catch (err) {
-      logger29.debug("insertText failed:", err);
+      logger28.debug("insertText failed:", err);
     }
     placeCaret(el, atStart);
     requestAnimationFrame(() => {
@@ -21844,7 +21787,7 @@ html.void-cms-picked .void-cms-ghost {
           tooltipContent: "Copy",
           "aria-label": "Copy",
           onClick: () => {
-            copyToClipboard(row.text).catch((err) => logger29.error("copy failed:", err));
+            copyToClipboard(row.text).catch((err) => logger28.error("copy failed:", err));
           }
         },
         /* @__PURE__ */ h(CopyIcon, { size: 16 })
@@ -21986,10 +21929,10 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/messageStars/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/messageStars/styles.css
   registerStyle("messageStars", '/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-bn-tick.void-bn-tick-star::after {\n    background: #ff7a17;\n}\n\n.void-bn-tick.void-bn-tick-star.void-bn-current::after {\n    width: 1.25rem;\n    background: #ff7a17;\n}\n\n.void-bn-tick.void-bn-tick-live.void-bn-tick-star::after,\n.void-bn-tick.void-bn-tick-live.void-bn-tick-star.void-bn-current::after {\n    background: none;\n    border-top-color: #ff7a17;\n}\n\n.void-bn-item.void-bn-item-star::after {\n    content: "";\n    flex: none;\n    width: 0.4rem;\n    height: 0.4rem;\n    margin-inline-start: auto;\n    border-radius: 999px;\n    background: #ff7a17;\n}\n\n.void-stars-bubble,\n.void-stars-toggle,\n.void-stars-jump,\n.void-stars-unstar {\n    border: 0;\n    background: transparent;\n    color: inherit;\n    font: inherit;\n    cursor: pointer;\n}\n\n.void-stars-bar {\n    position: relative;\n    overflow: visible;\n}\n\n.void-stars-bubble {\n    position: static;\n    display: inline-flex;\n    flex: none;\n    align-items: center;\n    justify-content: center;\n    margin: 0;\n    padding: 0;\n    border-radius: 999px;\n    color: var(--fg-secondary);\n}\n\n.void-stars-toggle {\n    display: inline-flex;\n    flex: none;\n    align-items: center;\n    justify-content: center;\n    width: 1.75rem;\n    height: 1.75rem;\n    margin: 0;\n    padding: 0;\n    border-radius: 999px;\n    color: var(--fg-tertiary);\n    pointer-events: auto;\n}\n\n.void-stars-toggle.void-stars-float {\n    position: fixed;\n    z-index: 70;\n}\n\n.void-stars-toggle.void-stars-docked {\n    position: relative;\n    z-index: 2;\n    align-self: center;\n}\n\n.void-stars-toggle.void-stars-docked::after {\n    content: "";\n    position: absolute;\n    left: -4px;\n    right: -4px;\n    top: 100%;\n    height: 10px;\n}\n\n.void-stars-toggle.void-stars-docked.void-stars-open::before {\n    content: "";\n    position: absolute;\n    left: -4px;\n    right: -4px;\n    bottom: 100%;\n    height: 10px;\n}\n\n.void-stars-toggle.void-stars-open {\n    color: #ff7a17;\n}\n\n.void-stars-bubble.void-stars-on,\n.void-stars-toggle.void-stars-here {\n    color: #ff7a17;\n    background: rgb(255 122 23 / 14%);\n}\n\n.void-stars-bubble:hover,\n.void-stars-bubble:focus-visible,\n.void-stars-toggle:hover,\n.void-stars-toggle:focus-visible {\n    background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n    color: var(--fg-primary);\n}\n\n.void-stars-bubble.void-stars-on:hover,\n.void-stars-bubble.void-stars-on:focus-visible,\n.void-stars-toggle.void-stars-here:hover,\n.void-stars-toggle.void-stars-here:focus-visible {\n    color: #ff7a17;\n    background: rgb(255 122 23 / 22%);\n}\n\n.void-stars-panel {\n    position: fixed;\n    z-index: 80;\n    box-sizing: border-box;\n    width: min(18rem, 70vw);\n    overflow: auto;\n    padding: 0.375rem;\n    border: 1px solid var(--border-l1);\n    border-radius: 0.75rem;\n    background: var(--surface-l1);\n    color: var(--fg-primary);\n    pointer-events: auto;\n    scrollbar-width: thin;\n}\n\n.void-stars-head {\n    display: flex;\n    align-items: center;\n    gap: 0.375rem;\n    padding: 0.3rem 0.5rem 0.15rem;\n    color: var(--fg-secondary);\n    font-size: 0.75rem;\n    line-height: 1.3;\n    letter-spacing: -0.1px;\n}\n\n.void-stars-mark {\n    flex: none;\n    color: #ff7a17;\n}\n\n.void-stars-body {\n    display: flex;\n    flex-direction: column;\n    gap: 0.125rem;\n    overflow: auto;\n}\n\n.void-stars-sub {\n    padding: 0.35rem 0.5rem 0.05rem;\n    overflow: hidden;\n    color: var(--fg-tertiary);\n    font-size: 0.6875rem;\n    line-height: 1.3;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.void-stars-row {\n    display: flex;\n    align-items: center;\n    gap: 0.25rem;\n    min-width: 0;\n    border-radius: 0.5rem;\n}\n\n.void-stars-row:hover,\n.void-stars-row:focus-within {\n    background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n}\n\n.void-stars-jump {\n    display: flex;\n    flex: 1;\n    align-items: center;\n    gap: 0.375rem;\n    min-width: 0;\n    padding: 0.3rem 0.25rem 0.3rem 0.5rem;\n    color: var(--fg-primary);\n    font-size: 0.8125rem;\n    line-height: 1.3;\n    text-align: start;\n}\n\n.void-stars-role {\n    flex: none;\n    color: var(--fg-tertiary);\n    font-size: 0.6875rem;\n    line-height: 1.2;\n}\n\n.void-stars-snip {\n    overflow: hidden;\n    min-width: 0;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.void-stars-unstar {\n    display: flex;\n    flex: none;\n    align-items: center;\n    justify-content: center;\n    width: 1.5rem;\n    height: 1.5rem;\n    margin-inline-end: 0.15rem;\n    padding: 0;\n    border-radius: 0.375rem;\n    color: #ff7a17;\n}\n\n.void-stars-unstar:hover,\n.void-stars-unstar:focus-visible {\n    background: var(--button-ghost-hover, rgb(255 255 255 / 8%));\n}\n\n.void-stars-missing .void-stars-jump {\n    color: var(--fg-tertiary);\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .void-bn-tick.void-bn-tick-star::after {\n        transition: none;\n    }\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/messageStars/anchor.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/messageStars/anchor.ts
   var MORE_RE = /^(more|更多|conversation actions|对话操作|会话操作)$/i;
   var SHARE_RE = /^(create share link|share project)$/i;
   var PANEL_RE = /\bright pane(?:l)?\b|\bhide pane\b|右侧(面板|栏)|隐藏(面板|栏|窗格)/i;
@@ -22031,7 +21974,7 @@ html.void-cms-picked .void-cms-ghost {
     return best ? best.index : -1;
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/messageStars/model.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/messageStars/model.ts
   var SNIPPET_MAX = 60;
   function starKey(conversationId3, messageId) {
     return `${conversationId3}:${messageId}`;
@@ -22122,8 +22065,8 @@ html.void-cms-picked .void-cms-ghost {
     return list2.filter((star) => star.conversationId === cid);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/messageStars/store.ts
-  var logger30 = new Logger2("MessageStars");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/messageStars/store.ts
+  var logger29 = new Logger2("MessageStars");
   var DB_KEY2 = "message-stars:v1";
   var LOCAL_ACCOUNT2 = "local";
   var CHANNEL = "voidpp.message-stars";
@@ -22172,10 +22115,10 @@ html.void-cms-picked .void-cms-ghost {
       try {
         bc?.postMessage({ tab: tabId, account });
       } catch (e3) {
-        logger30.debug("star broadcast failed:", e3);
+        logger29.debug("star broadcast failed:", e3);
       }
     } catch (e3) {
-      logger30.error("Failed to save stars:", e3);
+      logger29.error("Failed to save stars:", e3);
     }
   }
   async function readIntoMemory() {
@@ -22184,7 +22127,7 @@ html.void-cms-picked .void-cms-ghost {
     try {
       next = normalize2(await idbGet2(DB_KEY2));
     } catch (e3) {
-      logger30.error("Failed to read stars:", e3);
+      logger29.error("Failed to read stars:", e3);
     }
     if (!alive2 || mine !== gen2) return;
     doc2 = next;
@@ -22248,7 +22191,7 @@ html.void-cms-picked .void-cms-ghost {
         void readIntoMemory();
       };
     } catch (e3) {
-      logger30.debug("BroadcastChannel unavailable:", e3);
+      logger29.debug("BroadcastChannel unavailable:", e3);
     }
     void readIntoMemory();
   }
@@ -22273,8 +22216,8 @@ html.void-cms-picked .void-cms-ghost {
     void readIntoMemory();
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/messageStars/index.tsx
-  var logger31 = new Logger2("MessageStars");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/messageStars/index.tsx
+  var logger30 = new Logger2("MessageStars");
   var JUMP_SYM2 = Symbol.for("voidpp.betterNavigator.jump");
   var PENDING_MS2 = 8e3;
   var NS2 = "http://www.w3.org/2000/svg";
@@ -22375,27 +22318,27 @@ html.void-cms-picked .void-cms-ghost {
       routeId = String(route?.conversationId ?? "");
       routePage = String(route?.page ?? "");
     } catch (e3) {
-      logger31.debugOnce("route", "route unavailable:", e3);
+      logger30.debugOnce("route", "route unavailable:", e3);
     }
     let pageId2 = "";
     let optimisticId = "";
     try {
       const get = ChatPageStore.useChatPageStore?.getState;
       if (typeof get !== "function") {
-        logger31.debugOnce("chat-page", "chat page unavailable");
+        logger30.debugOnce("chat-page", "chat page unavailable");
       } else {
         const page2 = get.call(ChatPageStore.useChatPageStore);
         pageId2 = page2?.conversationId || "";
         optimisticId = page2?.optimisticConversationId || "";
       }
     } catch (e3) {
-      logger31.debugOnce("chat-page", "chat page unavailable:", e3);
+      logger30.debugOnce("chat-page", "chat page unavailable:", e3);
     }
     let href = "";
     try {
       href = location.href;
     } catch (e3) {
-      logger31.debug("location unavailable:", e3);
+      logger30.debug("location unavailable:", e3);
     }
     return resolveConversationId({ routeId, routePage, href, pageId: pageId2, optimisticId });
   }
@@ -22404,7 +22347,7 @@ html.void-cms-picked .void-cms-ghost {
       const { byId, byIdWithWorkspaces } = ConversationStore.useConversationStore?.getState?.() ?? {};
       return byId?.[cid] ?? byIdWithWorkspaces?.[cid];
     } catch (e3) {
-      logger31.debugOnce("conversation", "conversation lookup failed:", e3);
+      logger30.debugOnce("conversation", "conversation lookup failed:", e3);
       return;
     }
   }
@@ -22457,7 +22400,7 @@ html.void-cms-picked .void-cms-ghost {
       out.reverse();
       return out;
     } catch (e3) {
-      logger31.debug("leaf walk failed:", e3);
+      logger30.debug("leaf walk failed:", e3);
       return [];
     }
   }
@@ -22493,7 +22436,7 @@ html.void-cms-picked .void-cms-ghost {
       const rec = node2?.content;
       fromNode = role === "user" ? rec?.query || rec?.message || "" : rec?.message || "";
     } catch (e3) {
-      logger31.debug("node lookup failed:", e3);
+      logger30.debug("node lookup failed:", e3);
     }
     const snippet = clipSnippet(fromNode) || clipSnippet(hint?.snippet || "") || domSnippet(messageId) || "Starred";
     const title = titleOf2(cid) || hint?.conversationTitle || "";
@@ -22567,11 +22510,11 @@ html.void-cms-picked .void-cms-ghost {
       chat.setConversationId(cid);
       chat.setProjectId(ws || void 0);
     } catch (e3) {
-      logger31.error("Failed to open starred message:", e3);
+      logger30.error("Failed to open starred message:", e3);
       try {
         location.assign(ws ? `/project/${encodeURIComponent(ws)}?chat=${encodeURIComponent(cid)}` : `/c/${encodeURIComponent(cid)}`);
       } catch (navErr) {
-        logger31.error("Fallback navigation failed:", navErr);
+        logger30.error("Fallback navigation failed:", navErr);
       }
     }
   }
@@ -23009,7 +22952,7 @@ html.void-cms-picked .void-cms-ghost {
       dockToggle(more);
       toldRail = false;
     } else if (list2.length && rail2) {
-      if (!toldRail) logger31.debug("chat More missing; star stays on the navigator");
+      if (!toldRail) logger30.debug("chat More missing; star stays on the navigator");
       toldRail = true;
       floatToggle(rail2);
     } else {
@@ -23146,10 +23089,10 @@ html.void-cms-picked .void-cms-ghost {
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/messageTimestamps/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/messageTimestamps/styles.css
   registerStyle("messageTimestamps", ".void-timestamp {\n    margin-bottom: 0.125rem;\n}\n\n@media print {\n    .void-timestamp {\n        display: none;\n    }\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/messageTimestamps/time.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/messageTimestamps/time.ts
   var FRESH_MS = 2 * 60 * 1e3;
   var BORROW_MS = 1e3;
   var MIN_MS = Date.UTC(2020, 0, 1);
@@ -23390,8 +23333,8 @@ html.void-cms-picked .void-cms-ghost {
     for (const child of Object.values(rec)) collectRecords(child, depth + 1, out, seen);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/messageTimestamps/index.tsx
-  var logger32 = new Logger2("MessageTimestamps");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/messageTimestamps/index.tsx
+  var logger31 = new Logger2("MessageTimestamps");
   var STAMP_MAX = 5e3;
   var RESPONSE_URL = /\/(?:load-responses|share_links|response-node)(?:\/|\?|$)/i;
   var settings23 = definePluginSettings({
@@ -23456,7 +23399,7 @@ html.void-cms-picked .void-cms-ghost {
         if (nodes?.some((n2) => n2.responseId === id)) return cid;
       }
     } catch (e3) {
-      logger32.debug("conversation id lookup failed", e3);
+      logger31.debug("conversation id lookup failed", e3);
     }
     return "";
   }
@@ -23493,7 +23436,7 @@ html.void-cms-picked .void-cms-ghost {
         }
       }
     } catch (e3) {
-      logger32.debug("message store unavailable", e3);
+      logger31.debug("message store unavailable", e3);
     }
     return out;
   }
@@ -23502,7 +23445,7 @@ html.void-cms-picked .void-cms-ghost {
     try {
       return MessageStore.useMessageStore.getState().conversations?.[cid]?.nodes?.[id]?.status === "complete";
     } catch (e3) {
-      logger32.debug("message store unavailable", e3);
+      logger31.debug("message store unavailable", e3);
       return false;
     }
   }
@@ -23520,7 +23463,7 @@ html.void-cms-picked .void-cms-ghost {
         break;
       }
     } catch (e3) {
-      logger32.debug("stable key lookup failed", e3);
+      logger31.debug("stable key lookup failed", e3);
     }
     return keys4;
   }
@@ -23556,7 +23499,7 @@ html.void-cms-picked .void-cms-ghost {
       }
       return Object.values(byId ?? {});
     } catch (e3) {
-      logger32.debug("response store unavailable", e3);
+      logger31.debug("response store unavailable", e3);
       return [];
     }
   }
@@ -23578,7 +23521,7 @@ html.void-cms-picked .void-cms-ghost {
       ];
       return neighborTime(id, records2) ?? conversationCreateTime(id);
     } catch (e3) {
-      logger32.debug("node neighbor lookup failed", e3);
+      logger31.debug("node neighbor lookup failed", e3);
     }
     return neighborTime(id, storeRecords(id)) ?? conversationCreateTime(id);
   }
@@ -23593,7 +23536,7 @@ html.void-cms-picked .void-cms-ghost {
         return ms != null && !isFresh(ms) ? ms : null;
       }
     } catch (e3) {
-      logger32.debug("conversation time lookup failed", e3);
+      logger31.debug("conversation time lookup failed", e3);
     }
     return null;
   }
@@ -23603,7 +23546,7 @@ html.void-cms-picked .void-cms-ghost {
       const hit = asRecord(ResponseStore.useResponseStore.getState().byId?.[id]);
       if (hit) return { ...rec, ...hit };
     } catch (e3) {
-      logger32.debug("byId lookup failed", e3);
+      logger31.debug("byId lookup failed", e3);
     }
     return rec;
   }
@@ -23661,7 +23604,7 @@ html.void-cms-picked .void-cms-ghost {
           res.clone().json().then(ingest, () => {
           });
         } catch (e3) {
-          logger32.debug("fetch ingest failed", e3);
+          logger31.debug("fetch ingest failed", e3);
         }
         return res;
       });
@@ -23693,7 +23636,7 @@ html.void-cms-picked .void-cms-ghost {
       try {
         xhrMeta2.set(this, requestUrl2(url));
       } catch (e3) {
-        logger32.debug("xhr open failed", e3);
+        logger31.debug("xhr open failed", e3);
       }
       return origXhrOpen2.call(this, method, url, ...rest);
     };
@@ -23704,7 +23647,7 @@ html.void-cms-picked .void-cms-ghost {
           try {
             ingestXhr(this);
           } catch (e3) {
-            logger32.debug("xhr ingest failed", e3);
+            logger31.debug("xhr ingest failed", e3);
           }
         }, { once: true });
       }
@@ -23732,7 +23675,7 @@ html.void-cms-picked .void-cms-ghost {
       };
     } catch (e3) {
       origList = null;
-      logger32.debug("chatListResponses wrap skipped", e3);
+      logger31.debug("chatListResponses wrap skipped", e3);
     }
   }
   function unhookListResponses() {
@@ -23740,7 +23683,7 @@ html.void-cms-picked .void-cms-ghost {
     try {
       ApiClients.chatApi.chatListResponses = origList;
     } catch (e3) {
-      logger32.debug("chatListResponses unwrap skipped", e3);
+      logger31.debug("chatListResponses unwrap skipped", e3);
     }
     origList = null;
   }
@@ -23765,7 +23708,7 @@ html.void-cms-picked .void-cms-ghost {
         hookXhr2();
         hookListResponses();
       } catch (e3) {
-        logger32.warn("Failed to hook network", e3);
+        logger31.warn("Failed to hook network", e3);
       }
     },
     stop() {
@@ -23789,7 +23732,7 @@ html.void-cms-picked .void-cms-ghost {
               nodes: Object.values(nodesByConversationId ?? {}).flat()
             });
           } catch (e3) {
-            logger32.debug("store ingest failed", e3);
+            logger31.debug("store ingest failed", e3);
           }
         }
       },
@@ -23867,7 +23810,7 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/noBuildStarters/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/noBuildStarters/index.ts
   var noBuildStarters_default = definePlugin({
     name: "NoBuildStarters",
     icon: LightbulbIcon,
@@ -23907,7 +23850,7 @@ html.void-cms-picked .void-cms-ghost {
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/noComposerSuggestions/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/noComposerSuggestions/index.ts
   var STYLE_NAME4 = "noComposerSuggestions";
   var CSS2 = `
 [data-slot="composer-suggestions"],
@@ -23930,7 +23873,7 @@ div:has(> [data-slot="composer-suggestions"]:only-child):not(:has(form, [data-co
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/noDictation/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/noDictation/index.ts
   var STYLE_NAME5 = "noDictation";
   var REFINEMENT_MARK = "void-no-dictation-refinement";
   var BUTTON_CSS = `
@@ -23994,7 +23937,7 @@ div[style*="filter: blur"]:has(> .h-10.w-10.rounded-full.shrink-0:only-child but
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/noGrokBot/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/noGrokBot/index.ts
   var STYLE_NAME6 = "noGrokBot";
   var CSS3 = `
 #grok-bot-nav-button,
@@ -24034,7 +23977,7 @@ span:has(> button[aria-label^="Get Grok Bot"]:only-child),
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/noMergeSubscription/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/noMergeSubscription/index.ts
   var STYLE_NAME7 = "noMergeSubscription";
   var CARD = [
     '[role="region"][data-slot="card"][aria-label*="ultimate AI subscription"]',
@@ -24073,7 +24016,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/noShareLink/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/noShareLink/index.ts
   var STYLE_NAME8 = "noShareLink";
   var settings25 = definePluginSettings({
     hideShareProject: {
@@ -24114,7 +24057,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/noSidebarIdentity/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/noSidebarIdentity/index.ts
   var STYLE_NAME9 = "noSidebarIdentity";
   var FOOTER2 = '[data-sidebar="footer"], #app-sidebar footer';
   var STACK = `${FOOTER2} button[data-slot="button"] div.flex.flex-col.items-start.min-w-0.text-left`;
@@ -24197,7 +24140,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/_core/noTelemetry/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/_core/noTelemetry/index.ts
   var METRIC = "/api/log_metric";
   var LAZY_SESSION_STUB = '({K:()=>({}),g(){},V:()=>()=>{},W(){},R(){},default:{track(){},people:{set(){}},get_config:()=>""},o:e=>e,f(){},X(){},y(){},logXaiEvent(){},trackLegacy(){},B(){}})';
   var noTelemetry_default = definePlugin({
@@ -24323,7 +24266,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/oneko/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/oneko/index.ts
   var ONEKO_GIF = "https://raw.githubusercontent.com/adryd325/oneko.js/14bab15a755d0e35cd4ae19c931d96d306f99f42/oneko.gif";
   var ONEKO_SCRIPT = '(function oneko(){const nekoEl=document.createElement("div");let nekoPosX=32,nekoPosY=32,mousePosX=0,mousePosY=0,frameCount=0,idleTime=0,idleAnimation=null,idleAnimationFrame=0;const nekoSpeed=10;const spriteSets={idle:[[-3,-3]],alert:[[-7,-3]],scratchSelf:[[-5,0],[-6,0],[-7,0]],scratchWallN:[[0,0],[0,-1]],scratchWallS:[[-7,-1],[-6,-2]],scratchWallE:[[-2,-2],[-2,-3]],scratchWallW:[[-4,0],[-4,-1]],tired:[[-3,-2]],sleeping:[[-2,0],[-2,-1]],N:[[-1,-2],[-1,-3]],NE:[[0,-2],[0,-3]],E:[[-3,0],[-3,-1]],SE:[[-5,-1],[-5,-2]],S:[[-6,-3],[-7,-2]],SW:[[-5,-3],[-6,-1]],W:[[-4,-2],[-4,-3]],NW:[[-1,0],[-1,-1]]};function init(){nekoEl.id="oneko";nekoEl.ariaHidden=true;nekoEl.style.width="32px";nekoEl.style.height="32px";nekoEl.style.position="fixed";nekoEl.style.pointerEvents="none";nekoEl.style.imageRendering="pixelated";nekoEl.style.left=nekoPosX-16+"px";nekoEl.style.top=nekoPosY-16+"px";nekoEl.style.zIndex=2147483647;nekoEl.style.backgroundImage="url(ONEKO_GIF_URL)";document.body.appendChild(nekoEl);document.addEventListener("mousemove",function(e){mousePosX=e.clientX;mousePosY=e.clientY});window.requestAnimationFrame(onAnimationFrame)}let lastFrameTimestamp;function onAnimationFrame(timestamp){if(!nekoEl.isConnected)return;if(!lastFrameTimestamp)lastFrameTimestamp=timestamp;if(timestamp-lastFrameTimestamp>100){lastFrameTimestamp=timestamp;frame()}window.requestAnimationFrame(onAnimationFrame)}function setSprite(name,frame){const sprite=spriteSets[name][frame%spriteSets[name].length];nekoEl.style.backgroundPosition=sprite[0]*32+"px "+sprite[1]*32+"px"}function resetIdleAnimation(){idleAnimation=null;idleAnimationFrame=0}function idle(){idleTime+=1;if(idleTime>10&&Math.floor(Math.random()*200)==0&&idleAnimation==null){let a=["sleeping","scratchSelf"];if(nekoPosX<32)a.push("scratchWallW");if(nekoPosY<32)a.push("scratchWallN");if(nekoPosX>window.innerWidth-32)a.push("scratchWallE");if(nekoPosY>window.innerHeight-32)a.push("scratchWallS");idleAnimation=a[Math.floor(Math.random()*a.length)]}switch(idleAnimation){case"sleeping":if(idleAnimationFrame<8){setSprite("tired",0);break}setSprite("sleeping",Math.floor(idleAnimationFrame/4));if(idleAnimationFrame>192)resetIdleAnimation();break;case"scratchWallN":case"scratchWallS":case"scratchWallE":case"scratchWallW":case"scratchSelf":setSprite(idleAnimation,idleAnimationFrame);if(idleAnimationFrame>9)resetIdleAnimation();break;default:setSprite("idle",0);return}idleAnimationFrame+=1}function frame(){frameCount+=1;const diffX=nekoPosX-mousePosX;const diffY=nekoPosY-mousePosY;const distance=Math.sqrt(diffX**2+diffY**2);if(distance<nekoSpeed||distance<48){idle();return}idleAnimation=null;idleAnimationFrame=0;if(idleTime>1){setSprite("alert",0);idleTime=Math.min(idleTime,7);idleTime-=1;return}let direction;direction=diffY/distance>0.5?"N":"";direction+=diffY/distance<-0.5?"S":"";direction+=diffX/distance>0.5?"W":"";direction+=diffX/distance<-0.5?"E":"";setSprite(direction,frameCount);nekoPosX-=(diffX/distance)*nekoSpeed;nekoPosY-=(diffY/distance)*nekoSpeed;nekoPosX=Math.min(Math.max(16,nekoPosX),window.innerWidth-16);nekoPosY=Math.min(Math.max(16,nekoPosY),window.innerHeight-16);nekoEl.style.left=nekoPosX-16+"px";nekoEl.style.top=nekoPosY-16+"px"}init()})();';
   var oneko_default = definePlugin({
@@ -24345,7 +24288,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/projectHubRecent/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/projectHubRecent/index.ts
   var projectHubRecent_default = definePlugin({
     name: "ProjectHubRecent",
     icon: HistoryIcon,
@@ -24367,11 +24310,11 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/recentTopics/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/recentTopics/styles.css
   registerStyle("recentTopics", '.void-rt-root,\n.void-rt-root:popover-open {\n    isolation: isolate;\n    position: fixed !important;\n    inset: 0 !important;\n    z-index: 2147483647 !important;\n    display: block !important;\n    width: 100vw !important;\n    height: 100dvh !important;\n    max-width: none !important;\n    max-height: none !important;\n    margin: 0 !important;\n    padding: 0 !important;\n    overflow: hidden !important;\n    border: none !important;\n    background: transparent !important;\n    color: inherit;\n    pointer-events: auto !important;\n}\n\n.void-rt-root::backdrop {\n    background: transparent;\n}\n\nhtml.void-rt-open [data-sidebar="sidebar"],\nhtml.void-rt-open [data-sidebar="gap"] {\n    z-index: 0 !important;\n}\n\n.void-rt-panel,\n.void-rt-card,\n.void-rt-meta,\n.void-rt-name,\n.void-rt-host,\n.void-rt-empty {\n    font-family: inherit;\n    letter-spacing: inherit;\n}\n\n.void-rt-panel,\n.void-rt-panel * {\n    box-sizing: border-box;\n}\n\n.void-rt-panel {\n    --void-rt-accent: var(--fg-primary);\n    --void-rt-card-width: clamp(136px, calc((100vw - 68px) / 5), 204px);\n    --void-rt-gap: 8px;\n    --void-rt-padding-panel: 12px;\n    --void-rt-padding-card: 8px;\n    --void-rt-border-card: 1px;\n    --void-rt-radius-panel: 16px;\n    --void-rt-radius-card: calc(var(--void-rt-radius-panel) - var(--void-rt-padding-panel));\n    --void-rt-radius-thumb: calc(var(--void-rt-radius-card) - var(--void-rt-padding-card) - var(--void-rt-border-card));\n    --void-rt-radius-icon: 8px;\n    --void-rt-radius-title-icon: 8px;\n    --void-rt-meta-inline-padding: 4px;\n    --void-rt-motion-card: 180ms cubic-bezier(0.22, 1, 0.36, 1);\n    --void-rt-motion-cover: 220ms cubic-bezier(0.22, 1, 0.36, 1);\n    --void-rt-thumb-stroke-inset: -0.5px;\n    --void-rt-thumb-stroke-radius-offset: 0.5px;\n    --void-rt-thumb-stroke-color: var(--border-l2);\n    --void-rt-title-icon-size: 16px;\n    --void-rt-title-icon-gap: 4px;\n\n    all: unset;\n    color-scheme: inherit;\n    position: absolute;\n    left: 50%;\n    top: 50%;\n    transform: translate3d(-50%, -50%, 0);\n    transform-origin: center center;\n    z-index: 1;\n    display: block;\n    width: fit-content;\n    max-width: calc(100vw - 24px);\n    overflow: auto hidden;\n    scrollbar-width: none;\n    color: var(--fg-primary);\n    background: var(--surface-l2);\n    border: 1px solid var(--border-l1);\n    border-radius: var(--void-rt-radius-panel);\n    box-shadow: 0 4px 16px hsl(var(--black) / 12%);\n    padding: var(--void-rt-padding-panel);\n    pointer-events: auto;\n    opacity: 0;\n    transition: opacity 90ms ease;\n    will-change: opacity;\n}\n\n.void-rt-panel::-webkit-scrollbar {\n    display: none;\n}\n\n.void-rt-panel[data-visible="true"] {\n    opacity: 1;\n}\n\n.void-rt-list {\n    display: grid;\n    grid-template-columns: repeat(var(--void-rt-count, 5), var(--void-rt-card-width));\n    gap: var(--void-rt-gap);\n    width: max-content;\n    max-width: 100%;\n    padding: 2px;\n}\n\n.void-rt-card {\n    all: unset;\n    box-sizing: border-box;\n    width: var(--void-rt-card-width);\n    min-width: var(--void-rt-card-width);\n    max-width: var(--void-rt-card-width);\n    display: flex;\n    flex-direction: column;\n    gap: 8px;\n    border-radius: var(--void-rt-radius-card);\n    border: var(--void-rt-border-card) solid transparent;\n    outline: 0;\n    background: transparent;\n    padding: var(--void-rt-padding-card);\n    color: var(--fg-primary);\n    cursor: pointer;\n    box-shadow: none;\n    transition:\n        border-color 140ms ease,\n        box-shadow var(--void-rt-motion-card);\n}\n\n.void-rt-card[data-active="true"] {\n    z-index: 1;\n    border-color: color-mix(in srgb, var(--void-rt-card-accent, var(--void-rt-accent)) 82%, var(--border-l2));\n    background: transparent;\n    box-shadow:\n        0 0 0 1px color-mix(in srgb, var(--void-rt-card-accent, var(--void-rt-accent)) 55%, transparent);\n}\n\n.void-rt-card:focus-visible {\n    border-color: color-mix(in srgb, var(--void-rt-card-accent, var(--void-rt-accent)) 88%, var(--border-l2));\n    box-shadow:\n        0 0 0 1px color-mix(in srgb, var(--void-rt-card-accent, var(--void-rt-accent)) 60%, transparent);\n}\n\n.void-rt-thumb {\n    position: relative;\n    width: 100%;\n    aspect-ratio: 16 / 9;\n    overflow: hidden;\n    border-radius: var(--void-rt-radius-thumb);\n    background: color-mix(in srgb, var(--void-rt-card-accent, var(--void-rt-accent)) 14%, var(--surface-l1));\n}\n\n.void-rt-thumb::after {\n    content: "";\n    position: absolute;\n    inset: var(--void-rt-thumb-stroke-inset);\n    z-index: 2;\n    border-radius: calc(var(--void-rt-radius-thumb) + var(--void-rt-thumb-stroke-radius-offset));\n    box-sizing: border-box;\n    border: 1px solid var(--void-rt-thumb-stroke-color);\n    box-shadow: none;\n    pointer-events: none;\n}\n\n.void-rt-shot {\n    position: absolute;\n    inset: 0;\n    z-index: 1;\n    overflow: hidden;\n    pointer-events: none;\n    user-select: none;\n}\n\n.void-rt-shot,\n.void-rt-shot * {\n    pointer-events: none !important;\n    scrollbar-width: none;\n}\n\n.void-rt-thumb:has(.void-rt-shot) .void-rt-fallback {\n    display: none;\n}\n\n.void-rt-cover {\n    position: absolute;\n    inset: 0;\n    z-index: 1;\n    width: 100%;\n    height: 100%;\n    display: block;\n    object-fit: cover;\n    object-position: top center;\n}\n\n.void-rt-mark {\n    display: none !important;\n}\n\n.void-rt-page {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    flex-direction: column;\n    justify-content: flex-start;\n    gap: 8px;\n    overflow: hidden;\n    padding: 8px 12px 12px;\n    background: var(--surface-l1);\n    color: var(--fg-primary);\n    font-family: inherit;\n}\n\n.void-rt-page-line {\n    display: -webkit-box;\n    align-self: flex-start;\n    width: fit-content;\n    max-width: 94%;\n    overflow: hidden;\n    color: var(--fg-secondary);\n    font-size: 11px;\n    font-weight: 400;\n    line-height: 1.35;\n    overflow-wrap: anywhere;\n    /* stylelint-disable-next-line property-no-vendor-prefix */\n    -webkit-box-orient: vertical;\n    -webkit-line-clamp: 4;\n    line-clamp: 4;\n}\n\n.void-rt-page-line-user,\n.void-rt-page-line[data-role="user"] {\n    align-self: flex-end;\n    width: fit-content;\n    max-width: 78%;\n    padding: 6px 8px;\n    border-radius: 12px 12px 4px 12px;\n    background: var(--surface-l2);\n    color: var(--fg-primary);\n    -webkit-line-clamp: 2;\n    line-clamp: 2;\n}\n\n.void-rt-page-line[data-role="assistant"] {\n    align-self: flex-start;\n    padding: 0;\n    border-radius: 0;\n    background: none;\n    color: var(--fg-secondary);\n}\n\n.void-rt-fallback {\n    position: absolute;\n    inset: 0;\n    z-index: 1;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.void-rt-favicon {\n    width: 38px;\n    height: 38px;\n    border-radius: var(--void-rt-radius-icon);\n    object-fit: cover;\n    display: block;\n}\n\n.void-rt-favicon[data-broken="true"],\n.void-rt-title-favicon[data-broken="true"] {\n    visibility: hidden;\n}\n\n.void-rt-meta {\n    min-width: 0;\n    display: grid;\n    gap: 4px;\n    padding: 0 var(--void-rt-meta-inline-padding);\n}\n\n.void-rt-name-row {\n    min-width: 0;\n}\n\n.void-rt-title-favicon {\n    display: none;\n}\n\n.void-rt-name {\n    min-width: 0;\n    display: block;\n    overflow: hidden;\n    color: var(--fg-primary);\n    font-size: 12px;\n    font-weight: 500;\n    line-height: 1.16;\n    letter-spacing: inherit;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.void-rt-host {\n    min-width: 0;\n    display: flex;\n    align-items: center;\n    gap: 4px;\n    overflow: hidden;\n    color: var(--fg-secondary);\n    font-size: 11px;\n    font-weight: 500;\n    line-height: 1.18;\n}\n\n.void-rt-folder {\n    width: 12px;\n    height: 12px;\n    flex: 0 0 12px;\n    display: block;\n}\n\n.void-rt-host-name {\n    min-width: 0;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.void-rt-empty {\n    min-width: min(22rem, calc(100vw - 3rem));\n    padding: 16px 20px;\n    color: var(--fg-primary);\n    font-size: 13px;\n    font-weight: 500;\n    line-height: 1.4;\n}\n\n.void-rt-panel[data-theme="dark"] {\n    color-scheme: dark;\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/recentTopics/index.tsx
-  var logger33 = new Logger2("RecentTopics");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/recentTopics/index.tsx
+  var logger32 = new Logger2("RecentTopics");
   var cl17 = classNameFactory("void-rt-");
   var HOME_KEY = "home";
   var HOME_SEP = "home:";
@@ -24866,7 +24809,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       const fromRoute = routeConvId(RoutingStore.useRoutingStore.getState().route);
       if (fromRoute != null && isHomeId(fromRoute)) return fromRoute;
     } catch (e3) {
-      logger33.debug("RoutingStore unavailable:", e3);
+      logger32.debug("RoutingStore unavailable:", e3);
     }
     return null;
   }
@@ -24883,7 +24826,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       for (let i3 = (historyStack?.length ?? 0) - 1; i3 >= 0; i3--) add(historyStack[i3]);
       return unique(ids);
     } catch (e3) {
-      logger33.debug("historyStack unavailable:", e3);
+      logger32.debug("historyStack unavailable:", e3);
       return [];
     }
   }
@@ -24950,7 +24893,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       const { byId, byIdWithWorkspaces, list: list2 } = ConversationStore.useConversationStore.getState();
       return byId[id] ?? byIdWithWorkspaces[id] ?? list2.find((c3) => c3.conversationId === id);
     } catch (e3) {
-      logger33.debug("Conversation lookup failed:", e3);
+      logger32.debug("Conversation lookup failed:", e3);
       return void 0;
     }
   }
@@ -25003,7 +24946,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       const conv = byId[id] ?? byIdWithWorkspaces[id];
       return asWorkspaceId2(conv?.workspaceId) || asWorkspaceId2(conv?.workspaces);
     } catch (e3) {
-      logger33.debug("convWorkspaceId failed:", e3);
+      logger32.debug("convWorkspaceId failed:", e3);
       return asWorkspaceId2(lookup(id)?.workspaceId) || asWorkspaceId2(lookup(id)?.workspaces);
     }
   }
@@ -25407,7 +25350,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
           delete wsNames[ws];
         }
         maybePaint();
-      }).catch((e3) => logger33.debug("workspace fetch failed:", e3)).finally(() => {
+      }).catch((e3) => logger32.debug("workspace fetch failed:", e3)).finally(() => {
         pendingWs.delete(id);
       });
     } catch {
@@ -25642,7 +25585,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     try {
       return responsesToLines(responsesOf(id));
     } catch (e3) {
-      logger33.debug("ResponseStore snapshot failed:", e3);
+      logger32.debug("ResponseStore snapshot failed:", e3);
       return [];
     }
   }
@@ -25792,7 +25735,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         if (id && id !== current3) captureId(id);
       }
     } catch (e3) {
-      logger33.debug("snapshot failed:", e3);
+      logger32.debug("snapshot failed:", e3);
     } finally {
       capturing = false;
     }
@@ -25908,7 +25851,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       const parsed = RoutingStore.urlToRoute(u3.pathname, new URLSearchParams(u3.search), u3.hash.replace(/^#/, ""));
       if (parsed?.page && parsed.page !== "unknown") return parsed;
     } catch (e3) {
-      logger33.debug("urlToRoute failed:", e3);
+      logger32.debug("urlToRoute failed:", e3);
     }
     return null;
   }
@@ -25919,7 +25862,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       if (!id) chat.setOptimisticConversationId(void 0);
       chat.setProjectId(asWorkspaceId2(workspaceId) || void 0);
     } catch (e3) {
-      logger33.debug("ChatPageStore update failed:", e3);
+      logger32.debug("ChatPageStore update failed:", e3);
     }
   }
   function navigateTo2(id) {
@@ -26004,17 +25947,17 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
             });
             applyChatPage2(id, ws);
             rememberProject(id);
-          }).catch((e3) => logger33.debug("workspace resolve failed:", e3));
+          }).catch((e3) => logger32.debug("workspace resolve failed:", e3));
         } catch (e3) {
-          logger33.debug("workspace fetch skipped:", e3);
+          logger32.debug("workspace fetch skipped:", e3);
         }
       }
     } catch (e3) {
-      logger33.error("Failed to navigate:", e3);
+      logger32.error("Failed to navigate:", e3);
       try {
         location.assign(hrefFor2(id, workspaceOf3(id) || void 0));
       } catch (navErr) {
-        logger33.error("Fallback navigation failed:", navErr);
+        logger32.error("Fallback navigation failed:", navErr);
       }
     }
   }
@@ -26040,7 +25983,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       if (current3 != null) bump(current3);
       if (topics().length > 1) selected = reverse ? topics().length - 1 : 1;
     } catch (e3) {
-      logger33.error("Failed to open switcher:", e3);
+      logger32.error("Failed to open switcher:", e3);
     } finally {
       suspendPaint = false;
     }
@@ -26080,7 +26023,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         if (open3) cycle2(e3.shiftKey);
         else begin(e3.shiftKey, true);
       } catch (err) {
-        logger33.error("Hotkey failed:", err);
+        logger32.error("Hotkey failed:", err);
       }
       return;
     }
@@ -26527,7 +26470,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         if (current3 != null) bump(current3);
         scheduleCapture();
       } catch (e3) {
-        logger33.error("Hydrate failed:", e3);
+        logger32.error("Hydrate failed:", e3);
       }
       if (!keys3) {
         keys3 = new AbortController();
@@ -26557,7 +26500,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       try {
         writeVisits(capVisits(readVisits()));
       } catch (e3) {
-        logger33.error("Settings update failed:", e3);
+        logger32.error("Settings update failed:", e3);
       }
     },
     zustand: {
@@ -26598,11 +26541,11 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/responseNotification/done1.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/responseNotification/done1.ts
   var DEFAULT_CHIME = "data:audio/mpeg;base64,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";
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/responseNotification/index.ts
-  var logger34 = new Logger2("ResponseNotification");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/responseNotification/index.ts
+  var logger33 = new Logger2("ResponseNotification");
   var LIVE_STATES = /* @__PURE__ */ new Set(["streaming", "optimistic", "reconnecting"]);
   var RETRY_MS3 = 80;
   var SAMPLE_VOLUME = 0.5;
@@ -26670,7 +26613,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       audioCtx = new AudioContext();
       return audioCtx;
     } catch (e3) {
-      logger34.debug("AudioContext unavailable:", e3);
+      logger33.debug("AudioContext unavailable:", e3);
       audioCtx = null;
       return null;
     }
@@ -26713,20 +26656,20 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     void loadBuffer(ctx, url).then(
       (buf) => playBuffer(ctx, buf),
       (err) => {
-        logger34.info("sample play failed:", err);
-        if (url !== DEFAULT_CHIME) void loadBuffer(ctx, DEFAULT_CHIME).then((buf) => playBuffer(ctx, buf), (e3) => logger34.info("default chime failed:", e3));
+        logger33.info("sample play failed:", err);
+        if (url !== DEFAULT_CHIME) void loadBuffer(ctx, DEFAULT_CHIME).then((buf) => playBuffer(ctx, buf), (e3) => logger33.info("default chime failed:", e3));
       }
     );
   }
   function playSound() {
     if (!userGestured) {
-      logger34.info("sound skipped, no user gesture yet");
+      logger33.info("sound skipped, no user gesture yet");
       return;
     }
     const ctx = getCtx();
     if (!ctx) return;
     const url = settings28.store.soundUrl?.trim() || DEFAULT_CHIME;
-    if (ctx.state === "suspended") void ctx.resume().then(() => playUrl(ctx, url), () => logger34.info("AudioContext resume failed"));
+    if (ctx.state === "suspended") void ctx.resume().then(() => playUrl(ctx, url), () => logger33.info("AudioContext resume failed"));
     else playUrl(ctx, url);
   }
   function isErrorResponse2(response) {
@@ -26739,7 +26682,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return !isErrorResponse2(response) && !isLiveResponse2(response);
   }
   function notify(responseId, state4) {
-    logger34.info("notify", responseId, state4 ?? "unset", "permission", Notification.permission);
+    logger33.info("notify", responseId, state4 ?? "unset", "permission", Notification.permission);
     if (settings28.store.onlyWhenHidden && document.visibilityState === "visible") return;
     if (settings28.store.sound) playSound();
     if (settings28.store.browserNotification) {
@@ -26761,28 +26704,28 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   }
   function onStreamEnd6({ responseId }) {
-    logger34.info("streamEnd", responseId);
+    logger33.info("streamEnd", responseId);
     if (retryTimer2) clearTimeout(retryTimer2);
     const attempt = (retried2) => {
       let response;
       try {
         response = ResponseStore.useResponseStore.getState().byId[responseId];
       } catch (e3) {
-        logger34.info("ResponseStore unavailable:", e3);
+        logger33.info("ResponseStore unavailable:", e3);
       }
       if (shouldNotify(response)) {
         notifyOnce(responseId, response?.state ?? "gateway");
         return;
       }
       if (isErrorResponse2(response)) {
-        logger34.info("skip error", responseId);
+        logger33.info("skip error", responseId);
         return;
       }
       if (!retried2) {
         retryTimer2 = setTimeout(() => attempt(true), RETRY_MS3);
         return;
       }
-      logger34.info("skip", responseId, response?.state ?? "unset");
+      logger33.info("skip", responseId, response?.state ?? "unset");
     };
     attempt(false);
   }
@@ -26881,10 +26824,10 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/settingsFlyout/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/settingsFlyout/styles.css
   registerStyle("settingsFlyout", "/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-sf-menu-icon {\n    width: var(--grok-icon-size, 16px);\n    height: var(--grok-icon-size, 16px);\n    color: var(--fg-secondary);\n    flex-shrink: 0;\n}\n\n.void-sf-group {\n    padding: 0.25rem 0.5rem 0.125rem;\n    pointer-events: none;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/settingsFlyout/icons.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/settingsFlyout/icons.tsx
   function grokSvg(props, ...children) {
     return /* @__PURE__ */ h(
       "svg",
@@ -26905,7 +26848,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     /* @__PURE__ */ h("path", { fill: "currentColor", d: "m13.456 1.75.296.445c.832 1.247 1.198 1.654 1.558 1.818.321.146.82.172 2.242-.157l.54-.124 2.171 2.171-.124.54c-.328 1.423-.302 1.921-.156 2.243.164.36.57.726 1.817 1.557l.446.297v2.92l-.446.297c-1.247.831-1.653 1.198-1.817 1.558-.146.32-.172.82.156 2.242l.124.54-2.17 2.17-.54-.123c-1.423-.329-1.922-.303-2.243-.157-.36.164-.726.57-1.558 1.818l-.296.445h-2.92l-.297-.445c-.832-1.247-1.198-1.654-1.558-1.818-.321-.146-.82-.172-2.242.157l-.54.124-2.171-2.171.124-.54c.328-1.423.303-1.921.156-2.242-.164-.36-.57-.727-1.817-1.558l-.445-.297v-2.92l.445-.297c1.247-.831 1.653-1.198 1.817-1.557.147-.322.172-.82-.156-2.243l-.124-.54 2.17-2.17.541.123c1.422.329 1.92.303 2.242.157.36-.164.727-.57 1.558-1.818l.297-.445zm-1.853 2c-.637.93-1.249 1.699-2.092 2.083-.875.4-1.845.324-2.977.092l-.614.613c.232 1.132.308 2.102-.091 2.978-.385.842-1.153 1.454-2.083 2.09v.787c.93.636 1.698 1.248 2.083 2.091.399.876.323 1.845.091 2.977l.614.613c1.132-.232 2.102-.306 2.977.093.843.384 1.455 1.153 2.092 2.083h.785c.637-.93 1.249-1.699 2.092-2.083.875-.399 1.845-.325 2.976-.093l.614-.613c-.232-1.132-.306-2.101.093-2.977.384-.843 1.152-1.455 2.083-2.091v-.787c-.93-.636-1.7-1.248-2.083-2.09-.4-.876-.325-1.846-.093-2.978l-.614-.613c-1.131.232-2.1.307-2.976-.092-.843-.384-1.455-1.153-2.092-2.083zM14.001 12A2 2 0 1 0 10 12a2 2 0 0 0 4 0m2 0A4 4 0 1 1 8 12a4 4 0 0 1 8 0" })
   );
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/settingsFlyout/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/settingsFlyout/index.tsx
   var cl18 = classNameFactory("void-sf-");
   var settings29 = definePluginSettings({
     showOpenSettings: {
@@ -27080,11 +27023,11 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/skillBlocker/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/skillBlocker/index.ts
   var SKILLS_PATH = "/rest/user-skills";
   var MIN_POLL_SEC = 5;
   var MENU_ROOTS = '[role="dialog"], [role="menu"], [role="listbox"]';
-  var logger35 = new Logger2("SkillBlocker");
+  var logger34 = new Logger2("SkillBlocker");
   var settings30 = definePluginSettings({
     blockedSkills: {
       type: OptionType.STRING,
@@ -27182,12 +27125,12 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     try {
       data = await res.clone().json();
     } catch (e3) {
-      logger35.warn("Skill list was not JSON", e3);
+      logger34.warn("Skill list was not JSON", e3);
       return res;
     }
     const stripped = stripSkills(data, blocked2);
     if (!stripped) return res;
-    logger35.info(`Hid ${stripped.removed.join(", ")}`);
+    logger34.info(`Hid ${stripped.removed.join(", ")}`);
     const headers = new Headers(res.headers);
     headers.delete("content-length");
     headers.delete("content-encoding");
@@ -27205,10 +27148,10 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       credentials: "include"
     });
     if (!res.ok) {
-      logger35.warn(`Delete ${name} failed`, res.status);
+      logger34.warn(`Delete ${name} failed`, res.status);
       return;
     }
-    logger35.info(`Removed ${name}`);
+    logger34.info(`Removed ${name}`);
     if (settings30.store.notify) showToast(`Removed skill ${name}.`, ToastType.SUCCESS);
     scheduleScrub();
   }
@@ -27224,7 +27167,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       try {
         data = await res.json();
       } catch (e3) {
-        logger35.warn("Skill list was not JSON", e3);
+        logger34.warn("Skill list was not JSON", e3);
         return;
       }
       const blocked2 = new Set(names);
@@ -27235,7 +27178,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       if (!hits.length) return;
       await Promise.all(hits.map((name) => removeSkill(name)));
     } catch (e3) {
-      logger35.error("Skill sweep failed", e3);
+      logger34.error("Skill sweep failed", e3);
     } finally {
       sweeping = false;
     }
@@ -27260,12 +27203,12 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       else if (type === "json") data = xhr.response;
       else return;
     } catch (e3) {
-      logger35.warn("xhr skill list was not JSON", e3);
+      logger34.warn("xhr skill list was not JSON", e3);
       return;
     }
     const stripped = stripSkills(data, blocked2);
     if (!stripped) return;
-    logger35.info(`Hid ${stripped.removed.join(", ")}`);
+    logger34.info(`Hid ${stripped.removed.join(", ")}`);
     const parsed = JSON.parse(stripped.body);
     try {
       Object.defineProperty(xhr, "responseText", { configurable: true, get: () => stripped.body });
@@ -27274,7 +27217,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         get: () => type === "json" ? parsed : stripped.body
       });
     } catch (e3) {
-      logger35.warn("xhr skill list patch failed", e3);
+      logger34.warn("xhr skill list patch failed", e3);
     }
     scheduleScrub();
   }
@@ -27287,7 +27230,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       try {
         xhrMeta3.set(this, { method: String(method).toUpperCase(), url: requestUrl3(url) });
       } catch (e3) {
-        logger35.debug("xhr open failed", e3);
+        logger34.debug("xhr open failed", e3);
       }
       return origXhrOpen3.call(this, method, url, ...rest);
     };
@@ -27444,7 +27387,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/stableComposer/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/stableComposer/index.ts
   var cachedDeps = null;
   var cachedSig = "";
   function sigOf(value) {
@@ -27498,7 +27441,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/starry/index.tsx
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/starry/index.tsx
   var DEFAULT_COLOR = "#ffffff";
   var StarsBackground = findExportedComponentLazy("StarsBackground");
   function hexToRgb(hex) {
@@ -27554,10 +27497,10 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     ]
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/streamerMode/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/streamerMode/styles.css
   registerStyle("streamerMode", '/* stylelint-disable no-descending-specificity */\n\n/* Sidebar avatar */\nhtml.void-streamer-sidebar-avatar [data-sidebar="footer"] button[data-state]>div {\n    filter: blur(6px);\n    transition: filter 0.2s ease;\n}\n\nhtml.void-streamer-sidebar-avatar [data-sidebar="footer"] button[data-state]:hover>div,\nhtml.void-streamer-sidebar-avatar .void-sidebar-card:hover button[data-state]>div {\n    filter: none;\n}\n\n/* Sidebar username */\nhtml.void-streamer-sidebar-name .void-sidebar-info {\n    filter: blur(6px);\n    transition: filter 0.2s ease;\n}\n\nhtml.void-streamer-sidebar-name .void-sidebar-card:hover .void-sidebar-info {\n    filter: none;\n}\n\n/* Account tab avatar (inside settings dialog) */\nhtml.void-streamer-account-avatar [role="dialog"] .w-12.h-12 img {\n    filter: blur(6px);\n    transition: filter 0.2s ease;\n}\n\nhtml.void-streamer-account-avatar [role="dialog"] .w-12.h-12:hover img {\n    filter: none;\n}\n\n/* Account tab username */\nhtml.void-streamer-account-name [role="dialog"] .p-1.min-w-0.text-sm>.text-sm.font-medium {\n    filter: blur(6px);\n    transition: filter 0.2s ease;\n}\n\nhtml.void-streamer-account-name [role="dialog"] .p-1.min-w-0.text-sm:hover>.text-sm.font-medium {\n    filter: none;\n}\n\n/* Account tab email */\nhtml.void-streamer-account-email [role="dialog"] .p-1.min-w-0.text-sm>.text-secondary.truncate {\n    filter: blur(6px);\n    transition: filter 0.2s ease;\n}\n\nhtml.void-streamer-account-email [role="dialog"] .p-1.min-w-0.text-sm:hover>.text-secondary.truncate {\n    filter: none;\n}\n\n/* Account tab birth year */\nhtml.void-streamer-account-age [role="dialog"] .text-fg-secondary.font-normal {\n    filter: blur(6px);\n    transition: filter 0.2s ease;\n}\n\nhtml.void-streamer-account-age [role="dialog"] .text-fg-secondary.font-normal:hover {\n    filter: none;\n}\n\n/* Conversation titles in sidebar (pinned + recent buckets) */\nhtml.void-streamer-conversations [data-sidebar="content"] a[href*="/c/"]>span {\n    filter: blur(6px);\n    transition: filter 0.2s ease;\n}\n\nhtml.void-streamer-conversations [data-sidebar="content"] a[href*="/c/"]:hover>span {\n    filter: none;\n}\n\n/* Project names in sidebar */\nhtml.void-streamer-projects [data-sidebar="content"] a[href*="/project/"]>span {\n    filter: blur(6px);\n    transition: filter 0.2s ease;\n}\n\nhtml.void-streamer-projects [data-sidebar="content"] a[href*="/project/"]:hover>span {\n    filter: none;\n}\n\n@media (prefers-reduced-motion: reduce) {\n    html.void-streamer-sidebar-avatar [data-sidebar="footer"] button[data-state]>div,\n    html.void-streamer-sidebar-name .void-sidebar-info,\n    html.void-streamer-account-avatar [role="dialog"] .w-12.h-12 img,\n    html.void-streamer-account-name [role="dialog"] .p-1.min-w-0.text-sm>.text-sm.font-medium,\n    html.void-streamer-account-email [role="dialog"] .p-1.min-w-0.text-sm>.text-secondary.truncate,\n    html.void-streamer-account-age [role="dialog"] .text-fg-secondary.font-normal,\n    html.void-streamer-conversations [data-sidebar="content"] a[href*="/c/"]>span,\n    html.void-streamer-projects [data-sidebar="content"] a[href*="/project/"]>span { transition: none; }\n}\n');
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/streamerMode/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/streamerMode/index.ts
   var CSS_CLASSES = {
     sidebarAvatar: "void-streamer-sidebar-avatar",
     sidebarName: "void-streamer-sidebar-name",
@@ -27633,10 +27576,10 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/usageDisplay/styles.css
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/usageDisplay/styles.css
   registerStyle("usageDisplay", "/*\n * Void++, a modification for grok.com\n * Copyright (c) 2026 Void++ Contributors\n * SPDX-License-Identifier: GPL-3.0-or-later\n */\n\n.void-ud-trigger {\n    display: flex;\n    gap: 0.25rem;\n    align-items: center;\n    justify-content: center;\n    cursor: pointer;\n    user-select: none;\n    white-space: nowrap;\n}\n\n.void-ud-label {\n    font-size: 0.875rem;\n    font-weight: 500;\n    font-variant-numeric: tabular-nums;\n}\n\nbutton:has(.void-ud-trigger) {\n    height: var(--grok-control-height-lg, 32px) !important;\n    min-height: var(--grok-control-height-lg, 32px) !important;\n    max-height: var(--grok-control-height-lg, 32px) !important;\n    border-radius: 999px !important;\n    overflow: visible !important;\n}\n\nbutton:has(.void-ud-icon-only) {\n    width: var(--grok-control-height-lg, 32px) !important;\n    min-width: var(--grok-control-height-lg, 32px) !important;\n    max-width: var(--grok-control-height-lg, 32px) !important;\n    padding-inline: 0 !important;\n}\n\nbutton:has(.void-ud-trigger > .void-ud-label) {\n    width: auto !important;\n    max-width: none !important;\n    border-radius: 999px !important;\n    padding-inline: 0.5rem !important;\n}\n\nbutton:has(.void-ud-trigger):not(#void-ud-x)::before,\nbutton:has(.void-ud-trigger):not(#void-ud-x)::after {\n    content: none !important;\n    background: transparent !important;\n    background-image: none !important;\n    box-shadow: none !important;\n}\n\n.void-ud-ring {\n    display: block;\n    color: inherit;\n}\n\n.void-ud-ring-track {\n    fill: none;\n    stroke: color-mix(in srgb, currentcolor 35%, transparent);\n    stroke-width: 2;\n}\n\n.void-ud-ring-fill {\n    fill: none;\n    stroke: currentcolor;\n    stroke-width: 2;\n    stroke-linecap: round;\n}\n\n.void-ud-ring-warning {\n    color: var(--fg-warning);\n}\n\n.void-ud-ring-danger {\n    color: var(--fg-danger);\n}\n\n.void-ud-panel {\n    min-width: 11rem;\n}\n\n.void-ud-used {\n    font-variant-numeric: tabular-nums;\n    letter-spacing: -0.02em;\n}\n\n.void-ud-today {\n    padding-bottom: 0.5rem;\n    border-bottom: 1px solid color-mix(in srgb, currentcolor 16%, transparent);\n}\n\n.void-ud-history {\n    min-height: 0;\n    min-width: 0;\n    flex: 1;\n}\n\n.void-ud-chart {\n    display: flex;\n    align-items: stretch;\n    gap: 0.35rem;\n    min-height: 0;\n    min-width: 0;\n    width: 100%;\n    overflow-x: auto;\n    overflow-anchor: none;\n    height: 9.25rem;\n    outline: none;\n}\n\n.void-ud-bar {\n    flex: 1 0 2.5rem;\n    min-width: 2.5rem;\n    height: 100%;\n    padding: 0.25rem 0.15rem 0.2rem;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: flex-end;\n    gap: 0.3rem;\n    border: 0;\n    background: transparent;\n    font: inherit;\n    border-radius: 0.5rem;\n    color: inherit;\n    cursor: pointer;\n}\n\n.void-ud-bar:hover,\n.void-ud-bar-on {\n    background: var(--surface-l2);\n}\n\n.void-ud-bar-track {\n    display: flex;\n    flex: 1;\n    align-items: flex-end;\n    justify-content: center;\n    width: 100%;\n    min-height: 0;\n}\n\n.void-ud-bar-fill {\n    width: 1.1rem;\n    min-height: 2px;\n    border-radius: 4px 4px 0 0;\n    background: hsl(from var(--fg-primary) h s l / 45%);\n}\n\n.void-ud-bar-on .void-ud-bar-fill {\n    background: var(--fg-primary);\n}\n\n.void-ud-bar-empty .void-ud-bar-fill {\n    background: var(--border-l1);\n}\n\n.void-ud-bar-value {\n    font-size: 0.6875rem;\n    line-height: 1;\n    font-variant-numeric: tabular-nums;\n    font-weight: 550;\n    min-height: 0.6875rem;\n    white-space: nowrap;\n    opacity: 0.85;\n}\n\n.void-ud-bar-empty .void-ud-bar-value {\n    opacity: 0;\n}\n\n.void-ud-bar-on .void-ud-bar-value {\n    opacity: 1;\n}\n\n.void-ud-bar-label {\n    font-size: 0.6875rem;\n    line-height: 1;\n    font-variant-numeric: tabular-nums;\n    opacity: 0.7;\n    white-space: nowrap;\n}\n\n.void-ud-bar-on .void-ud-bar-label {\n    opacity: 1;\n    font-weight: 550;\n}\n\n.void-ud-detail {\n    padding-top: 0.5rem;\n    border-top: 1px solid color-mix(in srgb, currentcolor 16%, transparent);\n}\n\n.void-ud-formula {\n    width: max-content;\n    max-width: 100%;\n    font-variant-numeric: tabular-nums;\n}\n\n.void-ud-formula-term,\n.void-ud-formula-op-col {\n    min-width: 0;\n}\n\n.void-ud-formula-label,\n.void-ud-formula-value,\n.void-ud-formula-op {\n    display: block;\n    width: 100%;\n    text-align: center;\n    font-size: 0.875rem;\n    line-height: 1.2;\n}\n\n.void-ud-formula-label,\n.void-ud-formula-op {\n    color: var(--fg-secondary);\n}\n\n.void-ud-formula-value {\n    font-weight: 550;\n}\n\n.void-ud-formula-caption {\n    font-variant-numeric: tabular-nums;\n    letter-spacing: -0.02em;\n}\n\n.void-ud-repair {\n    width: 100%;\n}\n\n.void-ud-repair-input {\n    width: 5.5rem;\n}\n\n.void-ud-toggle {\n    width: 100%;\n}\n");
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/usageDisplay/credits.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/usageDisplay/credits.ts
   var CREDITS_CONFIG_PATH = "/grok_api_v2.GrokBuildBilling/GetGrokCreditsConfig";
   var REQUEST_TIMEOUT_MS = 12e3;
   var BOT_WEEKLY_LABEL = "Weekly Grok Bot Limit";
@@ -27982,7 +27925,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/usageDisplay/stats.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/usageDisplay/stats.ts
   var STATS_STORAGE_PREFIX = "void-usage-display:stats:v1:";
   var STATS_VERSION = 1;
   var RESET_DROP_PERCENT = 5;
@@ -27997,7 +27940,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   var CHART_SCALE_MIN = 20;
   var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   var DAY_MS2 = 864e5;
-  var logger36 = new Logger2("UsageDisplay");
+  var logger35 = new Logger2("UsageDisplay");
   function isRecord2(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
   }
@@ -28051,7 +27994,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     try {
       return localStorage.getItem(key);
     } catch (error) {
-      logger36.debug("Failed to read usage stats", error);
+      logger35.debug("Failed to read usage stats", error);
       return memory3.get(key) ?? null;
     }
   }
@@ -28063,7 +28006,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     try {
       localStorage.setItem(key, value);
     } catch (error) {
-      logger36.debug("Failed to persist usage stats", error);
+      logger35.debug("Failed to persist usage stats", error);
       memory3.set(key, value);
     }
   }
@@ -28075,7 +28018,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     try {
       localStorage.removeItem(key);
     } catch (error) {
-      logger36.debug("Failed to clear usage stats", error);
+      logger35.debug("Failed to clear usage stats", error);
       memory3.delete(key);
     }
   }
@@ -28093,7 +28036,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       }
       return { version: STATS_VERSION, userId, days };
     } catch (error) {
-      logger36.debug("Failed to read usage stats", error);
+      logger35.debug("Failed to read usage stats", error);
       return emptyStore(userId);
     }
   }
@@ -28257,8 +28200,8 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     return clamp(Math.floor(finiteNumber(value) ?? DELAY_DEFAULT), DELAY_MIN, DELAY_MAX);
   }
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/usageDisplay/index.tsx
-  var logger37 = new Logger2("UsageDisplay");
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/usageDisplay/index.tsx
+  var logger36 = new Logger2("UsageDisplay");
   var cl19 = classNameFactory("void-ud-");
   var settings33 = definePluginSettings({
     usageStats: {
@@ -28358,7 +28301,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       await hook3.getState().refreshUsage();
       return normalizeBotUsage(hook3.getState().usage);
     } catch (error) {
-      logger37.warn("Failed to fetch Grok Bot usage", error);
+      logger36.warn("Failed to fetch Grok Bot usage", error);
       return null;
     }
   }
@@ -28403,7 +28346,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         }
         const pageUsage = readNativeUsage();
         const remote = await fetchOfficialUsage().then((usage) => ({ ok: true, usage })).catch((error) => {
-          logger37.warn("Failed to fetch official usage", error);
+          logger36.warn("Failed to fetch official usage", error);
           return { ok: false };
         });
         if (currentPoolId() !== poolId) return false;
@@ -28804,7 +28747,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
           void refresh("route");
         });
       } catch (error) {
-        logger37.warn("RoutingStore subscribe failed", error);
+        logger36.warn("RoutingStore subscribe failed", error);
       }
     },
     stop() {
@@ -28820,7 +28763,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/userQuotes/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/userQuotes/index.ts
   var STYLE_NAME10 = "userQuotes";
   var SEL = '[data-testid="user-message"] blockquote:not(.twitter-tweet)';
   var settings34 = definePluginSettings({
@@ -28872,7 +28815,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     }
   });
 
-  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork-fix-parallel-audit/src/plugins/widerChat/index.ts
+  // ../../../../../../../Users/zhutaiyu/Downloads/Cursor Workspace/Void Fork/src/plugins/widerChat/index.ts
   var STYLE_NAME11 = "widerChat";
   var settings35 = definePluginSettings({
     width: {
@@ -29258,7 +29201,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
 
   // core/lib/events.js
-  var logger38 = new Logger("Events", "#fde68a");
+  var logger37 = new Logger("Events", "#fde68a");
   var handlers = /* @__PURE__ */ new Map();
   var Events = Object.freeze({
     PLUGIN_TOGGLE: "pluginToggle",
@@ -29277,8 +29220,8 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     siteEvents = new Set(Array.isArray(list2) ? list2 : []);
   }
   var isKnownEvent = (name) => CORE.has(name) || siteEvents.has(name);
-  function subscribe2(event, handler2) {
-    if (!isKnownEvent(event)) logger38.debug(`订阅了当前站点没有声明的事件 ${event}`);
+  function subscribe(event, handler2) {
+    if (!isKnownEvent(event)) logger37.debug(`订阅了当前站点没有声明的事件 ${event}`);
     let set = handlers.get(event);
     if (!set) handlers.set(event, set = /* @__PURE__ */ new Set());
     set.add(handler2);
@@ -29291,13 +29234,13 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       try {
         h5(data);
       } catch (e3) {
-        logger38.error(`事件 ${event} 的处理函数出错`, e3);
+        logger37.error(`事件 ${event} 的处理函数出错`, e3);
       }
     }
   }
 
   // core/lib/settings.js
-  var logger39 = new Logger("Settings", "#86efac");
+  var logger38 = new Logger("Settings", "#86efac");
   var STORAGE_KEY2 = "UserscriptPPSettings";
   var SITE_STORAGE_KEY = `UserscriptPP:${SCRIPT_ID}:settings`;
   var IDB_NAME = `UserscriptPP:${SCRIPT_ID}`;
@@ -29325,7 +29268,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     try {
       fn2(...args);
     } catch (e3) {
-      logger39.error("设置监听者出错", e3);
+      logger38.error("设置监听者出错", e3);
     }
   }
   var dirty2 = /* @__PURE__ */ new Set();
@@ -29623,7 +29566,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         return true;
       }
     } catch (e3) {
-      logger39.warn("同步读取设置失败", e3);
+      logger38.warn("同步读取设置失败", e3);
     }
     return false;
   }
@@ -29680,7 +29623,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       v22 = await awaitMaybe(readV2());
       if (!v22 && GM2.get) legacy = parseStored(await awaitMaybe(GM2.get(STORAGE_KEY2)));
     } catch (e3) {
-      logger39.debug("从 GM 读取失败", e3);
+      logger38.debug("从 GM 读取失败", e3);
     }
     if (v22 && !Object.keys(v22.data.plugins).length) v22 = null;
     const stamped = (d3) => !!(revOf(d3) || savedAtOf(d3));
@@ -29699,7 +29642,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         forceParts.add(part);
         lastBody.delete(part);
         restored = true;
-        logger39.info(`本页上次写入的 ${part === META2 ? "顶层设置" : part} 没落到脚本管理器存储里,已从本站镜像补回`);
+        logger38.info(`本页上次写入的 ${part === META2 ? "顶层设置" : part} 没落到脚本管理器存储里,已从本站镜像补回`);
       }
     } else if (legacy && stamped(legacy)) {
       chosen = { name: "GM", data: legacy };
@@ -29712,7 +29655,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
             const data = parseStored(await read2());
             if (data) found.push({ name, data, rev: revOf(data), at: savedAtOf(data), score: richness(data) });
           } catch (e3) {
-            logger39.debug(`从 ${name} 读取失败`, e3);
+            logger38.debug(`从 ${name} 读取失败`, e3);
           }
         }
       }
@@ -29732,12 +29675,12 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       markExplicitFrom(data);
       for (const k4 of pre) explicit.add(k4);
       replaceContents(mergeMissing(data, memory5));
-      logger39.info(`设置已从 ${chosen.name} 读取`);
+      logger38.info(`设置已从 ${chosen.name} 读取`);
     }
     ready2 = true;
     writeBootSnapshot();
     if ((restored || migrate) && GM2.set) {
-      if (restored) logger39.info(`已从本站的 ${chosen.name === "GM" ? "镜像" : chosen.name} 救回设置并写回脚本管理器存储`);
+      if (restored) logger38.info(`已从本站的 ${chosen.name === "GM" ? "镜像" : chosen.name} 救回设置并写回脚本管理器存储`);
       scheduleSave();
     }
     for (const [part, x4] of [...pendingParts]) {
@@ -29862,7 +29805,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       return;
     }
     if (++reasserts > MAX_REASSERTS) {
-      logger39.warn(`设置和别的标签页反复冲突,已放弃重写:${paths.join(", ")}`);
+      logger38.warn(`设置和别的标签页反复冲突,已放弃重写:${paths.join(", ")}`);
       reasserts = 0;
       return;
     }
@@ -30012,11 +29955,11 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       }
     }
     if (changedPaths.length) {
-      logger39.debug(`已从其他标签页同步 ${changedPaths.length} 项设置`);
+      logger38.debug(`已从其他标签页同步 ${changedPaths.length} 项设置`);
       dispatch(Events.SETTINGS_SYNC, { paths: changedPaths });
     }
     if (sibling) {
-      if (keep.length) logger39.debug(`和别的标签页同时保存,重写本页的 ${keep.length} 项`);
+      if (keep.length) logger38.debug(`和别的标签页同时保存,重写本页的 ${keep.length} 项`);
       protectAndReassert(keep);
     }
     writeBootSnapshot();
@@ -30119,7 +30062,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       });
     } catch (e3) {
       if (granted) throw e3;
-      logger39.debug("拿不到设置写入锁,直接写", e3);
+      logger38.debug("拿不到设置写入锁,直接写", e3);
       return fn2(false);
     } finally {
       clearTimeout(timer5);
@@ -30156,7 +30099,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       const rev = Math.max(0, ...[...partVer.values()].map((v3) => v3.rev));
       (W3.localStorage || localStorage).setItem(SITE_STORAGE_KEY, serialize({ ...doc3, [SAVED_AT]: Date.now(), [REV]: rev, [WRITER]: TAB_WRITER, [MIRROR]: { v: FORMAT, vers, base, parts: sortedParts() } }));
     } catch (e3) {
-      logger39.debug("写入 localStorage 镜像失败", e3);
+      logger38.debug("写入 localStorage 镜像失败", e3);
     }
   }
   function applyMirror(m3) {
@@ -30317,7 +30260,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         try {
           plan = planWrites(wrote);
         } catch (e3) {
-          logger39.warn("设置序列化失败", e3);
+          logger38.warn("设置序列化失败", e3);
           for (const p3 of wrote) dirty2.add(p3);
           return;
         }
@@ -30329,7 +30272,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
               job = writeOne(w4, wrote);
               if (job.r && typeof job.r.then === "function") await job.r;
             } catch (e3) {
-              logger39.warn("写入设置失败", e3);
+              logger38.warn("写入设置失败", e3);
               for (const p3 of wrote) if (partsOfPath(p3).includes(w4.part)) dirty2.add(p3);
               pendingSave = true;
               continue;
@@ -30379,7 +30322,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         bases.set(c3.part, c3.prev);
         done.push(c3);
       } catch (e3) {
-        logger39.warn("写入设置失败", e3);
+        logger38.warn("写入设置失败", e3);
       }
     }
     if (done.length) {
@@ -30402,7 +30345,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       await idbSet2(SITE_STORAGE_KEY, pending4.json);
       lastSiteBody = pending4.body;
     } catch (e3) {
-      logger39.debug("写入 IndexedDB 备份失败", e3);
+      logger38.debug("写入 IndexedDB 备份失败", e3);
     }
   }
   var debouncedSave = debounce2(() => {
@@ -30433,7 +30376,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         applyRemotePart(part, r3.deleted ? void 0 : r3.content, r3.ver, { parts: r3.parts, deleted: r3.deleted });
       });
     } catch (e3) {
-      logger39.debug("监听脚本管理器存储失败", e3);
+      logger38.debug("监听脚本管理器存储失败", e3);
     }
   }
   function catchUpPart(part) {
@@ -30647,7 +30590,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
 
   // core/lib/patches.js
-  var logger40 = new Logger("Patcher", "#c4b5fd");
+  var logger39 = new Logger("Patcher", "#c4b5fd");
   var IDENT = "(?:[A-Za-z_$][\\w$]*)";
   function expandIdent(source) {
     let out = "";
@@ -30697,7 +30640,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       if (false) {
         const refs = [...replace.matchAll(/\$(\d+)/g)].map((m3) => +m3[1]);
         const max = refs.length ? Math.max(...refs) : 0;
-        if (max > countGroups(match)) logger40.warn(`${pluginName6}: 替换引用了 $${max},但 match 只有 ${countGroups(match)} 个捕获组`, String(match));
+        if (max > countGroups(match)) logger39.warn(`${pluginName6}: 替换引用了 $${max},但 match 只有 ${countGroups(match)} 个捕获组`, String(match));
       }
       allowSelfRefs(self.key, replace);
       replace = replace.replaceAll("$self", self.expr);
@@ -30733,7 +30676,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     try {
       return !!pred();
     } catch (e3) {
-      logger40.error(`${label} 的 predicate 抛出异常`, e3);
+      logger39.error(`${label} 的 predicate 抛出异常`, e3);
       return false;
     }
   }
@@ -30840,7 +30783,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       try {
         hit = matchesFind(code, p3.find);
       } catch (e3) {
-        logger40.error(`${p3.plugin}: find 出错`, e3);
+        logger39.error(`${p3.plugin}: find 出错`, e3);
         continue;
       }
       if (false) p3.ms = (p3.ms || 0) + (now() - t0);
@@ -30867,7 +30810,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
             statuses.push({ match: String(r3.match), status: "noEffect" });
             stats2.noEffect++;
             failed3 = true;
-            if (!p3.noWarn && !r3.noWarn) logger40.warn(`${p3.plugin}: 替换无效果(模块 ${moduleId})`, describeFind(p3.rawFind), String(r3.match));
+            if (!p3.noWarn && !r3.noWarn) logger39.warn(`${p3.plugin}: 替换无效果(模块 ${moduleId})`, describeFind(p3.rawFind), String(r3.match));
           } else {
             code = next;
             statuses.push({ match: String(r3.match), status: "applied" });
@@ -30876,13 +30819,13 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
           statuses.push({ match: String(r3.match), status: "error", error: String(e3) });
           stats2.errors++;
           failed3 = true;
-          logger40.error(`${p3.plugin}: 替换出错(模块 ${moduleId})`, describeFind(p3.rawFind), e3);
+          logger39.error(`${p3.plugin}: 替换出错(模块 ${moduleId})`, describeFind(p3.rawFind), e3);
         }
       }
       if (p3.group && failed3) {
         code = before;
         for (const s3 of statuses) if (s3.status === "applied" || s3.status === "noEffect") s3.status = "reverted";
-        if (!p3.noWarn) logger40.warn(`${p3.plugin}: 成组补丁未全部生效,已撤销(模块 ${moduleId})`, describeFind(p3.rawFind));
+        if (!p3.noWarn) logger39.warn(`${p3.plugin}: 成组补丁未全部生效,已撤销(模块 ${moduleId})`, describeFind(p3.rawFind));
       }
       const appliedCount = statuses.filter((s3) => s3.status === "applied").length;
       if (appliedCount) appliedPlugins.add(p3.plugin);
@@ -30892,7 +30835,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   }
 
   // core/lib/turbopack.js
-  var logger41 = new Logger("Turbopack", "#93c5fd");
+  var logger40 = new Logger("Turbopack", "#93c5fd");
   var fnToString = Function.prototype.toString;
   var META3 = Symbol.for("uspp.voidpp.factory");
   var patches2 = [];
@@ -30948,7 +30891,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     try {
       cb(id, meta ? meta.plugins.slice() : [], meta ? meta.results.filter((r3) => r3.replacements.some((x4) => x4.status === "bypassed")) : []);
     } catch (e3) {
-      logger41.error("补丁失效监听者出错", e3);
+      logger40.error("补丁失效监听者出错", e3);
     }
   }
   var appliedEntries = (meta) => meta.results.flatMap((r3) => r3.replacements.filter((x4) => x4.status === "applied"));
@@ -30969,7 +30912,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       }
       patchStats.bypassed += entries2.length;
     }
-    logger41.warn(`模块 ${id} 的补丁没有生效(${why}),相关插件改用运行时兜底:${meta ? meta.plugins.join(", ") : ""}`);
+    logger40.warn(`模块 ${id} 的补丁没有生效(${why}),相关插件改用运行时兜底:${meta ? meta.plugins.join(", ") : ""}`);
     trace("patch.lost", { id, why, plugins: meta ? meta.plugins : [] });
     for (const cb of [...lostListeners]) safeLost(cb, id);
   }
@@ -30977,7 +30920,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     if (patchStats.injectionFallbacks.has(pluginName6)) return;
     patchStats.injectionFallbacks.add(pluginName6);
     trace("fallback.enabled", { plugin: pluginName6, detail });
-    logger41.info(`${pluginName6} 的补丁被绕过,已启用运行时兜底${detail ? `(${detail})` : ""}`);
+    logger40.info(`${pluginName6} 的补丁被绕过,已启用运行时兜底${detail ? `(${detail})` : ""}`);
   }
   function checkLostPatches() {
     const c3 = runtime.cache;
@@ -31018,7 +30961,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       try {
         cb(exports, id);
       } catch (e3) {
-        logger41.error("模块加载监听者出错", e3);
+        logger40.error("模块加载监听者出错", e3);
       }
     }
   }
@@ -31042,7 +30985,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         try {
           cb(exports, key);
         } catch (e3) {
-          logger41.error("模块加载监听者出错", e3);
+          logger40.error("模块加载监听者出错", e3);
         }
       }
     }
@@ -31080,7 +31023,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       if (name in exports) {
         if (!inj.warned) {
           inj.warned = true;
-          logger41.warn(`injectExports:模块 ${id} 已有导出 ${name},不覆盖`);
+          logger40.warn(`injectExports:模块 ${id} 已有导出 ${name},不覆盖`);
         }
         continue;
       }
@@ -31089,7 +31032,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         inj.added.push([exports, name]);
         added = true;
       } catch (e3) {
-        logger41.warn(`injectExports:模块 ${id} 的导出对象不能追加属性`, e3);
+        logger40.warn(`injectExports:模块 ${id} 的导出对象不能追加属性`, e3);
       }
     }
     inj.targets.add(exports);
@@ -31160,7 +31103,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         if (typeof fn2 === "function") return fn2;
       }
     } catch (e3) {
-      logger41.debug("内联 script 编译失败,改用 Function", e3);
+      logger40.debug("内联 script 编译失败,改用 Function", e3);
     }
     const F4 = W3.Function || Function;
     return new F4(`return (${code}
@@ -31181,7 +31124,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       else hookRegistry(reg);
       rescanRuntimeCache();
     } catch (e3) {
-      logger41.error("获取运行时注册表失败", e3);
+      logger40.error("获取运行时注册表失败", e3);
     }
   }
   var nativeMapSet = Map.prototype.set;
@@ -31268,7 +31211,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
           } catch (e3) {
             meta.compileFailed = true;
             patchStats.errors++;
-            logger41.error(`模块 ${id} 补丁后编译失败,改用原始代码(${meta.plugins.join(", ")})`, e3);
+            logger40.error(`模块 ${id} 补丁后编译失败,改用原始代码(${meta.plugins.join(", ")})`, e3);
           }
         }
         if (meta.compiled) fn2 = meta.compiled;
@@ -31284,7 +31227,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         meta.ranPatched = false;
         markLost(id, "运行出错");
         patchStats.runtimeFallbacks++;
-        logger41.error(`模块 ${id} 补丁后运行出错,改用原始代码重新执行(${meta.plugins.join(", ")})`, e3);
+        logger40.error(`模块 ${id} 补丁后运行出错,改用原始代码重新执行(${meta.plugins.join(", ")})`, e3);
         ret = adapter.fresh(this, original, arguments);
       } finally {
         meta.executing = false;
@@ -31292,7 +31235,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       try {
         registerExports(id, adapter.exportsOf(arguments));
       } catch (e3) {
-        logger41.error(e3);
+        logger40.error(e3);
       }
       return ret;
     };
@@ -31356,7 +31299,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
             try {
               chunk[i3] = wrapFactory(ids[0], v3);
             } catch (e3) {
-              logger41.error("包装工厂失败", e3);
+              logger40.error("包装工厂失败", e3);
             }
           }
         }
@@ -31424,7 +31367,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
             try {
               handleChunk(c3);
             } catch (e3) {
-              logger41.error("处理分块失败", e3);
+              logger40.error("处理分块失败", e3);
             }
           }
           return r3;
@@ -31433,7 +31376,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
           try {
             handleChunk(c3);
           } catch (e3) {
-            logger41.error("处理分块失败", e3);
+            logger40.error("处理分块失败", e3);
           }
         }
         return origPush.apply(this, chunks);
@@ -31441,7 +31384,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       try {
         value.push = mine;
       } catch (e3) {
-        logger41.warn("无法包装 TURBOPACK.push", e3);
+        logger40.warn("无法包装 TURBOPACK.push", e3);
       }
       if (value.push === mine) pushWrapperOf.set(value, mine);
     }
@@ -31459,7 +31402,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
     if (pre && !diag.coexistActive) {
       yieldedTo = pre;
       trace("turbopack.yield", pre);
-      logger41.info(`${pre},本脚本不再挂接,以免改变对方的行为;依赖补丁的功能改用渲染兜底或停用`);
+      logger40.info(`${pre},本脚本不再挂接,以免改变对方的行为;依赖补丁的功能改用渲染兜底或停用`);
       setTimeout(() => {
         bypassPending();
         notifyInactive();
@@ -31474,7 +31417,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       try {
         instrument(chainGet ? chainGet.call(W3) : void 0, { existing: true });
       } catch (e3) {
-        logger41.warn(e3);
+        logger40.warn(e3);
       }
     } else if (desc) {
       current3 = instrument(desc.value, { existing: true });
@@ -31488,7 +31431,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
       return;
     }
     if (desc && !desc.configurable) {
-      logger41.warn("TURBOPACK 不可配置,只能包装其 push");
+      logger40.warn("TURBOPACK 不可配置,只能包装其 push");
       try {
         instrument(W3.TURBOPACK, { existing: true });
       } catch {
@@ -31513,7 +31456,7 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
         else if (!chainGet) current3 = v3;
       }
     });
-    logger41.debug("已安装打包器拦截");
+    logger40.debug("已安装打包器拦截");
     trace("turbopack.install", { existing: desc ? "get" in desc || "set" in desc ? "accessor" : "value" : "none" });
   }
   function findInRegistry(test2) {
@@ -31569,22 +31512,22 @@ div:has(> div:only-child > [role="region"][data-slot="card"][aria-label*="终极
   function logHealthReport() {
     const { orphaned } = buildReport();
     if (replacedByOther || yieldedTo) {
-      logger41.info(`补丁统计:${yieldedTo ? "TURBOPACK 让给了先装的脚本" : "TURBOPACK 已被其他脚本接管"},${patchStats.bypassed} 条补丁记为 bypassed,依赖它的功能改用渲染兜底或停用`);
+      logger40.info(`补丁统计:${yieldedTo ? "TURBOPACK 让给了先装的脚本" : "TURBOPACK 已被其他脚本接管"},${patchStats.bypassed} 条补丁记为 bypassed,依赖它的功能改用渲染兜底或停用`);
       return { siteChanged: false };
     }
-    if (orphaned.length) logger41.warn(`以下补丁找不到对应模块(孤儿):
+    if (orphaned.length) logger40.warn(`以下补丁找不到对应模块(孤儿):
 ${orphaned.join("\n")}`);
     const noEffect = patchResults.some((r3) => r3.replacements.some((s3) => s3.status === "noEffect"));
     const siteChanged = patchStats.applied === 0 && (orphaned.length > 0 || noEffect);
-    if (siteChanged) logger41.warn("本次没有任何补丁生效,站点构建很可能已变化");
+    if (siteChanged) logger40.warn("本次没有任何补丁生效,站点构建很可能已变化");
     if (false) {
-      logger41.warn("已禁用插件中失配的补丁:", checkOnlyMismatches);
+      logger40.warn("已禁用插件中失配的补丁:", checkOnlyMismatches);
     }
     if (false) {
       const slow = patchTimings().filter((t3) => t3.ms >= 5).slice(0, 5);
-      if (slow.length) logger41.debug(`最慢的 find:${slow.map((t3) => `${t3.plugin} ${t3.ms}ms`).join(",")}`);
+      if (slow.length) logger40.debug(`最慢的 find:${slow.map((t3) => `${t3.plugin} ${t3.ms}ms`).join(",")}`);
     }
-    logger41.info(`补丁统计:applied ${patchStats.applied},bypassed ${patchStats.bypassed},noEffect ${patchStats.noEffect},errors ${patchStats.errors},运行时回退 ${patchStats.runtimeFallbacks},被补丁模块 ${patchStats.patchedModules.size}`);
+    logger40.info(`补丁统计:applied ${patchStats.applied},bypassed ${patchStats.bypassed},noEffect ${patchStats.noEffect},errors ${patchStats.errors},运行时回退 ${patchStats.runtimeFallbacks},被补丁模块 ${patchStats.patchedModules.size}`);
     return { siteChanged };
   }
   var lostCheckTimer = 0;
@@ -31602,7 +31545,7 @@ ${orphaned.join("\n")}`);
       try {
         cb();
       } catch (e3) {
-        logger41.error(e3);
+        logger40.error(e3);
       }
       return () => {
       };
@@ -31637,7 +31580,7 @@ ${orphaned.join("\n")}`);
   function declareTakeover(why) {
     replacedByOther = true;
     trace("takeover", why);
-    logger41.warn(`TURBOPACK 被其他脚本接管且没有串联本脚本的处理(${why}),不再争夺;之后加载的模块不打补丁,依赖补丁的功能改用渲染兜底或停用`);
+    logger40.warn(`TURBOPACK 被其他脚本接管且没有串联本脚本的处理(${why}),不再争夺;之后加载的模块不打补丁,依赖补丁的功能改用渲染兜底或停用`);
     bypassPending();
     notifyInactive();
   }
@@ -31648,10 +31591,10 @@ ${orphaned.join("\n")}`);
       try {
         cb();
       } catch (e3) {
-        logger41.error(e3);
+        logger40.error(e3);
       }
     }
-    if (!runtime.registry) (yieldedTo ? logger41.info : logger41.warn).call(logger41, "没取到打包器的运行时,依赖站点模块的界面入口(渲染兜底等)无法启用;框架设置从脚本管理器菜单打开");
+    if (!runtime.registry) (yieldedTo ? logger40.info : logger40.warn).call(logger40, "没取到打包器的运行时,依赖站点模块的界面入口(渲染兜底等)无法启用;框架设置从脚本管理器菜单打开");
   }
   var takeoverSeq = 0;
   function bypassPending() {
@@ -31699,7 +31642,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/styles.js
-  var logger42 = new Logger("Styles", "#f9a8d4");
+  var logger41 = new Logger("Styles", "#f9a8d4");
   var styles = /* @__PURE__ */ new Map();
   var container = null;
   var pendingDom = false;
@@ -31729,7 +31672,7 @@ ${orphaned.join("\n")}`);
         try {
           s3.sheet.replaceSync(s3.css);
         } catch (e3) {
-          logger42.warn(`样式 ${name} 解析失败`, e3);
+          logger41.warn(`样式 ${name} 解析失败`, e3);
         }
         s3.sheetCss = s3.css;
       }
@@ -31813,7 +31756,7 @@ ${orphaned.join("\n")}`);
             s3.sheet.replaceSync(s3.css);
             s3.sheetCss = s3.css;
           } catch (e3) {
-            logger42.warn(`样式 ${name} 解析失败`, e3);
+            logger41.warn(`样式 ${name} 解析失败`, e3);
           }
         }
         sr.adoptedStyleSheets = enabled.map(([, s3]) => s3.sheet).filter(Boolean);
@@ -31849,7 +31792,7 @@ ${orphaned.join("\n")}`);
   function enableStyle2(name) {
     const s3 = styles.get(name);
     if (!s3) {
-      logger42.warn(`样式 ${name} 未注册`);
+      logger41.warn(`样式 ${name} 未注册`);
       return false;
     }
     if (s3.enabled) return false;
@@ -31879,7 +31822,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/finders.js
-  var logger43 = new Logger("Finders", "#67e8f9");
+  var logger42 = new Logger("Finders", "#67e8f9");
   var fnToString2 = Function.prototype.toString;
   var REACT_MEMO = Symbol.for("react.memo");
   var REACT_FORWARD_REF = Symbol.for("react.forward_ref");
@@ -32052,7 +31995,7 @@ ${orphaned.join("\n")}`);
           break;
         }
       }
-      if (!(name in out)) logger43.debug(`mapMangledCssClasses:模块里没有类名 ${name}`);
+      if (!(name in out)) logger42.debug(`mapMangledCssClasses:模块里没有类名 ${name}`);
     }
     return out;
   }
@@ -32079,7 +32022,7 @@ ${orphaned.join("\n")}`);
         }
       }
     });
-    if (left) logger43.debug(`findBulk:${filterFns.length} 个过滤器只找到 ${filterFns.length - left} 个`);
+    if (left) logger42.debug(`findBulk:${filterFns.length} 个过滤器只找到 ${filterFns.length - left} 个`);
     return results;
   }
   function incremental(filter, pick2 = (v3) => v3) {
@@ -32177,7 +32120,7 @@ ${orphaned.join("\n")}`);
       if (runtime.ctx && typeof runtime.ctx.r === "function") return runtime.ctx.r(isNaN(+id) ? id : +id);
       if (typeof runtime.require === "function" && runtime.registry && Object.prototype.hasOwnProperty.call(runtime.registry, id)) return runtime.require(isNaN(+id) ? id : +id);
     } catch (e3) {
-      logger43.debug(`加载模块 ${id} 失败`, e3);
+      logger42.debug(`加载模块 ${id} 失败`, e3);
     }
     return null;
   }
@@ -32269,7 +32212,7 @@ ${orphaned.join("\n")}`);
     const patterns = Array.isArray(code) ? code : [code];
     const hit = findInRegistry(srcMatcher(patterns))[0];
     if (!hit) {
-      logger43.warn("extractAndLoadChunks:没有找到匹配的模块", patterns.map(String));
+      logger42.warn("extractAndLoadChunks:没有找到匹配的模块", patterns.map(String));
       return false;
     }
     let src = "";
@@ -32280,25 +32223,25 @@ ${orphaned.join("\n")}`);
     const re = matcher instanceof RegExp ? new RegExp(matcher.source, matcher.flags.replace("g", "")) : canonicalizeRegex(matcher);
     const m3 = re.exec(src);
     if (!m3) {
-      logger43.warn("extractAndLoadChunks:模块里没有加载分块的写法", patterns.map(String));
+      logger42.warn("extractAndLoadChunks:模块里没有加载分块的写法", patterns.map(String));
       return false;
     }
     const paths = isWebpack() ? [...String(m3[1] || "").matchAll(WEBPACK_CHUNK_ID)].map((x4) => x4[1].replace(/^"|"$/g, "")) : [...String(m3[1] || "").matchAll(CHUNK_IN_LIST)].map((x4) => x4[1]);
     try {
       await Promise.all(paths.map(loadChunk));
     } catch (e3) {
-      logger43.warn("extractAndLoadChunks:加载分块失败", e3);
+      logger42.warn("extractAndLoadChunks:加载分块失败", e3);
       return false;
     }
     if (m3[2] == null) return true;
     const id = /^\d+$/.test(m3[2]) ? +m3[2] : m3[2].replace(/^"|"$/g, "");
     if (!await waitRegistered(id)) {
-      logger43.warn(`extractAndLoadChunks:入口模块 ${id} 没有注册`);
+      logger42.warn(`extractAndLoadChunks:入口模块 ${id} 没有注册`);
       return false;
     }
     const exports = requireModule2(id);
     if (exports == null) {
-      logger43.warn(`extractAndLoadChunks:入口模块 ${id} 执行失败`);
+      logger42.warn(`extractAndLoadChunks:入口模块 ${id} 执行失败`);
       return false;
     }
     rescanRuntimeCache();
@@ -32332,7 +32275,7 @@ ${orphaned.join("\n")}`);
       try {
         callback(existing);
       } catch (e3) {
-        logger43.error("waitFor 回调出错", e3);
+        logger42.error("waitFor 回调出错", e3);
       }
       return () => {
       };
@@ -32355,7 +32298,7 @@ ${orphaned.join("\n")}`);
         try {
           callback(hit);
         } catch (e3) {
-          logger43.error("waitFor 回调出错", e3);
+          logger42.error("waitFor 回调出错", e3);
         }
       }
     });
@@ -32365,7 +32308,7 @@ ${orphaned.join("\n")}`);
     };
     if (timeoutMs) timer5 = setTimeout(() => {
       unsub2();
-      logger43.warn(`waitFor 超时(${timeoutMs} ms)`, filter);
+      logger42.warn(`waitFor 超时(${timeoutMs} ms)`, filter);
     }, timeoutMs);
     return cancel2;
   }
@@ -32403,7 +32346,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/dom.js
-  var logger44 = new Logger("DOM", "#a7f3d0");
+  var logger43 = new Logger("DOM", "#a7f3d0");
   var subs = /* @__PURE__ */ new Set();
   var mo2 = null;
   var pendingAdded = /* @__PURE__ */ new Set();
@@ -32456,7 +32399,7 @@ ${orphaned.join("\n")}`);
           try {
             s3.added(el);
           } catch (e3) {
-            logger44.error("observe 回调出错", e3);
+            logger43.error("observe 回调出错", e3);
           }
         }
       }
@@ -32467,7 +32410,7 @@ ${orphaned.join("\n")}`);
           try {
             s3.removed(el);
           } catch (e3) {
-            logger44.error("observe 回调出错", e3);
+            logger43.error("observe 回调出错", e3);
           }
         }
       }
@@ -32489,7 +32432,7 @@ ${orphaned.join("\n")}`);
         try {
           added(el);
         } catch (e3) {
-          logger44.error("observe 回调出错", e3);
+          logger43.error("observe 回调出错", e3);
         }
       }
     });
@@ -32620,11 +32563,11 @@ ${orphaned.join("\n")}`);
   }
   function onRouteChange(fn2) {
     installRouteWatcher();
-    return subscribe2(Events.ROUTE_CHANGE, fn2);
+    return subscribe(Events.ROUTE_CHANGE, fn2);
   }
 
   // core/lib/network.js
-  var logger45 = new Logger("Network", "#c4b5fd");
+  var logger44 = new Logger("Network", "#c4b5fd");
   var reqSubs = /* @__PURE__ */ new Set();
   var resSubs = /* @__PURE__ */ new Set();
   var reqRw = /* @__PURE__ */ new Set();
@@ -32650,9 +32593,9 @@ ${orphaned.join("\n")}`);
   var call2 = (fn2, ctx) => {
     try {
       const r3 = fn2(ctx);
-      r3?.catch?.((e3) => logger45.error("网络回调出错", e3));
+      r3?.catch?.((e3) => logger44.error("网络回调出错", e3));
     } catch (e3) {
-      logger45.error("网络回调出错", e3);
+      logger44.error("网络回调出错", e3);
     }
   };
   var isResponse = (r3) => !!r3 && typeof r3 === "object" && typeof r3.clone === "function" && typeof r3.text === "function" && "status" in r3;
@@ -32740,7 +32683,7 @@ ${orphaned.join("\n")}`);
           try {
             r3 = await s3.handler(ctx);
           } catch (e3) {
-            logger45.error("请求改写出错,跳过", e3);
+            logger44.error("请求改写出错,跳过", e3);
             continue;
           }
           if (!r3) continue;
@@ -32762,7 +32705,7 @@ ${orphaned.join("\n")}`);
           try {
             r3 = await s3.handler({ ...resCtx(res, curUrl, method), respond: makeResponse });
           } catch (e3) {
-            logger45.error("响应改写出错,跳过", e3);
+            logger44.error("响应改写出错,跳过", e3);
             continue;
           }
           if (isResponse(r3)) res = r3;
@@ -32774,7 +32717,7 @@ ${orphaned.join("\n")}`);
     try {
       W3.fetch = wrapped2;
     } catch (e3) {
-      logger45.warn("无法包装 fetch", e3);
+      logger44.warn("无法包装 fetch", e3);
     }
   }
   function wrapXhr() {
@@ -32789,11 +32732,11 @@ ${orphaned.join("\n")}`);
         try {
           r3 = s3.handler({ url: info.url, method: info.method, type: "xhr", phase: "open", respond: makeResponse });
         } catch (e3) {
-          logger45.error("请求改写出错,跳过", e3);
+          logger44.error("请求改写出错,跳过", e3);
           continue;
         }
         if (r3?.then) {
-          logger45.warn("XHR 请求的改写函数必须同步返回,已忽略");
+          logger44.warn("XHR 请求的改写函数必须同步返回,已忽略");
           continue;
         }
         if (r3?.block) info.blocked = true;
@@ -32826,7 +32769,7 @@ ${orphaned.join("\n")}`);
           try {
             r3 = s3.handler({ url: info.url, method: info.method, type: "xhr", phase: "send", body, json: () => JSON.parse(body), respond: makeResponse });
           } catch (e3) {
-            logger45.error("请求改写出错,跳过", e3);
+            logger44.error("请求改写出错,跳过", e3);
             continue;
           }
           if (r3?.then) continue;
@@ -32864,11 +32807,11 @@ ${orphaned.join("\n")}`);
         try {
           r3 = s3.handler({ ...info, status: xhr.status, type: "xhr", text: () => text, json: () => JSON.parse(text) });
         } catch (e3) {
-          logger45.error("响应改写出错,跳过", e3);
+          logger44.error("响应改写出错,跳过", e3);
           continue;
         }
         if (r3?.then) {
-          logger45.warn("XHR 响应的改写函数必须同步返回,已忽略");
+          logger44.warn("XHR 响应的改写函数必须同步返回,已忽略");
           continue;
         }
         if (r3 === void 0 || r3 === null) continue;
@@ -32891,7 +32834,7 @@ ${orphaned.join("\n")}`);
         }
       } });
     } catch (e3) {
-      logger45.debug("无法改写 XHR 响应", e3, proto);
+      logger44.debug("无法改写 XHR 响应", e3, proto);
     }
   }
   function installNetworkHooks() {
@@ -32924,7 +32867,7 @@ ${orphaned.join("\n")}`);
         try {
           r3 = s3.hooks.message(data, target2);
         } catch (err) {
-          logger45.error(`${kind2} 消息处理出错`, err);
+          logger44.error(`${kind2} 消息处理出错`, err);
           continue;
         }
         if (r3 === false) {
@@ -32953,7 +32896,7 @@ ${orphaned.join("\n")}`);
         try {
           onCreate(obj, absUrl(args[0]));
         } catch (e3) {
-          logger45.error(`${name} 包装出错`, e3);
+          logger44.error(`${name} 包装出错`, e3);
         }
         return obj;
       }
@@ -32962,7 +32905,7 @@ ${orphaned.join("\n")}`);
       W3[name] = P4;
       return true;
     } catch (e3) {
-      logger45.warn(`无法包装 ${name}`, e3);
+      logger44.warn(`无法包装 ${name}`, e3);
       return false;
     }
   }
@@ -32981,7 +32924,7 @@ ${orphaned.join("\n")}`);
               try {
                 r3 = s4.hooks.send(data, ws);
               } catch (e3) {
-                logger45.error("WebSocket 发送处理出错", e3);
+                logger44.error("WebSocket 发送处理出错", e3);
                 continue;
               }
               if (r3 === false) return void 0;
@@ -32994,7 +32937,7 @@ ${orphaned.join("\n")}`);
           try {
             s4.hooks.open(ws, url);
           } catch (e3) {
-            logger45.error("WebSocket open 处理出错", e3);
+            logger44.error("WebSocket open 处理出错", e3);
           }
         }
       });
@@ -33012,7 +32955,7 @@ ${orphaned.join("\n")}`);
           try {
             s4.hooks.open(es, url);
           } catch (e3) {
-            logger45.error("EventSource open 处理出错", e3);
+            logger44.error("EventSource open 处理出错", e3);
           }
         }
       });
@@ -33023,7 +32966,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/jsxhook.js
-  var logger46 = new Logger("RenderHook", "#fca5a5");
+  var logger45 = new Logger("RenderHook", "#fca5a5");
   var hooks = /* @__PURE__ */ new Map();
   var stringHooks = /* @__PURE__ */ new Map();
   var installed4 = false;
@@ -33059,7 +33002,7 @@ ${orphaned.join("\n")}`);
             const out = fn2(props, key, (p3 = props) => orig.call(this, type, p3, key));
             if (out !== void 0) return out;
           } catch (e3) {
-            logger46.error("渲染兜底钩子出错", e3);
+            logger45.error("渲染兜底钩子出错", e3);
           }
         }
       } finally {
@@ -33078,10 +33021,10 @@ ${orphaned.join("\n")}`);
       target.jsx = wrap(target.jsx);
       target.jsxs = wrap(target.jsxs);
       installed4 = true;
-      logger46.debug("已挂接 jsx 运行时");
+      logger45.debug("已挂接 jsx 运行时");
       return true;
     } catch (e3) {
-      logger46.warn("挂接 jsx 运行时失败", e3);
+      logger45.warn("挂接 jsx 运行时失败", e3);
       return false;
     }
   }
@@ -33116,7 +33059,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/slots.js
-  var logger47 = new Logger("Slots", "#fdba74");
+  var logger46 = new Logger("Slots", "#fdba74");
   var slots = /* @__PURE__ */ new Map();
   var listeners = /* @__PURE__ */ new Map();
   var anyListeners = /* @__PURE__ */ new Set();
@@ -33127,7 +33070,7 @@ ${orphaned.join("\n")}`);
       try {
         fn2(slot);
       } catch (e3) {
-        logger47.error("注入点监听者出错", e3);
+        logger46.error("注入点监听者出错", e3);
       }
     }
   }
@@ -33160,7 +33103,7 @@ ${orphaned.join("\n")}`);
         const r3 = def2.patch(cur, ctx);
         if (Array.isArray(r3)) cur = r3;
       } catch (e3) {
-        logger47.error(`菜单补丁 ${def2.id} 出错,已跳过`, e3);
+        logger46.error(`菜单补丁 ${def2.id} 出错,已跳过`, e3);
       }
     }
     return cur;
@@ -33168,13 +33111,13 @@ ${orphaned.join("\n")}`);
   var isPatchOnly = (def2) => typeof def2.patch === "function" && def2.label == null && def2.render == null;
 
   // core/lib/patcher.js
-  var logger48 = new Logger("Patcher", "#f9a8d4");
+  var logger47 = new Logger("Patcher", "#f9a8d4");
   var records = /* @__PURE__ */ new WeakMap();
   var safe = (label, fn2) => {
     try {
       return fn2();
     } catch (e3) {
-      logger48.error(`${label} 出错`, e3);
+      logger47.error(`${label} 出错`, e3);
       return void 0;
     }
   };
@@ -33214,7 +33157,7 @@ ${orphaned.join("\n")}`);
               return hk.instead(a3, (...x4) => callInner(x4.length ? x4 : a3), self);
             } catch (e3) {
               if (innerThrew) throw e3;
-              logger48.error(`instead 补丁(${hk.label})出错,改用原方法`, e3);
+              logger47.error(`instead 补丁(${hk.label})出错,改用原方法`, e3);
               return inner(a3);
             }
           };
@@ -33274,14 +33217,14 @@ ${orphaned.join("\n")}`);
         rec.installed = false;
         map.delete(name);
       } catch (e3) {
-        logger48.debug("还原方法失败,保留透传", e3);
+        logger47.debug("还原方法失败,保留透传", e3);
       }
     };
   }
   var isPatched = (obj, name) => !!records.get(obj)?.get(name)?.hooks.length;
 
   // core/lib/datastore.js
-  var logger49 = new Logger("DataStore", "#99f6e4");
+  var logger48 = new Logger("DataStore", "#99f6e4");
   var DATA_DB = `UserscriptPP:${SCRIPT_ID}:data`;
   var STORE2 = "kv";
   var SEP = "\0";
@@ -33301,7 +33244,7 @@ ${orphaned.join("\n")}`);
       req.onerror = () => reject(req.error);
       req.onblocked = () => reject(new Error("blocked"));
     }).catch((e3) => {
-      logger49.warn("IndexedDB 不可用,插件数据只保存在本次页面的内存里", e3?.message ?? e3);
+      logger48.warn("IndexedDB 不可用,插件数据只保存在本次页面的内存里", e3?.message ?? e3);
       memory4 ??= /* @__PURE__ */ new Map();
       return null;
     });
@@ -33394,7 +33337,7 @@ ${orphaned.join("\n")}`);
           const v3 = await idbGet4(k4(key));
           return v3 === void 0 ? fallback : v3;
         } catch (e3) {
-          logger49.error(`${plugin} 读取数据失败`, e3);
+          logger48.error(`${plugin} 读取数据失败`, e3);
           return fallback;
         }
       },
@@ -33453,12 +33396,12 @@ ${orphaned.join("\n")}`);
         if (!keep.has(name)) await idbDel(key);
       }
     } catch (e3) {
-      logger49.debug("清理插件数据失败", e3);
+      logger48.debug("清理插件数据失败", e3);
     }
   }
 
   // core/lib/plugin-errors.js
-  var logger50 = new Logger("Plugins", "#a7f3d0");
+  var logger49 = new Logger("Plugins", "#a7f3d0");
   var stats = /* @__PURE__ */ new Map();
   var listeners2 = /* @__PURE__ */ new Set();
   var BREAKER_LIMIT = 10;
@@ -33478,7 +33421,7 @@ ${orphaned.join("\n")}`);
   };
   function reportPluginError(plugin, where, err) {
     if (!plugin) {
-      logger50.error(`${where} 出错`, err);
+      logger49.error(`${where} 出错`, err);
       return;
     }
     let s3 = stats.get(plugin);
@@ -33487,7 +33430,7 @@ ${orphaned.join("\n")}`);
     s3.count++;
     s3.last = { where, message: String(err?.message ?? err).slice(0, 300), at: now2 };
     s3.recent = [...s3.recent.filter((t3) => now2 - t3 < BREAKER_WINDOW_MS), now2];
-    logger50.error(`${plugin}(${where})出错`, err);
+    logger49.error(`${plugin}(${where})出错`, err);
     for (const fn2 of [...listeners2]) {
       try {
         fn2(plugin, s3);
@@ -33500,10 +33443,10 @@ ${orphaned.join("\n")}`);
       try {
         stopped = breaker(plugin, s3) !== false;
       } catch (e3) {
-        logger50.error(`停用 ${plugin} 失败`, e3);
+        logger49.error(`停用 ${plugin} 失败`, e3);
       }
       if (stopped) {
-        logger50.warn(`${plugin} 在 ${BREAKER_WINDOW_MS / 1e3} 秒内出错 ${BREAKER_LIMIT} 次,本页已停用`);
+        logger49.warn(`${plugin} 在 ${BREAKER_WINDOW_MS / 1e3} 秒内出错 ${BREAKER_LIMIT} 次,本页已停用`);
         for (const fn2 of [...tripListeners]) {
           try {
             fn2(plugin, s3);
@@ -33553,7 +33496,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/scope.js
-  var logger51 = new Logger("Scope", "#a5b4fc");
+  var logger50 = new Logger("Scope", "#a5b4fc");
   var scopes = /* @__PURE__ */ new Map();
   var current2 = null;
   var currentOwner = () => current2;
@@ -33607,7 +33550,7 @@ ${orphaned.join("\n")}`);
         try {
           fn2();
         } catch (e3) {
-          logger51.error(`${name} 清理出错`, e3);
+          logger50.error(`${name} 清理出错`, e3);
         }
         return fn2;
       }
@@ -33687,7 +33630,7 @@ ${orphaned.join("\n")}`);
       onWebSocket: (m3, hooks2) => own(onWebSocket(m3, wrapHooks("WebSocket", hooks2))),
       onEventSource: (m3, hooks2) => own(onEventSource(m3, wrapHooks("EventSource", hooks2))),
       addRenderHook: (type, fn2) => own(addRenderHook(type, t3("renderHook", fn2))),
-      subscribe: (ev, fn2) => own(subscribe2(ev, g5(`event:${ev}`, fn2))),
+      subscribe: (ev, fn2) => own(subscribe(ev, g5(`event:${ev}`, fn2))),
       onSlotChange: (slot, fn2) => own(onSlotChange(slot, g5(`slot:${slot}`, fn2))),
       addSlotItem: addOwnSlotItem,
       patch: (obj, method, hooks2) => own(patchMethod(obj, method, hooks2 && typeof hooks2 === "object" ? Object.fromEntries(Object.entries(hooks2).map(([k4, v3]) => [k4, k4 === "instead" ? insteadOf(v3) : t3(`patch:${method}`, v3)])) : hooks2)),
@@ -33733,7 +33676,7 @@ ${orphaned.join("\n")}`);
           try {
             fn2();
           } catch (e3) {
-            logger51.error(`${name} 清理出错`, e3);
+            logger50.error(`${name} 清理出错`, e3);
           }
         }
       });
@@ -33774,7 +33717,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/commands.js
-  var logger52 = new Logger("Commands", "#bef264");
+  var logger51 = new Logger("Commands", "#bef264");
   var commands = /* @__PURE__ */ new Map();
   var listeners3 = /* @__PURE__ */ new Set();
   var emit3 = () => {
@@ -33839,7 +33782,7 @@ ${orphaned.join("\n")}`);
       Settings2.plugins.Settings.commandUsage = usage;
       return true;
     } catch (e3) {
-      logger52.error(`命令 ${c3.name} 出错`, e3);
+      logger51.error(`命令 ${c3.name} 出错`, e3);
       return false;
     }
   }
@@ -33894,7 +33837,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/interceptors.js
-  var logger53 = new Logger("Interceptors", "#fca5a5");
+  var logger52 = new Logger("Interceptors", "#fca5a5");
   var chains = /* @__PURE__ */ new Map();
   var declared = /* @__PURE__ */ new Set();
   function setSiteInterceptors(list2) {
@@ -33903,7 +33846,7 @@ ${orphaned.join("\n")}`);
   function addInterceptor(name, fn2, { id = "", order = 0 } = {}) {
     if (typeof fn2 !== "function") return () => {
     };
-    if (!declared.has(name)) logger53.debug(`登记了当前站点没有声明的拦截器 ${name}`);
+    if (!declared.has(name)) logger52.debug(`登记了当前站点没有声明的拦截器 ${name}`);
     let list2 = chains.get(name);
     if (!list2) chains.set(name, list2 = []);
     const entry = { id, fn: fn2, order };
@@ -33932,7 +33875,7 @@ ${orphaned.join("\n")}`);
       try {
         r3 = await withTimeout(fn2(cur), timeout);
       } catch (e3) {
-        logger53.error(`拦截器 ${name}(${id})出错或超时,已跳过`, e3);
+        logger52.error(`拦截器 ${name}(${id})出错或超时,已跳过`, e3);
         continue;
       }
       if (r3 === void 0) continue;
@@ -33973,7 +33916,7 @@ ${orphaned.join("\n")}`);
   var getRegisteredPages = () => [...pages2.values()].sort((a3, b3) => (a3.order ?? 0) - (b3.order ?? 0));
 
   // core/lib/safemode.js
-  var logger54 = new Logger("SafeMode", "#fca5a5");
+  var logger53 = new Logger("SafeMode", "#fca5a5");
   var LEGACY_BOOT_KEY = "UserscriptPPBoot";
   var BOOT_KEY2 = `UserscriptPPBoot:${SCRIPT_ID}`;
   var RAPID_MS = 2 * 60 * 1e3;
@@ -34051,7 +33994,7 @@ ${orphaned.join("\n")}`);
       reason = "crash";
     }
     save({ pending: active2 ? 0 : pending4 + 1, at: now2, lastPlugin: null, failed: [] });
-    if (active2) logger54.warn(`已进入安全模式(${reason}):只启动必需插件`);
+    if (active2) logger53.warn(`已进入安全模式(${reason}):只启动必需插件`);
   }
   function markBootHealthy(delay = 1e4) {
     const done = () => {
@@ -34090,7 +34033,7 @@ ${orphaned.join("\n")}`);
 
   // core/lib/plugins.js
   var perfNow = () => typeof performance !== "undefined" ? performance.now() : Date.now();
-  var logger55 = new Logger("PluginManager", "#a5b4fc");
+  var logger54 = new Logger("PluginManager", "#a5b4fc");
   var StartAt2 = Object.freeze({
     Init: "Init",
     DOMContentLoaded: "DOMContentLoaded",
@@ -34221,7 +34164,7 @@ ${orphaned.join("\n")}`);
     if (def2.site == null) def2.site = runtime2 ? getSite().id : "*";
     if (def2.site !== "*" && def2.site !== getSite().id) {
       otherSites.add(def2.name);
-      if (runtime2) logger55.warn(`${def2.name} 属于站点 ${def2.site},不是当前站点,未注册`);
+      if (runtime2) logger54.warn(`${def2.name} 属于站点 ${def2.site},不是当前站点,未注册`);
       return false;
     }
     const p3 = def2;
@@ -34259,7 +34202,7 @@ ${orphaned.join("\n")}`);
         try {
           addPatch(patch, p3.name, { checkOnly: !enabled, key: `${p3.name}#${i3}` });
         } catch (e3) {
-          logger55.error(`登记 ${p3.name} 的第 ${i3} 条补丁失败`, e3);
+          logger54.error(`登记 ${p3.name} 的第 ${i3} 条补丁失败`, e3);
         }
       });
     }
@@ -34312,7 +34255,7 @@ ${orphaned.join("\n")}`);
     bootSnapshot();
     const added = [...computeReload()].filter((n2) => !pendingReload.has(n2));
     for (const n2 of computeReload()) pendingReload.add(n2);
-    if (added.length) logger55.info(`补丁要重新加载页面才生效:${added.join(", ")}`);
+    if (added.length) logger54.info(`补丁要重新加载页面才生效:${added.join(", ")}`);
     return added;
   }
   function pluginSlots(p3) {
@@ -34324,7 +34267,7 @@ ${orphaned.join("\n")}`);
       try {
         extra = map(p3[field], p3);
       } catch (e3) {
-        logger55.error(`${p3.name}.${field} 转换失败`, e3);
+        logger54.error(`${p3.name}.${field} 转换失败`, e3);
       }
       for (const [slot, v3] of Object.entries(extra || {})) {
         if (v3 == null) continue;
@@ -34345,7 +34288,7 @@ ${orphaned.join("\n")}`);
       try {
         fn2();
       } catch (e3) {
-        logger55.error(`${name} 清理出错`, e3);
+        logger54.error(`${name} 清理出错`, e3);
       }
     }
   }
@@ -34399,17 +34342,17 @@ ${orphaned.join("\n")}`);
     }
     trace("plugin.start", p3.name);
     if (stack.includes(p3.name)) {
-      logger55.error(`发现循环依赖:${[...stack, p3.name].join(" -> ")}`);
+      logger54.error(`发现循环依赖:${[...stack, p3.name].join(" -> ")}`);
       return false;
     }
     for (const dep of p3.dependencies || []) {
       const d3 = plugins[dep];
       if (!d3) {
-        logger55.warn(`${p3.name} 依赖的插件 ${dep} 不存在`);
+        logger54.warn(`${p3.name} 依赖的插件 ${dep} 不存在`);
         return false;
       }
       if (!d3.started) {
-        logger55.debug(`${p3.name} 依赖的插件 ${dep} 没在运行,暂不启动`);
+        logger54.debug(`${p3.name} 依赖的插件 ${dep} 没在运行,暂不启动`);
         return false;
       }
     }
@@ -34442,7 +34385,7 @@ ${orphaned.join("\n")}`);
         }, (e3) => {
           if (p3.startPromise !== pr) return;
           p3.startPromise = null;
-          logger55.error(`启动 ${p3.name} 失败(async start)`, e3);
+          logger54.error(`启动 ${p3.name} 失败(async start)`, e3);
           afterReconcile(() => {
             if (!p3.started || p3.startPromise) return;
             const from = pluginPhase(p3);
@@ -34479,7 +34422,7 @@ ${orphaned.join("\n")}`);
       });
       else addDefSlots();
       for (const [ev, handler2] of Object.entries(p3.events || {})) {
-        const off = subscribe2(ev, bindTo(p3.name, `event:${ev}`, (data) => handler2.call(p3, data)));
+        const off = subscribe(ev, bindTo(p3.name, `event:${ev}`, (data) => handler2.call(p3, data)));
         track(p3.name, off);
       }
       if (p3.zustand) subscribeZustand(p3);
@@ -34496,10 +34439,10 @@ ${orphaned.join("\n")}`);
       p3.tripped = false;
       resetBreaker(p3.name);
       p3.startMs = Math.round((perfNow() - t0) * 10) / 10;
-      logger55.debug(`已启动 ${p3.name}(${p3.startMs} ms)`);
+      logger54.debug(`已启动 ${p3.name}(${p3.startMs} ms)`);
       return true;
     } catch (e3) {
-      logger55.error(`启动 ${p3.name} 失败`, e3);
+      logger54.error(`启动 ${p3.name} 失败`, e3);
       p3.startError = e3;
       p3.startFailedAsync = false;
       noteFailed(p3.name);
@@ -34507,7 +34450,7 @@ ${orphaned.join("\n")}`);
       try {
         runAs(p3.name, () => p3.stop?.(ctx));
       } catch (e22) {
-        logger55.error(`${p3.name}.stop 出错`, e22);
+        logger54.error(`${p3.name}.stop 出错`, e22);
       }
       runCleanup(p3.name);
       closeScope(p3.name);
@@ -34540,7 +34483,7 @@ ${orphaned.join("\n")}`);
     try {
       runAs(p3.name, () => p3.stop?.(getScope(p3.name) ?? void 0));
     } catch (e3) {
-      logger55.error(`${p3.name}.stop 出错`, e3);
+      logger54.error(`${p3.name}.stop 出错`, e3);
     }
     runCleanup(p3.name);
     closeScope(p3.name);
@@ -34548,21 +34491,21 @@ ${orphaned.join("\n")}`);
       try {
         disableStyle2(p3.managedStyle);
       } catch (e3) {
-        logger55.error(e3);
+        logger54.error(e3);
       }
     }
     for (const sel of p3.cleanupSelectors || []) {
       try {
         document.querySelectorAll(sel).forEach((el) => el.remove());
       } catch (e3) {
-        logger55.error(`${p3.name} 清理选择器 ${sel} 出错`, e3);
+        logger54.error(`${p3.name} 清理选择器 ${sel} 出错`, e3);
       }
     }
     p3.started = false;
     p3.startPromise = null;
     p3.suspended = false;
     p3.finishStart?.();
-    logger55.debug(`已停止 ${p3.name}`);
+    logger54.debug(`已停止 ${p3.name}`);
     return true;
   }
   function shouldRun(p3, seen = /* @__PURE__ */ new Set()) {
@@ -34659,7 +34602,7 @@ ${orphaned.join("\n")}`);
     try {
       dispatch(Events.PLUGIN_PHASE, { changes });
     } catch (e3) {
-      logger55.error("阶段通知出错", e3);
+      logger54.error("阶段通知出错", e3);
     }
   }
   var reconciling = false;
@@ -34704,13 +34647,13 @@ ${orphaned.join("\n")}`);
     try {
       refreshReload();
     } catch (e3) {
-      logger55.error("重算要刷新的插件出错", e3);
+      logger54.error("重算要刷新的插件出错", e3);
     }
     while (settled.length && !reconciling) {
       try {
         settled.shift()();
       } catch (e3) {
-        logger55.error("收敛后续步骤出错", e3);
+        logger54.error("收敛后续步骤出错", e3);
       }
     }
     return failed3;
@@ -34851,7 +34794,7 @@ ${orphaned.join("\n")}`);
       }
       delete Settings2.plugins[name];
       delete seen[name];
-      logger55.info(`插件 ${name} 已 ${Math.round((now2 - at) / DAY_MS3)} 天没出现,删除它的设置和数据`);
+      logger54.info(`插件 ${name} 已 ${Math.round((now2 - at) / DAY_MS3)} 天没出现,删除它的设置和数据`);
     }
     for (const name of Object.keys(plain2)) if (!present(name) && now2 - plain2[name] < STALE_MS3) keep.add(name);
     return [...keep];
@@ -34868,7 +34811,7 @@ ${orphaned.join("\n")}`);
   function enforceDependencies() {
     for (const p3 of Object.values(plugins)) {
       if (!isPluginEnabled(p3.name)) continue;
-      for (const d3 of p3.dependencies || []) if (!plugins[d3]) logger55.warn(`${p3.name} 依赖的插件 ${d3} 不在当前站点`);
+      for (const d3 of p3.dependencies || []) if (!plugins[d3]) logger54.warn(`${p3.name} 依赖的插件 ${d3} 不在当前站点`);
     }
     if (PlainSettings2.plugins.Settings && PlainSettings2.plugins.Settings.enabled === false) Settings2.plugins.Settings.enabled = true;
   }
@@ -34893,7 +34836,7 @@ ${orphaned.join("\n")}`);
       if (old !== name && all[old] && typeof all[old] === "object") {
         Settings2.plugins[name] = { ...all[old] };
         delete Settings2.plugins[old];
-        logger55.info(`已把插件设置 ${old} 迁移到 ${name}`);
+        logger54.info(`已把插件设置 ${old} 迁移到 ${name}`);
         return true;
       }
     }
@@ -34908,7 +34851,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/backup.js
-  var logger56 = new Logger("Backup", "#93c5fd");
+  var logger55 = new Logger("Backup", "#93c5fd");
   var BACKUP_FORMAT = "userscript-pp-settings";
   var clone2 = (v3) => parseStored(serialize(v3)) ?? JSON.parse(serialize(v3));
   function exportSettings({ includeSensitive = false } = {}) {
@@ -35048,7 +34991,7 @@ ${orphaned.join("\n")}`);
       const r3 = v3 ? GM2.set(UNDO_KEY, JSON.stringify(v3)) : GM2.del ? GM2.del(UNDO_KEY) : GM2.set(UNDO_KEY, "");
       if (r3 && typeof r3.then === "function") await r3;
     } catch (e3) {
-      logger56.warn("保存导入前的设置失败", e3);
+      logger55.warn("保存导入前的设置失败", e3);
     }
   }
   var canUndoImport = () => !!undoCache;
@@ -35068,12 +35011,12 @@ ${orphaned.join("\n")}`);
     try {
       reconcile();
     } catch (e3) {
-      logger56.error("导入后启停插件失败", e3);
+      logger55.error("导入后启停插件失败", e3);
     }
     try {
       checkReload();
     } catch (e3) {
-      logger56.error("重算要刷新的插件出错", e3);
+      logger55.error("重算要刷新的插件出错", e3);
     }
     const reload = [...pendingReload].some((n2) => !reloadBefore.has(n2));
     await saveNow({ flushBackup: true });
@@ -35081,7 +35024,7 @@ ${orphaned.join("\n")}`);
       try {
         await importData(pluginData);
       } catch (e3) {
-        logger56.error("导入插件数据失败", e3);
+        logger55.error("导入插件数据失败", e3);
       }
     }
     return reload;
@@ -35092,7 +35035,7 @@ ${orphaned.join("\n")}`);
     const data = clone2(settings37);
     data.plugins ??= {};
     lastInvalid = sanitizeImport(data);
-    if (lastInvalid.length) logger56.warn(`导入时丢掉了 ${lastInvalid.length} 个不合法的设置项`, lastInvalid);
+    if (lastInvalid.length) logger55.warn(`导入时丢掉了 ${lastInvalid.length} 个不合法的设置项`, lastInvalid);
     for (const name of Object.keys(PlainSettings2.plugins)) {
       for (const k4 of sensitiveKeys(name)) {
         const cur = PlainSettings2.plugins[name]?.[k4];
@@ -35158,7 +35101,7 @@ ${orphaned.join("\n")}`);
 
   // core/lib/themes.js
   var CONNECT2 = allowedHosts();
-  var logger57 = new Logger("Themes", "#fcd34d");
+  var logger56 = new Logger("Themes", "#fcd34d");
   var cssCache = /* @__PURE__ */ new Map();
   var applied = /* @__PURE__ */ new Set();
   var CACHE_KEY = "UserscriptPPThemeCache";
@@ -35182,7 +35125,7 @@ ${orphaned.join("\n")}`);
       r3?.catch?.(() => {
       });
     } catch (e3) {
-      logger57.debug("写入主题缓存失败", e3);
+      logger56.debug("写入主题缓存失败", e3);
     }
   }
   function cacheCss(url, css) {
@@ -35325,7 +35268,7 @@ ${orphaned.join("\n")}`);
       const cur = [...themesList(), ...foreignAllSiteThemes()].find((x4) => x4.url === t3.url);
       if (!cur || !cur.enabled || !isThemesEnabled() || !isOnlineThemesEnabled()) return;
       registerStyle2(name, css);
-    }).catch((e3) => logger57.warn(`加载在线主题失败${disk2 ? "(继续使用缓存)" : ""}:${t3.url}`, e3.message));
+    }).catch((e3) => logger56.warn(`加载在线主题失败${disk2 ? "(继续使用缓存)" : ""}:${t3.url}`, e3.message));
   }
   function applyAllThemes() {
     const list2 = [...themesList(), ...foreignAllSiteThemes()];
@@ -35441,7 +35384,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/lib/menu.js
-  var logger58 = new Logger("Menu", "#fcd34d");
+  var logger57 = new Logger("Menu", "#fcd34d");
   var registered = /* @__PURE__ */ new Map();
   function sync2() {
     if (!GM2.menu) return;
@@ -35474,11 +35417,11 @@ ${orphaned.join("\n")}`);
           try {
             (entry.def.onSelect || entry.def.onClick)?.({});
           } catch (e3) {
-            logger58.error(`菜单命令 ${label} 出错`, e3);
+            logger57.error(`菜单命令 ${label} 出错`, e3);
           }
         });
       } catch (e3) {
-        logger58.debug("注册菜单命令失败", e3);
+        logger57.debug("注册菜单命令失败", e3);
       }
       registered.set(d3.id, entry);
     }
@@ -35747,8 +35690,8 @@ ${orphaned.join("\n")}`);
     ColorSettingRow: () => ColorSettingRow2,
     ErrorCard: () => ErrorCard,
     Flex: () => Flex2,
-    Grid: () => Grid2,
-    InfoHint: () => InfoHint2,
+    Grid: () => Grid,
+    InfoHint: () => InfoHint,
     Paragraph: () => Paragraph2,
     SectionHeader: () => SectionHeader2,
     SelectionActionBar: () => SelectionActionBar2,
@@ -35766,7 +35709,7 @@ ${orphaned.join("\n")}`);
       style: { display: "flex", flexDirection: direction, gap: gap(g5), alignItems: align, justifyContent: justify, flexWrap: wrap2 ? "wrap" : void 0, ...style }
     }, children);
   }
-  function Grid2({ columns = 2, minWidth, gap: g5 = 12, className, style, children, ...rest }) {
+  function Grid({ columns = 2, minWidth, gap: g5 = 12, className, style, children, ...rest }) {
     const tpl = minWidth ? `repeat(auto-fill, minmax(${gap(minWidth)}, 1fr))` : typeof columns === "number" ? `repeat(${columns}, minmax(0, 1fr))` : columns;
     return h("div", { ...rest, className: classes2("uspp-voidpp-grid", className), style: { display: "grid", gridTemplateColumns: tpl, gap: gap(g5), ...style } }, children);
   }
@@ -35796,7 +35739,7 @@ ${orphaned.join("\n")}`);
       action || null
     );
   }
-  function InfoHint2({ type = "info", title, children, className }) {
+  function InfoHint({ type = "info", title, children, className }) {
     return h(
       "div",
       { className: classes2("uspp-voidpp-hint", className), "data-type": type, role: type === "danger" ? "alert" : "note" },
@@ -36103,7 +36046,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/ui/root.js
-  var logger59 = new Logger("UI", "#fbcfe8");
+  var logger58 = new Logger("UI", "#fbcfe8");
   var root = null;
   var host4 = null;
   var shadow = null;
@@ -36113,7 +36056,7 @@ ${orphaned.join("\n")}`);
   var emit6 = () => {
     for (const l3 of [...listeners6]) l3();
   };
-  var subscribe3 = (fn2) => {
+  var subscribe2 = (fn2) => {
     listeners6.add(fn2);
     return () => listeners6.delete(fn2);
   };
@@ -36122,7 +36065,7 @@ ${orphaned.join("\n")}`);
     emit6();
   }
   function Root() {
-    useSubscription(subscribe3);
+    useSubscription(subscribe2);
     return h(Fragment, null, [...layers].map(([key, C4]) => h(ErrorBoundary, { key, label: key }, h(C4, null))));
   }
   var STOP = ["pointerdown", "mousedown", "touchstart", "focusin", "focusout", "wheel"];
@@ -36157,7 +36100,7 @@ ${orphaned.join("\n")}`);
       root.render(h(Root, null));
       return true;
     } catch (e3) {
-      logger59.error("创建界面根失败", e3);
+      logger58.error("创建界面根失败", e3);
       host4?.remove();
       root = null;
       host4 = null;
@@ -36173,13 +36116,13 @@ ${orphaned.join("\n")}`);
   }
 
   // core/ui/modal.js
-  var logger60 = new Logger("Modal", "#fbcfe8");
+  var logger59 = new Logger("Modal", "#fbcfe8");
   var modals = [];
   var listeners7 = /* @__PURE__ */ new Set();
   var emit7 = () => {
     for (const l3 of [...listeners7]) l3();
   };
-  var subscribe4 = (fn2) => {
+  var subscribe3 = (fn2) => {
     listeners7.add(fn2);
     return () => listeners7.delete(fn2);
   };
@@ -36192,7 +36135,7 @@ ${orphaned.join("\n")}`);
     const key = modalKey ?? `uspp-voidpp-modal-${++seq3}`;
     modals = modals.filter((m3) => m3.key !== key);
     modals.push({ key, render, container: topHostDialog() });
-    if (!ensureRoot({ interactive: true })) logger60.debug("界面根尚未就绪,弹窗会在就绪后显示");
+    if (!ensureRoot({ interactive: true })) logger59.debug("界面根尚未就绪,弹窗会在就绪后显示");
     emit7();
     return key;
   }
@@ -36262,7 +36205,7 @@ ${orphaned.join("\n")}`);
     try {
       content = entry.render({ onClose, modalKey: entry.key });
     } catch (e3) {
-      logger60.error("弹窗渲染出错", e3);
+      logger59.error("弹窗渲染出错", e3);
       content = null;
     }
     const overlay = h("div", {
@@ -36283,7 +36226,7 @@ ${orphaned.join("\n")}`);
     return overlay;
   }
   function ModalHost() {
-    useSubscription(subscribe4);
+    useSubscription(subscribe3);
     return h(Fragment, null, modals.map((m3, i3) => h(ModalFrame, { key: m3.key, entry: m3, isTop: i3 === modals.length - 1 })));
   }
   addLayer("modals", ModalHost);
@@ -36329,7 +36272,7 @@ ${orphaned.join("\n")}`);
           } }, confirmText)
         ]
       }, h("div", { className: "uspp-voidpp-muted" }, body)));
-      const off = subscribe4(() => {
+      const off = subscribe3(() => {
         if (!modals.some((m3) => m3.key === key)) {
           off();
           finish(false);
@@ -36339,7 +36282,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/ui/toast.js
-  var logger61 = new Logger("Toast", "#fbcfe8");
+  var logger60 = new Logger("Toast", "#fbcfe8");
   var ToastType2 = Object.freeze({
     MESSAGE: "MESSAGE",
     SUCCESS: "SUCCESS",
@@ -36362,7 +36305,7 @@ ${orphaned.join("\n")}`);
       }[String(type).toUpperCase()] || toast2;
       return fn2.call(toast2, message, options);
     } catch (e3) {
-      logger61.warn("显示 toast 失败", e3);
+      logger60.warn("显示 toast 失败", e3);
       return -1;
     }
   }
@@ -36389,7 +36332,7 @@ ${orphaned.join("\n")}`);
   var emit8 = () => {
     for (const l3 of [...listeners8]) l3();
   };
-  var subscribe5 = (fn2) => {
+  var subscribe4 = (fn2) => {
     listeners8.add(fn2);
     return () => listeners8.delete(fn2);
   };
@@ -36409,7 +36352,7 @@ ${orphaned.join("\n")}`);
   }
   var ICONS2 = { ERROR: WarningIcon, WARNING: WarningIcon, SUCCESS: CheckIcon2 };
   function NoticeHost() {
-    useSubscription(subscribe5);
+    useSubscription(subscribe4);
     if (!notice) return null;
     const Icon = ICONS2[notice.type] || InfoIcon2;
     const { action } = notice;
@@ -36458,7 +36401,7 @@ ${orphaned.join("\n")}`);
   }
 
   // core/ui/floating.js
-  var subscribe6 = (fn2) => {
+  var subscribe5 = (fn2) => {
     const off = onSlotChange("floating", fn2);
     SettingsStore3.addChangeListener("plugins.Settings.floatingPosition", fn2);
     return () => {
@@ -36467,7 +36410,7 @@ ${orphaned.join("\n")}`);
     };
   };
   function FloatingHost() {
-    useSubscription(subscribe6);
+    useSubscription(subscribe5);
     const items = getSlotItems("floating");
     if (!items.length) return null;
     const pos = String(PlainSettings2.plugins.Settings?.floatingPosition || "bottom-right");
@@ -36906,7 +36849,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
   var closePalette = () => closeModal2(PALETTE_KEY);
 
   // core/ui/notify.js
-  var logger62 = new Logger("Notify", "#fbcfe8");
+  var logger61 = new Logger("Notify", "#fbcfe8");
   var MAX_HISTORY = 50;
   var MAX_SHOWN = 4;
   var shown = [];
@@ -36950,7 +36893,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
           try {
             n2.onClick?.();
           } catch (e3) {
-            logger62.error(e3);
+            logger61.error(e3);
           }
         } });
         return;
@@ -36961,7 +36904,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
         x4.onclick = () => n2.onClick?.();
       }
     } catch (e3) {
-      logger62.debug("系统通知失败", e3);
+      logger61.debug("系统通知失败", e3);
     }
   }
   function NotifyHost() {
@@ -36980,7 +36923,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
           try {
             n2.onClick();
           } catch (e3) {
-            logger62.error("通知点击处理出错", e3);
+            logger61.error("通知点击处理出错", e3);
           }
           shown = shown.filter((x4) => x4 !== n2);
           emit9();
@@ -37003,7 +36946,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
   addLayer("notify", NotifyHost);
 
   // core/lib/updater.js
-  var logger63 = new Logger("Updater", "#fda4af");
+  var logger62 = new Logger("Updater", "#fda4af");
   var UPDATE_INFO = typeof define_USPP_UPDATE_default !== "undefined" ? define_USPP_UPDATE_default : null;
   var CHANGELOG = typeof define_USPP_CHANGELOG_default !== "undefined" ? define_USPP_CHANGELOG_default : [];
   var DAY = 24 * 60 * 60 * 1e3;
@@ -37069,7 +37012,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
         if (!latest) throw new Error("no @version in meta file");
         res = { at: Date.now(), current: VERSION, latest, hasUpdate: compareVersions(latest, VERSION) > 0, error: null };
       } catch (e3) {
-        logger63.debug("检查更新失败", e3);
+        logger62.debug("检查更新失败", e3);
         res = { at: Date.now(), current: VERSION, latest: null, hasUpdate: false, error: String(e3?.message ?? e3) };
       }
       try {
@@ -37825,7 +37768,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
   function useLive() {
     const force = useForceUpdate();
     useEffect(() => {
-      const offs = [Events.PLUGIN_TOGGLE, Events.PLUGIN_PIN, Events.PLUGIN_STAR, Events.PLUGIN_PHASE].map((e3) => subscribe2(e3, () => force()));
+      const offs = [Events.PLUGIN_TOGGLE, Events.PLUGIN_PIN, Events.PLUGIN_STAR, Events.PLUGIN_PHASE].map((e3) => subscribe(e3, () => force()));
       const fn2 = () => force();
       SettingsStore3.addPrefixChangeListener("plugins.", fn2);
       const offSlot = onSlotChange("settings.pluginActions", fn2);
@@ -37840,7 +37783,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
     const ref = useRef({ dismissed: false, prompting: false });
     const [, setTick] = useState(0);
     const t3 = ref.current;
-    useEffect(() => subscribe2(Events.RELOAD_NEEDED, () => {
+    useEffect(() => subscribe(Events.RELOAD_NEEDED, () => {
       if (!pendingReload.size) t3.dismissed = false;
       setTick((x4) => x4 + 1);
     }), []);
@@ -38421,7 +38364,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
   var closeSettingsPanel = () => closeModal2(PANEL_KEY);
 
   // core/ui/slot-render.js
-  var logger64 = new Logger("SlotRender", "#fdba74");
+  var logger63 = new Logger("SlotRender", "#fdba74");
   function DefaultButton({ def: def2, ctx }) {
     const Icon = def2.icon;
     return h("button", {
@@ -38434,7 +38377,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
         try {
           (def2.onClick ?? def2.onSelect)?.(e3, ctx);
         } catch (err) {
-          logger64.error(`注入点项 ${def2.id} 出错`, err);
+          logger63.error(`注入点项 ${def2.id} 出错`, err);
         }
       }
     }, Icon != null && (typeof Icon === "function" ? h(Icon, { size: 4 }) : Icon), def2.label != null && h("span", null, def2.label));
@@ -38488,7 +38431,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
         x4.root ??= R4.createRoot(container2);
         x4.root.render(h(SlotOutlet, { slot, ctx: x4.ctx }));
       } catch (e3) {
-        logger64.error(`渲染注入点 ${slot} 失败`, e3);
+        logger63.error(`渲染注入点 ${slot} 失败`, e3);
       }
     };
     x4.update = (next) => {
@@ -38564,14 +38507,14 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
   // core/index.js
   var adoptItem = (def2) => def2 && typeof def2 === "object" ? { ...def2, ...Object.fromEntries(["onClick", "onSelect", "render", "patch"].filter((k4) => typeof def2[k4] === "function" && !(def2[k4].prototype && def2[k4].prototype.isReactComponent)).map((k4) => [k4, adopt(def2[k4])])) } : def2;
   var adoptHooks = (hooks2) => hooks2 && typeof hooks2 === "object" ? Object.fromEntries(Object.entries(hooks2).map(([k4, v3]) => [k4, k4 === "instead" ? adopt(v3, (args, next) => next(...args)) : adopt(v3)])) : hooks2;
-  var logger65 = new Logger("Core", "#c4b5fd");
+  var logger64 = new Logger("Core", "#c4b5fd");
   var DEFAULT_READY_TIMEOUT = 15e3;
   var BUILD_SITES = typeof define_USPP_SITES_default !== "undefined" ? define_USPP_SITES_default : [];
   function step(label, fn2) {
     try {
       return fn2();
     } catch (e3) {
-      logger65.error(`${label} 失败`, e3);
+      logger64.error(`${label} 失败`, e3);
     }
   }
   function openPluginSettings(plugin, focusKey) {
@@ -38602,7 +38545,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       try {
         ok = !!host5.open(opts);
       } catch (e3) {
-        logger65.warn("站点设置界面打开失败", e3);
+        logger64.warn("站点设置界面打开失败", e3);
       }
       if (ok) {
         setTimeout(() => {
@@ -38648,7 +38591,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
           if (own && name in own) return own[name];
           const sample = getSites().map((s3) => s3.api?.[name]).find((v3) => v3 != null);
           if (typeof sample === "function") return (...args) => {
-            logger65.debug(`${name} 只在 ${siteNamesWith(name)} 上可用,当前站点忽略`, args[0]);
+            logger64.debug(`${name} 只在 ${siteNamesWith(name)} 上可用,当前站点忽略`, args[0]);
           };
           return {};
         }
@@ -38662,7 +38605,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       try {
         addPatch(patch, "Settings", { key: `Settings#host${i3}`, self: { key: "settingsHost", expr: `${INSTANCE_EXPR}.site.settingsHost` } });
       } catch (e3) {
-        logger65.error(`登记站点设置入口的第 ${i3} 条补丁失败`, e3);
+        logger64.error(`登记站点设置入口的第 ${i3} 条补丁失败`, e3);
       }
     });
   }
@@ -38736,7 +38679,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       const set = new Set(prev);
       const overlap = now2.filter((n2) => set.has(n2)).length;
       if (overlap / Math.max(now2.length, prev.length) < 0.5) {
-        logger65.warn(`${site.name} 的构建已变化(分块文件重合不到一半),部分补丁可能失效`);
+        logger64.warn(`${site.name} 的构建已变化(分块文件重合不到一半),部分补丁可能失效`);
         alertSiteChange(site, `build:${now2.slice(0, 3).join(",")}`);
       }
     }
@@ -38773,7 +38716,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       if (!pending4.length) {
         off();
         clearTimeout(last2);
-        logger65.info("之前启动失败的插件已全部启动");
+        logger64.info("之前启动失败的插件已全部启动");
       }
     }, 200);
     const off = onModuleLoad2(tick3);
@@ -38781,8 +38724,8 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       off();
       tick3.cancel?.();
       attempt();
-      if (pending4.length) logger65.warn(`以下插件启动失败:${pending4.join(", ")}`);
-      else logger65.info("之前启动失败的插件已全部启动");
+      if (pending4.length) logger64.warn(`以下插件启动失败:${pending4.join(", ")}`);
+      else logger64.info("之前启动失败的插件已全部启动");
       step("启动失败汇总", showFailureSummary);
     }, DEFAULT_READY_TIMEOUT);
   }
@@ -38937,7 +38880,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
   function installNamespaces(api4) {
     for (const [ns, names] of Object.entries(NAMESPACES)) {
       if (ns in api4) {
-        logger65.warn(`接口分组 ${ns} 和已有名字冲突,跳过`);
+        logger64.warn(`接口分组 ${ns} 和已有名字冲突,跳过`);
         continue;
       }
       const map = Object.fromEntries(names.map((n2) => [n2, n2]));
@@ -38973,7 +38916,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       // 运行时注册站点只作开发构建里的控制台调试手段
       registerSite: (def2) => {
         if (true) {
-          logger65.warn("registerSite 只在开发构建里可用");
+          logger64.warn("registerSite 只在开发构建里可用");
           return false;
         }
         return registerSiteRuntime(def2);
@@ -39231,7 +39174,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       getQuickCss,
       setQuickCss,
       // 事件
-      subscribe: (ev, fn2) => ownByCurrent(subscribe2(ev, adopt(fn2))),
+      subscribe: (ev, fn2) => ownByCurrent(subscribe(ev, adopt(fn2))),
       dispatch,
       Events,
       // 工具
@@ -39300,7 +39243,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
           runtimeCacheIds: cacheIds
         };
       });
-      if (diagOn) logger65.warn(`诊断开关已打开:${JSON.stringify(diag)}(${DIAG_KEY})`);
+      if (diagOn) logger64.warn(`诊断开关已打开:${JSON.stringify(diag)}(${DIAG_KEY})`);
     }
     installNamespaces(api4);
     setPluginResolver((name) => plugins[name] ?? null);
@@ -39309,7 +39252,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
     setSelfTarget("settingsHost", () => getSite().settingsHost ?? null);
     installBridge(W3, api4);
     if (GLOBAL_NAME) {
-      if (GLOBAL_NAME in W3) logger65.warn(`全局名字 ${GLOBAL_NAME} 已被占用,未挂调试入口`);
+      if (GLOBAL_NAME in W3) logger64.warn(`全局名字 ${GLOBAL_NAME} 已被占用,未挂调试入口`);
       else Object.defineProperty(W3, GLOBAL_NAME, { value: api4, writable: false, configurable: true, enumerable: false });
     }
     const syncLoaded = step("同步读取设置", loadSync);
@@ -39378,14 +39321,14 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       else step("登记站点设置入口补丁", registerHostPatches);
       if (false) step("安装打包器拦截", () => installWebpack(site.driverOptions || {}));
     } else if (site.driver) {
-      logger65.warn(`不支持的打包器驱动:${site.driver}`);
+      logger64.warn(`不支持的打包器驱动:${site.driver}`);
     }
-    logger65.info(`${SCRIPT_NAME} ${VERSION}(${BUILD_TYPE}),脚本 ID ${SCRIPT_ID},当前站点 ${site.id},已注册 ${Object.keys(plugins).length} 个插件`);
+    logger64.info(`${SCRIPT_NAME} ${VERSION}(${BUILD_TYPE}),脚本 ID ${SCRIPT_ID},当前站点 ${site.id},已注册 ${Object.keys(plugins).length} 个插件`);
     (async () => {
       try {
         await loadAsync();
       } catch (e3) {
-        logger65.error("读取设置失败", e3);
+        logger64.error("读取设置失败", e3);
       }
       step("安装卸载保存", installUnloadSave);
       step("多标签页同步", installCrossTabSync);
@@ -39453,7 +39396,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
         step("启动完成", () => markBootHealthy());
       });
       if (s3.driver) {
-        logger65.info(`站点已就绪,已加载 ${moduleCache.size} 个模块`);
+        logger64.info(`站点已就绪,已加载 ${moduleCache.size} 个模块`);
         setInterval(() => {
           try {
             syncRuntimeCache();
@@ -39465,7 +39408,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
         }), 5e3);
         if (false) setTimeout(() => step("查找器报告", () => {
           const bad = failedFinders();
-          if (bad.length) logger65.debug(`${bad.length} 个查找器解析为空(站点改版时最先失效):`, bad.map((f3) => f3.finder));
+          if (bad.length) logger64.debug(`${bad.length} 个查找器解析为空(站点改版时最先失效):`, bad.map((f3) => f3.finder));
         }), 8e3);
         setTimeout(() => step("构建指纹", () => checkFingerprint(s3)), 0);
       }
@@ -39475,7 +39418,7 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
       if (!addSite(def2, { runtime: true })) return false;
       const stored = getSiteById(def2.id);
       if (!switchTo(stored)) return true;
-      logger65.info(`已切换到运行时注册的站点 ${stored.id}`);
+      logger64.info(`已切换到运行时注册的站点 ${stored.id}`);
       setSiteEvents(stored.events);
       setSiteInterceptors(stored.interceptors);
       installAliases(api4);
@@ -39499,3 +39442,5 @@ uspp-voidpp-root > *, .uspp-voidpp-shadow-mount > * { pointer-events: auto; }
     console.error(`[${SCRIPT_NAME}] 启动失败`, e3);
   }
 })();
+
+} catch (__voidppE) { try { (typeof unsafeWindow !== "undefined" && unsafeWindow ? unsafeWindow : window).__VOIDPP_ERR = String(__voidppE && __voidppE.stack || __voidppE); } catch (e2) {} throw __voidppE; }

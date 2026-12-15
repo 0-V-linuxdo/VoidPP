@@ -132,10 +132,3 @@ export function idbSet(key: string, value: unknown): Promise<void> {
         store.transaction.oncomplete = () => resolve();
     });
 }
-
-export function idbDelete(key: string): Promise<void> {
-    return withStore("readwrite", (store, resolve) => {
-        store.delete(key);
-        store.transaction.oncomplete = () => resolve();
-    });
-}

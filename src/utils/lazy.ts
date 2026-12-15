@@ -16,7 +16,7 @@ export function setLazyCacheVersion(fn: () => number) {
 
 const unconfigurable = ["arguments", "caller", "prototype"];
 
-export const SYM_LAZY_GET = Symbol.for("void.lazy.get");
+const SYM_LAZY_GET = Symbol.for("void.lazy.get");
 const SYM_LAZY_CACHED = Symbol.for("void.lazy.cached");
 
 const handler: ProxyHandler<any> = {};

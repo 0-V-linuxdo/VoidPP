@@ -6,9 +6,6 @@
 
 declare const IS_DEV: boolean;
 declare const IS_EXTENSION: boolean;
-declare const VERSION: string;
-declare const REPO_URL: string;
-declare const GIT_HASH: string;
 
 declare const unsafeWindow: typeof globalThis;
 
@@ -38,13 +35,4 @@ interface GMXmlhttpResponse {
 
 declare function GM_xmlhttpRequest(options: GMXmlhttpRequestOptions): void;
 
-declare namespace globalThis {
-    var TURBOPACK: import("./turbopack/types").TurbopackPushable | unknown[] | undefined;
-}
-
 declare module "*.css" {}
-
-declare module "~plugins" {
-    const plugins: Record<string, import("./utils/types").Plugin>;
-    export default plugins;
-}

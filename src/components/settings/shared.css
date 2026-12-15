@@ -46,27 +46,3 @@
     text-align: left;
     padding-right: 2.5rem;
 }
-
-.void-dialog-footer {
-    justify-content: flex-end;
-    gap: 0.5rem;
-    margin-top: auto;
-}
-
-.void-search-bar-input {
-    flex: 1;
-    min-width: 0;
-}
-
-.void-search-bar-select {
-    width: 7.5rem;
-}
-
-.void-tab-root {
-    padding: 0 1.25rem;
-}
-
-.void-tab-empty {
-    text-align: center;
-    padding: 2rem 0;
-}

@@ -14,12 +14,12 @@ const COMMERCE_BILLING = "BILLING_SYSTEM_COMMERCE";
 const SubscriptionsApi = findByPropsLazy("useSubscriptions", "getSubscriptionTierName");
 const QueryClientApi = findByPropsLazy("getQueryClient");
 
-export interface SubscriptionRecord {
+interface SubscriptionRecord {
     tier?: string;
     billingSystem?: string;
 }
 
-export interface SubscriptionSnapshot {
+interface SubscriptionSnapshot {
     bestSubscription?: SubscriptionTier;
     isSubscribed?: boolean;
     isSuperGrokLiteUser?: boolean;
@@ -62,13 +62,6 @@ function cachedSnapshot(): SubscriptionSnapshot {
         // Query client is absent on older bundles.
     }
     return {};
-}
-
-/** Outside React. Zustand getState, else the subscriptions query cache. */
-export function readSubscriptionSnapshot(): SubscriptionSnapshot {
-    const legacy = legacyHook();
-    if (legacy?.getState) return legacy.getState() ?? {};
-    return cachedSnapshot();
 }
 
 /**

@@ -4,21 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { isObject } from "./guards";
-
 export const pageWindow: typeof globalThis = typeof unsafeWindow !== "undefined" ? unsafeWindow : globalThis;
-
-export function mergeDefaults<T extends object>(target: T, defaults: T): T {
-    for (const [key, defaultValue] of Object.entries(defaults)) {
-        const value = (target as Record<string, unknown>)[key];
-        if (isObject(value)) {
-            mergeDefaults(value as Record<string, unknown>, defaultValue as Record<string, unknown>);
-        } else if (value === undefined) {
-            (target as Record<string, unknown>)[key] = defaultValue;
-        }
-    }
-    return target;
-}
 
 export function sleep(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
@@ -34,17 +20,6 @@ export async function copyToClipboard(text: string): Promise<void> {
     }
 }
 
-export function onlyOnce<T extends (...args: never[]) => unknown>(fn: T): T {
-    let result: unknown;
-    let f: T | null = fn;
-    return ((...args: unknown[]) => {
-        if (!f) return result;
-        result = f(...(args as never[]));
-        f = null;
-        return result;
-    }) as unknown as T;
-}
-
 export function debounce<T extends (...args: never[]) => void>(fn: T, ms: number): T {
     let timer: ReturnType<typeof setTimeout> | undefined;
     return ((...args: unknown[]) => {
@@ -55,7 +30,7 @@ export function debounce<T extends (...args: never[]) => void>(fn: T, ms: number
 
 const EDITOR_MUTATION_SEL = ".tiptap, [contenteditable='true'], form[data-composer] .ProseMirror, .query-bar .tiptap";
 
-export function nodeInEditor(node: Node | null | undefined): boolean {
+function nodeInEditor(node: Node | null | undefined): boolean {
     const el = node instanceof Element ? node : node?.parentElement;
     return !!el?.closest(EDITOR_MUTATION_SEL);
 }
@@ -107,7 +82,7 @@ function ensureComposerPointerListeners() {
     document.addEventListener("pointercancel", releaseComposerPointer, true);
 }
 
-export function nodeInComposerChrome(node: Node | null | undefined): boolean {
+function nodeInComposerChrome(node: Node | null | undefined): boolean {
     const el = node instanceof Element ? node : node?.parentElement;
     return !!el?.closest(COMPOSER_CHROME_SEL);
 }
@@ -300,10 +275,6 @@ export function safeUrl(url: string): string | null {
 export function randomId(prefix = ""): string {
     const tail = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     return prefix ? `${prefix}-${tail}` : tail;
-}
-
-export function sortedEntries<V extends { order?: number }>(map: Map<string, V>): [string, V][] {
-    return [...map.entries()].toSorted(([, a], [, b]) => (a.order ?? 0) - (b.order ?? 0));
 }
 
 export function sendBrowserNotification(title: string, body: string, icon = "/favicon.ico"): void {

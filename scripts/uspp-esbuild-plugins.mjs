@@ -12,7 +12,6 @@ export function voidppPlugins(srcRoot) {
         "@api/ContextMenus": join(site, "shims/api/ContextMenus.ts"),
         "@api/Notifications": join(site, "shims/api/Notifications.ts"),
         "@api/Modals": join(site, "shims/api/Modals.ts"),
-        react: join(site, "shims/react.ts"),
     };
     const aliasFilter = new RegExp(`^(${Object.keys(ALIASES).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})$`);
     const firstExisting = (base, exts) => {
@@ -38,7 +37,7 @@ export function voidppPlugins(srcRoot) {
                 b.onResolve({ filter: /^@plugins\// }, args => firstExisting(join(srcRoot, "src/plugins", args.path.slice("@plugins/".length)), ["", ".ts", ".tsx", "/index.ts", "/index.tsx"]));
                 b.onResolve({ filter: /^@api\// }, args => {
                     if (ALIASES[args.path]) return { path: ALIASES[args.path] };
-                    return firstExisting(join(srcRoot, "src/api", args.path.slice("@api/".length)), ["", ".ts", ".tsx"]);
+                    return firstExisting(join(site, "shims/api", args.path.slice("@api/".length)), ["", ".ts", ".tsx"]);
                 });
             },
         },

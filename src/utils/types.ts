@@ -5,8 +5,28 @@
  */
 
 import type { VoidPPEventMap } from "@api/Events";
+import type { ButtonShape, ButtonSize, ButtonVariant } from "@grok-types";
 import type * as Stores from "@turbopack/common/stores";
-import type { ComponentType, ReactNode } from "react";
+import type { LazyNode, Resolvable } from "@utils/react";
+import type { ComponentType, MouseEvent, ReactNode } from "react";
+
+type ChatBarLocation = "chat" | "imagine";
+
+export interface ChatBarButtonDef {
+    icon?: LazyNode;
+    tooltip?: LazyNode;
+    popover?: LazyNode;
+    order?: number;
+    onClick?: (e: MouseEvent) => void;
+    variant?: ButtonVariant;
+    size?: ButtonSize;
+    shape?: ButtonShape;
+    disabled?: Resolvable<boolean>;
+    active?: Resolvable<boolean>;
+    "aria-label"?: string;
+    className?: string;
+    locations?: ChatBarLocation[];
+}
 
 export default function definePlugin<P extends PluginDef>(p: P & Record<PropertyKey, any>) {
     return p as typeof p & Plugin;
@@ -14,11 +34,11 @@ export default function definePlugin<P extends PluginDef>(p: P & Record<Property
 
 export type ReplaceFn = (match: string, ...groups: string[]) => string;
 
-export type PluginTag = "composer" | "messages" | "chats" | "media" | "navigation" | "notifications" | "appearance" | "declutter" | "privacy" | "developer";
+type PluginTag = "composer" | "messages" | "chats" | "media" | "navigation" | "notifications" | "appearance" | "declutter" | "privacy" | "developer";
 
-export type PluginSettingValue = string | number | bigint | boolean | undefined;
+type PluginSettingValue = string | number | bigint | boolean | undefined;
 
-export interface PatchReplacement {
+interface PatchReplacement {
     match: string | RegExp;
     replace: string | ReplaceFn;
     predicate?(): boolean;
@@ -42,12 +62,12 @@ export interface Plugin extends PluginDef {
     isDependency?: boolean;
 }
 
-export interface ZustandSubscription<TState = any, TSlice = any> {
+interface ZustandSubscription<TState = any, TSlice = any> {
     selector?: (state: TState) => TSlice;
     handler: (current: TSlice, prev: TSlice) => void;
 }
 
-export interface PluginDef {
+interface PluginDef {
     name: string;
     description: string;
     authors: string[];
@@ -68,7 +88,7 @@ export interface PluginDef {
     tags?: PluginTag[];
     updatedAt?: number;
     zustand?: Partial<Record<keyof typeof Stores, ZustandSubscription>>;
-    chatBarButton?: import("@api/ChatBarButtons").ChatBarButtonDef;
+    chatBarButton?: ChatBarButtonDef;
     contextMenuItems?: { [L in import("@api/ContextMenus").ContextMenuLocation]?: import("@api/ContextMenus").ContextMenuItemDef<L> };
     events?: { [K in keyof VoidPPEventMap]?: (data: VoidPPEventMap[K]) => void };
     cleanupSelectors?: string[];
@@ -98,12 +118,12 @@ export type SettingsChecks<D extends SettingsDefinition> = {
     [K in keyof D]?: D[K] extends PluginSettingComponentDef ? IsDisabled<DefinedSettings<D>> : IsDisabled<DefinedSettings<D>> & IsValid<PluginSettingType<D[K]>, DefinedSettings<D>>;
 };
 
-export type PluginSettingDef =
+type PluginSettingDef =
     | (PluginSettingCustomDef & Partial<PluginSettingCommon>)
     | (PluginSettingComponentDef & Omit<PluginSettingCommon, "description" | "placeholder"> & Partial<Pick<PluginSettingCommon, "description" | "placeholder">>)
     | ((PluginSettingStringDef | PluginSettingNumberDef | PluginSettingBooleanDef | PluginSettingSelectDef | PluginSettingSliderDef | PluginSettingBigIntDef) & PluginSettingCommon);
 
-export interface PluginSettingCommon {
+interface PluginSettingCommon {
     description: string;
     placeholder?: string;
     onChange?(newValue: PluginSettingValue): void;
@@ -120,44 +140,44 @@ interface IsValid<T, D = unknown> {
     isValid?(this: D, value: T): boolean | string;
 }
 
-export interface PluginSettingStringDef {
+interface PluginSettingStringDef {
     type: OptionType.STRING;
     default?: string;
     multiline?: boolean;
 }
 
-export interface PluginSettingNumberDef {
+interface PluginSettingNumberDef {
     type: OptionType.NUMBER;
     default?: number;
 }
 
-export interface PluginSettingBigIntDef {
+interface PluginSettingBigIntDef {
     type: OptionType.BIGINT;
     default?: bigint;
 }
 
-export interface PluginSettingBooleanDef {
+interface PluginSettingBooleanDef {
     type: OptionType.BOOLEAN;
     default?: boolean;
 }
 
-export interface PluginSettingSelectDef {
+interface PluginSettingSelectDef {
     type: OptionType.SELECT;
     options: readonly PluginSettingSelectOption[];
 }
 
-export interface PluginSettingSelectOption {
+interface PluginSettingSelectOption {
     label: string;
     value: string | number | boolean;
     default?: boolean;
 }
 
-export interface PluginSettingCustomDef {
+interface PluginSettingCustomDef {
     type: OptionType.CUSTOM;
     default?: unknown;
 }
 
-export interface PluginSettingSliderDef {
+interface PluginSettingSliderDef {
     type: OptionType.SLIDER;
     min: number;
     max: number;
@@ -169,7 +189,7 @@ export interface IPluginOptionComponentProps {
     option: PluginSettingComponentDef;
 }
 
-export interface PluginSettingComponentDef {
+interface PluginSettingComponentDef {
     type: OptionType.COMPONENT;
     component: (props: IPluginOptionComponentProps) => ReactNode;
     default?: unknown;

@@ -4,9 +4,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { subscribe, type VoidPPEvent } from "@api/Events";
 import type { ChatPageStoreState } from "@grok-types/stores/ChatPageStore";
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "@turbopack/common/react";
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "@turbopack/common/react";
 import { ChatPageStore } from "@turbopack/common/stores";
 import type { ExternalStore, SelectionStore } from "@utils/misc";
 import type { ReactNode } from "react";
@@ -86,9 +85,6 @@ export function walkFiberUp(fiber: Fiber | null, max: number, test: (fiber: Fibe
 
 export type Resolvable<T> = T | (() => T);
 export type LazyNode = Resolvable<ReactNode>;
-export function resolveLazy<T>(v: Resolvable<T> | undefined): T | undefined {
-    return typeof v === "function" ? (v as () => T)() : v;
-}
 
 export function useExternalStore(store: ExternalStore) {
     useSyncExternalStore(store.subscribe, store.getSnapshot);
@@ -107,16 +103,6 @@ export function useSelectionSize<T>(store: SelectionStore<T>): number {
 export function useIsStreaming(conversationId?: string): boolean {
     return ChatPageStore.useChatPageStore((s: ChatPageStoreState) =>
         !!s.streamedMessageId && (conversationId == null || s.conversationId === conversationId));
-}
-
-export function useForceUpdater() {
-    return useReducer((x: number) => x + 1, 0)[1];
-}
-
-export function useEventSubscription(event: VoidPPEvent, handler: () => void) {
-    const ref = useRef(handler);
-    ref.current = handler;
-    useEffect(() => subscribe(event, () => ref.current()), [event]);
 }
 
 export function useFiltered<T>(list: T[], search: string, getKey: (item: T) => string): T[] {

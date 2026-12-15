@@ -6,8 +6,8 @@
 
 export type ModuleFactory = (helpers: TurbopackHelpers, module?: TurbopackModule, exports?: Record<string, any>) => void;
 
-export const SYM_ORIGINAL = Symbol("VoidPP.originalFactory");
-export const SYM_PATCHED = Symbol("VoidPP.patched");
+const SYM_ORIGINAL = Symbol("VoidPP.originalFactory");
+const SYM_PATCHED = Symbol("VoidPP.patched");
 export const SYM_PATCHED_BY = Symbol("VoidPP.patchedBy");
 export const SYM_PATCHED_CODE = Symbol("VoidPP.patchedCode");
 
@@ -19,14 +19,14 @@ export interface PatchedModuleFactory extends ModuleFactory {
     toString(): string;
 }
 
-export interface TurbopackRequireFn {
+interface TurbopackRequireFn {
     (id: string): any;
     keys(): string[];
     resolve(id: string): number;
     import(id: string): Promise<any>;
 }
 
-export interface TurbopackHelpers {
+interface TurbopackHelpers {
     i(moduleId: number): any;
     r(moduleId: number): any;
     R(moduleId: number): any;
@@ -56,7 +56,7 @@ export interface TurbopackHelpers {
     g: typeof globalThis;
 }
 
-export interface TurbopackModule {
+interface TurbopackModule {
     exports: any;
     error: any;
     id: number;
@@ -64,36 +64,3 @@ export interface TurbopackModule {
 }
 
 export type FilterFn = (mod: any) => boolean;
-
-export interface TurbopackPushable {
-    push: (...args: any[]) => any;
-    [key: string]: any;
-}
-
-export type PatchReplacementStatus = "applied" | "noEffect" | "error" | "reverted";
-
-export interface PatchResult {
-    plugin: string;
-    find: string;
-    moduleId: number;
-    noWarn?: boolean;
-    replacements: Array<{
-        match: string;
-        status: PatchReplacementStatus;
-    }>;
-}
-
-export interface PatchStats {
-    applied: number;
-    noEffect: number;
-    errors: number;
-    runtimeFallbacks: number;
-    patchedModules: Set<number>;
-}
-
-export interface PatchReport {
-    stats: Omit<PatchStats, "patchedModules"> & { patchedModules: number[] };
-    results: PatchResult[];
-    orphaned: Array<{ plugin: string; find: string }>;
-    pending: Array<{ plugin: string; find: string }>;
-}

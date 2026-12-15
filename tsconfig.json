@@ -19,7 +19,7 @@
         ],
         "paths": {
             "@api/*": [
-                "./src/api/*"
+                "./sites/grok/shims/api/*"
             ],
             "@components": [
                 "./src/components/index.ts"
@@ -32,6 +32,9 @@
             ],
             "@turbopack/*": [
                 "./src/turbopack/*"
+            ],
+            "@utils/css": [
+                "./sites/grok/shims/utils/css.ts"
             ],
             "@utils/*": [
                 "./src/utils/*"

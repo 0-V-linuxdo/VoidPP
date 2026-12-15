@@ -81,7 +81,6 @@ rules:
     - style={{}} (unless dynamic computed)
     - {arr.length && <Foo/>} (renders 0)
     - .map(x => cond ? <X/> : null) (use .filter().map())
-    - barrel imports from @turbopack/common
     - reimplementing utils that exist in @utils/ or @components/
     - wrapper functions/components that add zero value
     - abstractions for a single call site
@@ -187,22 +186,17 @@ components:
   - Text: size(xs/sm/base/lg/xl/2xl), weight, color
   - Paragraph: descriptions, ALWAYS use over Text size="xs"
   - SectionHeader: Text sm medium + Paragraph, use over hand-rolled section labels
-  - Flex/Grid: layout containers
+  - Flex: layout container
   - ChatBarButton, ConfirmDialog, ErrorBoundary from @components
   - Button, Dialog, Drawer, DropdownMenu, Select, Switch, Tooltip, Tabs, Badge, etc. from @turbopack/common/components (re-exported via @components)
   - sectionPattern: Flex column gap=0 > Text sm medium + Paragraph
 
 project:
-  - src/api/: logic, state, registries
+  - sites/grok/shims/api/: Userscript++ runtime shims & types
   - src/components/: Void++ components + icons
   - src/plugins/: _core/ patches, user plugins
   - src/turbopack/: module system, patching, common/ finders
   - packages/grok-types/: types, enums
-
-settingsTabs:
-  - wrapper handles flex-1, padding, overflow-scroll
-  - tab components: NEVER set width/height/overflow/flex:1
-  - root: bare Flex column with gap
 
 git:
   - NEVER commit or push without explicit user permission, always ask first

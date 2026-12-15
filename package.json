@@ -18,7 +18,6 @@
         "build:dev": "node scripts/build.mjs --dev",
         "build:stable": "node scripts/build.mjs --channel voidpp-stable",
         "build:beta": "node scripts/build.mjs --channel voidpp-beta",
-        "watch": "node scripts/build.mjs --dev --watch",
         "lint": "oxlint -c .oxlintrc.json src",
         "lint:fix": "oxlint -c .oxlintrc.json --fix src",
         "lint:styles": "stylelint \"src/**/*.css\"",
