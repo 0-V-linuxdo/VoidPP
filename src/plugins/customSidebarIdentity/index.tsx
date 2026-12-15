@@ -17,6 +17,7 @@ import definePlugin, { OptionType } from "@utils/types";
 
 const FOOTER = '[data-sidebar="footer"], #app-sidebar footer';
 const MENU = '[role="menu"]';
+const MENU_ID_GROUP = '[role="group"]:first-child:not(:has([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],button,a,input,[role="switch"],[role="slider"],[role="tab"],[role="option"]))';
 const PFP = 'img[alt="pfp"]';
 const ACCOUNT_BTN = "button[data-account-trigger]";
 const NAME_CLASS = "void-csi-name";
@@ -528,6 +529,7 @@ function syncName(host: Element | null, text: string, scope: Element) {
         return;
     }
     const el = ensureName(host, text);
+    if (host.closest(ACCOUNT_BTN)) hideOfficial(host, el);
     for (const node of scope.querySelectorAll(`.${NAME_CLASS}`)) {
         if (node !== el) node.remove();
     }
@@ -537,7 +539,12 @@ function nameHost(footer: Element): Element | null {
     const card = footer.querySelector(".void-sidebar-card");
     if (card) return card;
     const btn = footerBtn(footer);
-    if (!btn?.querySelector(".min-w-0")) return null;
+    if (!btn) return null;
+    if (btn.matches(ACCOUNT_BTN)) {
+        const nameSpan = btn.querySelector(":has(img) + span");
+        return nameSpan?.parentElement ?? null;
+    }
+    if (!btn.querySelector(".min-w-0")) return null;
     return btn;
 }
 
@@ -558,7 +565,7 @@ function menuNameHost(img: Element, menu: Element): Element {
 }
 
 function isAccountMenu(menu: Element): boolean {
-    return !!menu.querySelector(PFP) || !!menu.querySelector('[class*="max-w-[400px]"].truncate');
+    return !!menu.querySelector(PFP) || !!menu.querySelector('[class*="max-w-[400px]"].truncate') || !!menu.querySelector(MENU_ID_GROUP);
 }
 
 function paintMenu() {
@@ -579,10 +586,27 @@ function paintMenu() {
             continue;
         }
         const img = menu.querySelector(PFP) ?? menu.querySelector("img");
-        if (!img) continue;
-        const host = menuNameHost(img, menu);
-        const el = ensureName(host, name);
-        hideOfficial(host, el);
+        if (img) {
+            const host = menuNameHost(img, menu);
+            const el = ensureName(host, name);
+            hideOfficial(host, el);
+            for (const node of menu.querySelectorAll(`.${NAME_CLASS}`)) {
+                if (node !== el) node.remove();
+            }
+            continue;
+        }
+        const idGroup = menu.querySelector(MENU_ID_GROUP);
+        const origName = idGroup?.querySelector("span > span:first-child");
+        const host = origName?.parentElement;
+        if (!host || !origName) continue;
+        let el = host.querySelector<HTMLElement>(`:scope > .${NAME_CLASS}`);
+        if (!el) {
+            el = document.createElement("span");
+            el.className = NAME_CLASS;
+            origName.before(el);
+        }
+        if (el.textContent !== name) el.textContent = name;
+        origName.classList.add(HIDE_CLASS);
         for (const node of menu.querySelectorAll(`.${NAME_CLASS}`)) {
             if (node !== el) node.remove();
         }

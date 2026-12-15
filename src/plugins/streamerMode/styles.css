@@ -70,32 +70,42 @@ html.void-streamer-account-age [role="dialog"] .text-fg-secondary.font-normal:ho
 }
 
 /* Conversation titles in sidebar (pinned + recent buckets) */
-html.void-streamer-conversations [data-sidebar="content"] a[href*="/c/"]>span {
+html.void-streamer-conversations [data-sidebar="content"] a[href*="/c/"]>span,
+html.void-streamer-conversations #app-sidebar a[href*="/c/"] span {
     filter: blur(6px);
     transition: filter 0.2s ease;
 }
 
-html.void-streamer-conversations [data-sidebar="content"] a[href*="/c/"]:hover>span {
+html.void-streamer-conversations [data-sidebar="content"] a[href*="/c/"]:hover>span,
+html.void-streamer-conversations #app-sidebar a[href*="/c/"]:hover span {
     filter: none;
 }
 
 /* Project names in sidebar */
-html.void-streamer-projects [data-sidebar="content"] a[href*="/project/"]>span {
+html.void-streamer-projects [data-sidebar="content"] a[href*="/project/"]>span,
+html.void-streamer-projects #app-sidebar a[href*="/project/"] span {
     filter: blur(6px);
     transition: filter 0.2s ease;
 }
 
-html.void-streamer-projects [data-sidebar="content"] a[href*="/project/"]:hover>span {
+html.void-streamer-projects [data-sidebar="content"] a[href*="/project/"]:hover>span,
+html.void-streamer-projects #app-sidebar a[href*="/project/"]:hover span {
     filter: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
     html.void-streamer-sidebar-avatar [data-sidebar="footer"] button[data-state]>div,
+    html.void-streamer-sidebar-avatar #app-sidebar footer button[data-account-trigger] img,
     html.void-streamer-sidebar-name .void-sidebar-info,
+    html.void-streamer-sidebar-name #app-sidebar footer button[data-account-trigger] :has(img) + span,
     html.void-streamer-account-avatar [role="dialog"] .w-12.h-12 img,
     html.void-streamer-account-name [role="dialog"] .p-1.min-w-0.text-sm>.text-sm.font-medium,
+    html.void-streamer-account-name [role="menu"] [role="group"]:first-child:not(:has([role="menuitem"],button,a,input)) span > span:first-child,
     html.void-streamer-account-email [role="dialog"] .p-1.min-w-0.text-sm>.text-secondary.truncate,
+    html.void-streamer-account-email [role="menu"] [role="group"]:first-child:not(:has([role="menuitem"],button,a,input)) span + span,
     html.void-streamer-account-age [role="dialog"] .text-fg-secondary.font-normal,
     html.void-streamer-conversations [data-sidebar="content"] a[href*="/c/"]>span,
-    html.void-streamer-projects [data-sidebar="content"] a[href*="/project/"]>span { transition: none; }
+    html.void-streamer-conversations #app-sidebar a[href*="/c/"] span,
+    html.void-streamer-projects [data-sidebar="content"] a[href*="/project/"]>span,
+    html.void-streamer-projects #app-sidebar a[href*="/project/"] span { transition: none; }
 }

@@ -22,6 +22,7 @@
     background: transparent;
 }
 
+html.void-rt-open #app-sidebar,
 html.void-rt-open [data-sidebar="sidebar"],
 html.void-rt-open [data-sidebar="gap"] {
     z-index: 0 !important;

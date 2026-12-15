@@ -70,7 +70,7 @@
         button[aria-label="All projects"],
         button[aria-label="Chats options"],
         button[aria-label="New chat"]
-    ):is(:hover, :focus-visible, [data-state="open"]) {
+    ):is(:hover, :focus-visible, [data-state="open"], [data-popup-open]) {
         opacity: 1 !important;
     }
 }

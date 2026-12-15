@@ -11,7 +11,8 @@
 }
 
 .void-sidebar-card > .void-csi-name,
-[data-sidebar="footer"] button .void-csi-name {
+[data-sidebar="footer"] button .void-csi-name,
+#app-sidebar footer button[data-account-trigger] .void-csi-name {
     flex: 1;
 }
 
@@ -25,7 +26,8 @@ html.void-streamer-sidebar-name .void-csi-name {
 }
 
 html.void-streamer-sidebar-name .void-sidebar-card:hover .void-csi-name,
-html.void-streamer-sidebar-name [data-sidebar="footer"] button[data-state]:hover .void-csi-name {
+html.void-streamer-sidebar-name [data-sidebar="footer"] button[data-state]:hover .void-csi-name,
+html.void-streamer-sidebar-name #app-sidebar footer button[data-account-trigger]:hover .void-csi-name {
     filter: none;
 }
 

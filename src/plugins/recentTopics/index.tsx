@@ -909,7 +909,7 @@ function rememberProjectIcon(ws: string) {
 }
 
 function projectNameFromAncestors(el: Element): string {
-    const sidebar = el.closest("[data-sidebar=sidebar]");
+    const sidebar = el.closest("#app-sidebar, [data-sidebar=sidebar]");
     let cur: Element | null = el.parentElement;
     while (cur && cur !== sidebar) {
         let sib: Element | null = cur;

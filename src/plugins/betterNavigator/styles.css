@@ -266,7 +266,9 @@ button.void-bn-native-edge::before {
 html.void-bn-hidetip:has(button[aria-label^="Go to response "][data-state]:not([data-state="closed"])) [data-radix-popper-content-wrapper]:is(:has([data-radix-hover-card-content]), :has([role="tooltip"])),
 html.void-bn-hidetip:has(:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) > button[aria-label^="Go to response "]) [data-radix-popper-content-wrapper]:is(:has([data-radix-hover-card-content]), :has([role="tooltip"])),
 html.void-bn-hidetip:has(button[aria-label^="Go to message "]:not(.void-bn-tick)[data-state]:not([data-state="closed"])) [data-radix-popper-content-wrapper]:is(:has([data-radix-hover-card-content]), :has([role="tooltip"])),
-html.void-bn-hidetip:has(:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) > button[aria-label^="Go to message "]:not(.void-bn-tick)) [data-radix-popper-content-wrapper]:is(:has([data-radix-hover-card-content]), :has([role="tooltip"])) {
+html.void-bn-hidetip:has(:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) > button[aria-label^="Go to message "]:not(.void-bn-tick)) [data-radix-popper-content-wrapper]:is(:has([data-radix-hover-card-content]), :has([role="tooltip"])),
+html.void-bn-hidetip:has(button[aria-label^="Go to response "]:is([data-popup-open], :hover)) [role="tooltip"],
+html.void-bn-hidetip:has(button[aria-label^="Go to message "]:not(.void-bn-tick):is([data-popup-open], :hover)) [role="tooltip"] {
     display: none !important;
 }
 
